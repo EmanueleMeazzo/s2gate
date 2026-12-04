@@ -1,0 +1,163 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to validate/build (e.g. v0.5.0)"
+        required: true
+        type: string
+
+jobs:
+  meta:
+    name: Validate Release Tag
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      version: ${{ steps.resolve.outputs.version }}
+      checkout_ref: ${{ steps.resolve.outputs.checkout_ref }}
+
+    steps:
+      - name: Resolve and validate release tag
+        id: resolve
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+          TRIGGER_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            TAG="$INPUT_TAG"
+            CHECKOUT_REF="refs/tags/${TAG}"
+          else
+            TAG="$REF_NAME"
+            CHECKOUT_REF="$TRIGGER_SHA"
+          fi
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid release tag format: $TAG" >&2
+            exit 1
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "checkout_ref=${CHECKOUT_REF}" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build & Verify Release Artifacts
+    needs: meta
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.meta.outputs.checkout_ref }}
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies & verify package version matches tag
+        shell: bash
+        env:
+          EXPECTED_VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          uv sync --extra dev
+          uv run python -c "
+          import s2gate, os, tomllib
+          from pathlib import Path
+          expected = os.environ['EXPECTED_VERSION']
+          pyproject_ver = tomllib.loads(Path('pyproject.toml').read_text())['project']['version']
+          assert s2gate.__version__ == expected, f'{s2gate.__version__} != {expected}'
+          assert pyproject_ver == expected, f'{pyproject_ver} != {expected}'
+          print(f'Verified release version {expected}')
+          "
+
+      - name: Run Ruff and pytest checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv run ruff check src tests evals
+          uv run pytest -v
+
+      - name: Build Python wheel & slim sdist
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv build --out-dir dist
+          mkdir -p release-assets
+          cp dist/*.whl dist/*.tar.gz release-assets/
+
+      - name: Smoke test wheel in isolated environment outside repo
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv venv /tmp/smoke-venv
+          uv pip install --python /tmp/smoke-venv/bin/python dist/*.whl
+          export PATH="/tmp/smoke-venv/bin:$PATH"
+          cd "$(mktemp -d)"
+          s2gate --help
+          s2gate doctor
+
+      - name: Generate SHA256SUMS.txt
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd release-assets && sha256sum * > /tmp/SHA256SUMS.txt)
+          mv /tmp/SHA256SUMS.txt release-assets/SHA256SUMS.txt
+          cat release-assets/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-assets
+          path: release-assets/*
+
+  github-release:
+    name: Publish GitHub Release
+    needs: [meta, build]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-assets
+          path: release-assets
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.meta.outputs.tag }}
+          name: s2gate ${{ needs.meta.outputs.tag }}
+          generate_release_notes: true
+          files: release-assets/*
+
+  pypi-release:
+    name: Publish to PyPI
+    needs: [meta, build, github-release]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/s2gate
+    permissions:
+      id-token: write
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - uses: pypa/gh-action-pypi-publish@release/v1

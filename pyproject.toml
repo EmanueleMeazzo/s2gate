@@ -1,0 +1,70 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "s2gate"
+version = "0.5.0"
+description = "System 1 -> Decision Model -> System 2 coding orchestrator that cuts frontier API spend by routing easy tasks locally."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Emanuele Meazzo" }]
+keywords = [
+  "llm",
+  "routing",
+  "orchestrator",
+  "cost-optimization",
+  "s2gate",
+  "system-1",
+  "system-2",
+]
+dependencies = [
+  "httpx>=0.27.0",
+  "pydantic>=2.9.0",
+  "rich>=13.9.0",
+  "tomlkit>=0.13",
+  "typer>=0.12.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3.0",
+  "pytest-asyncio>=0.24.0",
+  "ruff>=0.7.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/EmanueleMeazzo/s2gate"
+Repository = "https://github.com/EmanueleMeazzo/s2gate"
+Issues = "https://github.com/EmanueleMeazzo/s2gate/issues"
+Releases = "https://github.com/EmanueleMeazzo/s2gate/releases"
+
+[project.scripts]
+s2gate = "s2gate.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/s2gate"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/pyproject.toml",
+  "/README.md",
+  "/LICENSE",
+  "/src",
+  "/tests",
+  "/evals",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501", "B008"]

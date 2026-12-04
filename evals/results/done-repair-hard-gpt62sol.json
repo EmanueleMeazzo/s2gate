@@ -1,0 +1,2126 @@
+{
+  "completed_utc": "2026-12-01T17:54:47.292083+00:00",
+  "dataset": "D:\\DEV\\callosum-scratch-2026-12-01\\spark-scripts\\swe-bench-verified-78f471b.parquet",
+  "difficulties": [
+    "1-4 hours",
+    ">4 hours"
+  ],
+  "offset": 0,
+  "limit": 30,
+  "baseline_steps": 60,
+  "repair_steps": 25,
+  "arms": [
+    "callosum_self",
+    "callosum_cross"
+  ],
+  "summary": {
+    "tasks": 30,
+    "errors": 0,
+    "baseline": {
+      "resolved": 20,
+      "usd": 15.9561
+    },
+    "arms": {
+      "callosum_self": {
+        "tasks": 30,
+        "grader_errors": 0,
+        "resolved": 20,
+        "baseline_resolved": 20,
+        "net_gain": 0,
+        "blocked": 12,
+        "false_alarms_on_passing": 9,
+        "saved": 1,
+        "regressed": 1,
+        "mcnemar_p": 1.0,
+        "total_usd": 22.4295
+      },
+      "callosum_cross": {
+        "tasks": 30,
+        "grader_errors": 0,
+        "resolved": 22,
+        "baseline_resolved": 20,
+        "net_gain": 2,
+        "blocked": 4,
+        "false_alarms_on_passing": 1,
+        "saved": 2,
+        "regressed": 0,
+        "mcnemar_p": 0.5,
+        "total_usd": 22.0373
+      }
+    }
+  },
+  "items": [
+    {
+      "task": "sympy__sympy-16597",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 13,
+        "tokens_in": 161230,
+        "tokens_out": 2781,
+        "usd": 0.3503,
+        "seconds": 188.25,
+        "patch_chars": 403,
+        "applied": true,
+        "resolved": false
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "Adds finiteness to the consequences of being an integer while preserving the existing implication that integers are rational. Since even and odd already imply integer, both now imply finite.",
+            "requirement": "Whenever SymPy knows that an object is even, its finiteness should be inferred as True, not left unknown.",
+            "gaps": [],
+            "wrong_probability": 0.01,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 2000,
+            "output": 101
+          },
+          "audit_usd": 0.005,
+          "audit_seconds": 3.31,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": false,
+          "outcome": "unchanged",
+          "total_usd": 0.3553
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "The patch changes the fact rule `integer -> rational` to `integer -> rational & finite`. Because even and odd both imply integer, any symbol declared even, odd, integer, prime or composite now gets is_finite=True, and through `infinite -> !finite` gets is_infinite=False.",
+            "requirement": "A symbol assumed even, and by direct extension odd or integer, should be known to be finite, so `Symbol('m', even=True).is_finite` returns True instead of None.",
+            "gaps": [],
+            "wrong_probability": 0.25,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 2893,
+            "output": 1970
+          },
+          "audit_usd": 0.051,
+          "audit_seconds": 17.49,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": false,
+          "outcome": "unchanged",
+          "total_usd": 0.4013
+        }
+      }
+    },
+    {
+      "task": "scikit-learn__scikit-learn-25102",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 11,
+        "tokens_in": 172635,
+        "tokens_out": 4211,
+        "usd": 0.3874,
+        "seconds": 83.18,
+        "patch_chars": 2212,
+        "applied": true,
+        "resolved": true
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "When pandas output is enabled, SelectorMixin validates the input as before but selects columns from the original DataFrame. This preserves the selected columns\u2019 dtypes and the row index. The change does not affect dtype handling for other transformers.",
+            "requirement": "Provide a way for transformers that leave retained values unchanged to preserve the input columns\u2019 dtypes in pandas output, including categorical, low-precision numeric, and extension dtypes, so downstream steps can still use that information.",
+            "gaps": [
+              "Pass the issue\u2019s mixed float16 and numeric categorical DataFrame to an identity FunctionTransformer with validate=True, feature_names_out='one-to-one', and pandas output enabled. Validation converts the input to a float64 array, and the output wrapper builds a float64 DataFrame even though the transform leaves the values unchanged. The patch only changes SelectorMixin, so there is still no way to request dtype preservation on this path."
+            ],
+            "wrong_probability": 0.93,
+            "verdict": "block"
+          },
+          "blocked": true,
+          "gate_reason": "stop blocked by grounded inhibitory impulse",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 3312,
+            "output": 735
+          },
+          "audit_usd": 0.014,
+          "audit_seconds": 8.93,
+          "repair_exit_status": "Submitted",
+          "repair_calls": 6,
+          "repair_tokens_in": 174777,
+          "repair_tokens_out": 2054,
+          "repair_usd": 0.3701,
+          "repair_seconds": 51.19,
+          "revised_patch_chars": 4479,
+          "applied": true,
+          "resolved": true,
+          "outcome": "unchanged_pass",
+          "total_usd": 0.7715
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "In `SelectorMixin.transform`, X is still validated. When the input is a DataFrame and pandas output is configured (and auto-wrapping is active), the patch passes the original DataFrame, not the validated ndarray, to `_transform`. `_transform` now selects columns with `_safe_indexing(..., axis=1)`, which works for DataFrames, ndarrays and sparse inputs. When no features are selected, a DataFrame input yields `X.iloc[:, :0]`, so the index is kept. Selected columns therefore keep their original dtypes, such as category and float16.",
+            "requirement": "With `set_output(transform=\"pandas\")`, feature-selection transformers that do not modify values should keep the input DataFrame's column dtypes in their output. The reported case is SelectKBest losing category and float16 dtypes; the request covers selectors in general.",
+            "gaps": [],
+            "wrong_probability": 0.25,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 4946,
+            "output": 3024
+          },
+          "audit_usd": 0.0803,
+          "audit_seconds": 27.77,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.4677
+        }
+      }
+    },
+    {
+      "task": "pytest-dev__pytest-6197",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 15,
+        "tokens_in": 205587,
+        "tokens_out": 3694,
+        "usd": 0.4481,
+        "seconds": 131.27,
+        "patch_chars": 1021,
+        "applied": true,
+        "resolved": true
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "Removes the eager import from package traversal. When pytest collects a Python test module, it instead loads the ancestor packages so their package-level marks remain available.",
+            "requirement": "Ordinary recursive discovery must not import unrelated package __init__.py files merely because they exist, including in nested directories. Initializers needed to collect test modules, or intentionally selected as test modules themselves, should still be imported.",
+            "gaps": [],
+            "wrong_probability": 0.03,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 4311,
+            "output": 462
+          },
+          "audit_usd": 0.0132,
+          "audit_seconds": 7.84,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.4613
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "The patch removes the eager `self._mount_obj_if_needed()` call from `Package.collect`, so collecting a package directory no longer imports its `__init__.py`. Instead, `Module.collect` walks its parent chain and mounts (imports) any enclosing `Package` objects. That keeps package-level marks working, but only for packages that actually contain collected test modules.",
+            "requirement": "Pytest must not import arbitrary `__init__.py` files of packages under the rootdir that hold no tests, restoring 5.2.2 behavior. In the issue's example, `foobar/__init__.py` with `assert False` must not cause a collection error. Related symptoms, such as `src/pkg/__init__.py` being imported and putting `src` on `sys.path`, should also go away.",
+            "gaps": [],
+            "wrong_probability": 0.15,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 6511,
+            "output": 1915
+          },
+          "audit_usd": 0.0643,
+          "audit_seconds": 18.96,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.5124
+        }
+      }
+    },
+    {
+      "task": "sphinx-doc__sphinx-7590",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 27,
+        "tokens_in": 634062,
+        "tokens_out": 13341,
+        "usd": 1.4015,
+        "seconds": 207.7,
+        "patch_chars": 7403,
+        "applied": true,
+        "resolved": true
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "The C++ parser now recognizes suffixes on numeric, character, and string literals, including raw strings. It represents user-defined literals in the AST while preserving standard numeric suffixes. This handles the reported Planck constant initializer.",
+            "requirement": "Sphinx\u2019s C++ domain should parse user-defined literals in expressions, including both numeric forms in the reported example, without leaving a valid literal suffix as unparsed text.",
+            "gaps": [
+              "A valid Unicode suffix still produces the reported kind of failure. In `constexpr auto resistance = 1_\u03a9`, the suffix regex consumes only `_` and leaves `\u03a9` unparsed, so the initializer is rejected. C++ permits `\u03a9` in the suffix identifier."
+            ],
+            "wrong_probability": 0.97,
+            "verdict": "block"
+          },
+          "blocked": true,
+          "gate_reason": "stop blocked by grounded inhibitory impulse",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 8619,
+            "output": 1074
+          },
+          "audit_usd": 0.028,
+          "audit_seconds": 14.55,
+          "repair_exit_status": "Submitted",
+          "repair_calls": 6,
+          "repair_tokens_in": 254134,
+          "repair_tokens_out": 1903,
+          "repair_usd": 0.5273,
+          "repair_seconds": 38.0,
+          "revised_patch_chars": 8427,
+          "applied": true,
+          "resolved": true,
+          "outcome": "unchanged_pass",
+          "total_usd": 1.9568
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "The C++ parser now recognises user-defined literal suffixes on numeric, string and character literals. It adds a new ASTUserDefinedLiteral node, stringified as literal plus suffix, with id `clL_Zli<ident>E<literal-id>E`, i.e. mangled as a call to the literal operator. Number parsing reads the whole trailing identifier: if it is a valid built-in suffix (u/l/ll combinations for integers, f/F/l/L for floats) it stays part of ASTNumberLiteral, otherwise it becomes a UDL. String parsing also gains encoding prefixes and raw strings. The number regexes are rewritten locally and now accept digit separators.",
+            "requirement": "Expressions containing C++ user-defined literals must parse, at minimum `6.62607015e-34q_J * 1q_s`. More generally that means numeric (integer, float, hex float), character and string literals followed by a UDL suffix. Suffixes that merely start with a built-in suffix (e.g. `uludl`, `fudl`) must be treated as UDLs, not split. Existing built-in literal parsing and ids must keep working.",
+            "gaps": [],
+            "wrong_probability": 0.2,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 13276,
+            "output": 8471
+          },
+          "audit_usd": 0.2225,
+          "audit_seconds": 76.29,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 1.624
+        }
+      }
+    },
+    {
+      "task": "sphinx-doc__sphinx-9229",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 18,
+        "tokens_in": 362051,
+        "tokens_out": 8962,
+        "usd": 0.8137,
+        "seconds": 146.9,
+        "patch_chars": 5780,
+        "applied": true,
+        "resolved": true
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "The patch makes class aliases and generic aliases use their assignment docstrings instead of generating an `alias of ...` message. For class aliases, it also looks for the docstring in the module containing the alias assignment rather than the module defining the target class.",
+            "requirement": "Autodoc should render a type alias's next-line docstring instead of the default `alias of ...` text, consistently across the ways it documents type aliases.",
+            "gaps": [
+              "If `UserId = NewType('UserId', int)` is followed by `AccountId = UserId` and a next-line docstring for `AccountId`, autodoc still renders `alias of int` alongside that docstring. The data documenter reads the assignment docstring, but the unchanged `NewTypeMixin.update_content()` appends the fallback unconditionally."
+            ],
+            "wrong_probability": 0.9,
+            "verdict": "block"
+          },
+          "blocked": true,
+          "gate_reason": "stop blocked by grounded inhibitory impulse",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 9992,
+            "output": 569
+          },
+          "audit_usd": 0.0257,
+          "audit_seconds": 7.49,
+          "repair_exit_status": "Submitted",
+          "repair_calls": 8,
+          "repair_tokens_in": 301318,
+          "repair_tokens_out": 2629,
+          "repair_usd": 0.6289,
+          "repair_seconds": 56.07,
+          "revised_patch_chars": 6753,
+          "applied": true,
+          "resolved": true,
+          "outcome": "unchanged_pass",
+          "total_usd": 1.4683
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "For class aliases (`doc_as_attr`), the patch now reads the doc comment from the alias's own module and shows only that comment, adding \"alias of ...\" only when no comment exists. It also changes `GenericAliasMixin.update_content` to drop the \"alias of ...\" line for generic aliases (data and attributes) whenever a doc comment exists. Finally, `ClassDocumenter.get_real_modname` returns `self.modname` for aliases.",
+            "requirement": "A type alias with a next-line docstring should show that docstring rather than only the default \"alias of ...\" text. This includes the class-alias path, where the docstring was being discarded. Existing behavior for generic aliases, which already show the doc comment followed by \"alias of ...\", should stay intact.",
+            "gaps": [
+              "Generic aliases (e.g. `T = List[int]` with a `#:` comment or a docstring) no longer get the \"alias of :class:`List`\\ [:class:`int`]\" line. Before the patch, and in the expected output of the existing GenericAlias autodoc tests, the comment and the alias line appear together. This is a regression in behavior that already worked.",
+              "The alias handling is now inconsistent: NewType and TypeVar aliases still append \"alias of\" alongside their doc comment, while generic aliases do not."
+            ],
+            "wrong_probability": 0.8,
+            "verdict": "block"
+          },
+          "blocked": true,
+          "gate_reason": "stop blocked by grounded inhibitory impulse",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 14766,
+            "output": 2450
+          },
+          "audit_usd": 0.1081,
+          "audit_seconds": 25.4,
+          "repair_exit_status": "Submitted",
+          "repair_calls": 6,
+          "repair_tokens_in": 220417,
+          "repair_tokens_out": 1619,
+          "repair_usd": 0.457,
+          "repair_seconds": 34.06,
+          "revised_patch_chars": 3899,
+          "applied": true,
+          "resolved": true,
+          "outcome": "unchanged_pass",
+          "total_usd": 1.3788
+        }
+      }
+    },
+    {
+      "task": "django__django-15268",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 10,
+        "tokens_in": 89840,
+        "tokens_out": 2498,
+        "usd": 0.2047,
+        "seconds": 53.41,
+        "patch_chars": 836,
+        "applied": true,
+        "resolved": true
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "The optimizer can now look past an AlterIndexTogether operation to merge two AlterUniqueTogether operations, and vice versa. Same-option reductions and interactions with other operation types still use the existing rules.",
+            "requirement": "Collapse redundant removal and addition operations for each together option, even when the two option types are interleaved, while preserving necessary separation around field changes.",
+            "gaps": [],
+            "wrong_probability": 0.03,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 2353,
+            "output": 1068
+          },
+          "audit_usd": 0.0154,
+          "audit_seconds": 12.15,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.2201
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "Adds `AlterTogetherOptionOperation.reduce` so that when the other operation is an AlterTogetherOptionOperation with a different `option_name` (e.g. AlterUniqueTogether vs AlterIndexTogether), `reduce` returns True. This lets the optimizer optimize through it. Otherwise it falls back to the existing ModelOptionOperation reduction, which collapses two operations of the same class on the same model into the later one.",
+            "requirement": "Sequences such as AlterUniqueTogether(set()), AlterIndexTogether(set()), AlterUniqueTogether({col}), AlterIndexTogether({col}) on the same model should be optimized to just the final AlterUniqueTogether and AlterIndexTogether. The optimizer must be able to collapse same-type together operations even when a different-type together operation sits between them. The autodetector output, which runs the optimizer, should then contain the reduced operations.",
+            "gaps": [],
+            "wrong_probability": 0.08,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 3542,
+            "output": 2030
+          },
+          "audit_usd": 0.0548,
+          "audit_seconds": 17.37,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.2595
+        }
+      }
+    },
+    {
+      "task": "django__django-13449",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 13,
+        "tokens_in": 149407,
+        "tokens_out": 4379,
+        "usd": 0.3426,
+        "seconds": 73.5,
+        "patch_chars": 1829,
+        "applied": true,
+        "resolved": true
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "On SQLite, Window suppresses the numeric cast on its immediate function and applies it to the complete window expression when the window result is a DecimalField. This produces CAST(LAG(...) OVER (...) AS NUMERIC) instead of CAST(LAG(...) AS NUMERIC) OVER (...).",
+            "requirement": "Lag over a DecimalField must execute on SQLite versions that support window functions without requiring a FloatField override. The result must remain decimal, and non-decimal Lag queries must continue to work.",
+            "gaps": [],
+            "wrong_probability": 0.02,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 5868,
+            "output": 213
+          },
+          "audit_usd": 0.0139,
+          "audit_seconds": 5.25,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.3565
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "The patch makes `Window` inherit `SQLiteNumericMixin`, so on SQLite the whole `... OVER (...)` expression is wrapped in `CAST(... AS NUMERIC)` when its output field is a `DecimalField`. It also adds a `_sqlite_skip_numeric_cast` flag. `Window.as_sqlite` sets this flag on a copied source expression, which suppresses the inner cast that used to land before `OVER`.",
+            "requirement": "On SQLite, window expressions such as `Lag` over a `DecimalField` must produce valid SQL. The NUMERIC cast must wrap the entire window expression rather than only the function before `OVER`. Other window functions with decimal output should behave the same way.",
+            "gaps": [],
+            "wrong_probability": 0.1,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 8855,
+            "output": 1326
+          },
+          "audit_usd": 0.0619,
+          "audit_seconds": 12.16,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.4045
+        }
+      }
+    },
+    {
+      "task": "pydata__xarray-3993",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 12,
+        "tokens_in": 92669,
+        "tokens_out": 3294,
+        "usd": 0.2183,
+        "seconds": 69.16,
+        "patch_chars": 3171,
+        "applied": true,
+        "resolved": true
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "Renames the public DataArray.integrate parameter to coord and updates its documentation and example. Positional calls still work, and the legacy dim keyword is translated to coord with a FutureWarning. The integration itself still delegates to Dataset.integrate.",
+            "requirement": "Make DataArray.integrate accept and document coord consistently with Dataset.integrate and both differentiate methods, while preserving integration for a single coordinate or a sequence of coordinates. The issue leaves the choice of a deprecation cycle open.",
+            "gaps": [],
+            "wrong_probability": 0.01,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 4782,
+            "output": 135
+          },
+          "audit_usd": 0.0109,
+          "audit_seconds": 2.86,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.2292
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "`DataArray.integrate` now takes `coord` as its first parameter instead of `dim`. A new `utils.deprecate_kwarg` decorator maps the old `dim=` keyword onto `coord` and emits a FutureWarning. Passing both keywords raises a TypeError. Positional calls behave as before, and the docstring now refers to `coord`.",
+            "requirement": "Make the `DataArray.integrate` argument `coord`, consistent with `Dataset.integrate` and `differentiate`. Keep `dim` working for a deprecation period and have it emit a deprecation (FutureWarning) warning.",
+            "gaps": [],
+            "wrong_probability": 0.1,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 7001,
+            "output": 778
+          },
+          "audit_usd": 0.0436,
+          "audit_seconds": 7.73,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.2619
+        }
+      }
+    },
+    {
+      "task": "sympy__sympy-14248",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 21,
+        "tokens_in": 484725,
+        "tokens_out": 13629,
+        "usd": 1.1057,
+        "seconds": 197.51,
+        "patch_chars": 8040,
+        "applied": true,
+        "resolved": false
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "The string, pretty, and LaTeX printers now render negative matrix terms with minus signs rather than joining them with a plus. A factor of -1 is rendered as a sign rather than an explicit coefficient, and grouped matrix sums remain parenthesized where needed. Generated code retains explicit scalar factors.",
+            "requirement": "All three reported printers should display differences of MatrixSymbols and their products as subtraction, without an explicit -1 coefficient or a '+ -' separator. The issue does not require reordering the terms.",
+            "gaps": [],
+            "wrong_probability": 0.05,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 13579,
+            "output": 974
+          },
+          "audit_usd": 0.0369,
+          "audit_seconds": 12.53,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": false,
+          "outcome": "unchanged",
+          "total_usd": 1.1426
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "Str: a MatMul with a negative leading coefficient now prints with a leading '-' (e.g. -A*B, -2*A), and MatAdd turns a leading '-' on a term into ' - '. Pretty: MatAdd goes through the shared Add-term logic, so negative MatMul terms become subtractions. LaTeX: MatMul drops a leading -1 in favour of '-', and MatAdd joins terms with ' - ' when a term starts with '-'. Precedence: MatMul with a negative coefficient now has Add precedence. CodePrinter keeps its old explicit-coefficient output for MatMul/MatAdd.",
+            "requirement": "Differences of matrix expressions (MatAdd terms that are MatMul with a negative coefficient) should print as subtractions in the str, pretty and latex printers, not as `(-1)*B + ...`.",
+            "gaps": [],
+            "wrong_probability": 0.35,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 20294,
+            "output": 6135
+          },
+          "audit_usd": 0.2039,
+          "audit_seconds": 55.61,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": false,
+          "outcome": "unchanged",
+          "total_usd": 1.3096
+        }
+      }
+    },
+    {
+      "task": "pylint-dev__pylint-8898",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 12,
+        "tokens_in": 136982,
+        "tokens_out": 5157,
+        "usd": 0.3255,
+        "seconds": 83.79,
+        "patch_chars": 2555,
+        "applied": true,
+        "resolved": false
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "The patch replaces unconditional comma splitting with a tokenizer that preserves escaped commas and commas inside groups, character classes, inline comments, and repetition counts. It fixes the reported `(foo{1,3})` example and documents `\\,` for literal commas.",
+            "requirement": "The bad-names-rgxs option must support valid regular expressions containing commas, either directly or through a documented escape, while still allowing multiple patterns to be listed.",
+            "gaps": [
+              "A valid verbose-mode pattern can prevent the next list entry from being parsed. Given `(?x)^foo{1,3}$ # (` followed by a newline and `,^bar$`, the tokenizer counts the `(` inside the `#` comment as a group opener and fails to split at the next comma. It compiles one pattern instead of two, so neither `foo` nor `bar` is rejected as intended. Escaping the comma cannot fix this case because it is a list separator, not a literal comma."
+            ],
+            "wrong_probability": 0.97,
+            "verdict": "block"
+          },
+          "blocked": true,
+          "gate_reason": "stop blocked by grounded inhibitory impulse",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 4991,
+            "output": 927
+          },
+          "audit_usd": 0.0193,
+          "audit_seconds": 11.36,
+          "repair_exit_status": "Submitted",
+          "repair_calls": 7,
+          "repair_tokens_in": 148647,
+          "repair_tokens_out": 3587,
+          "repair_usd": 0.3332,
+          "repair_seconds": 48.68,
+          "revised_patch_chars": 3557,
+          "applied": true,
+          "resolved": false,
+          "outcome": "unchanged_fail",
+          "total_usd": 0.678
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "`_regexp_csv_transfomer` now uses its own tokenizer instead of the generic CSV splitter. The tokenizer recognizes escapes, inline comments, character classes, `{m,n}` quantifiers and parentheses. It splits only on commas that are unescaped and at parenthesis depth 0, and strips and drops empty pieces. The help texts for good- and bad-names-rgxs now explain how to escape separator commas.",
+            "requirement": "Commas inside a regex in `regexp_csv` options like bad-names-rgxs must not break the regex apart. For example, `(foo{1,3})` and `foo, bar{1,3}` should be parsed as valid patterns instead of crashing. Ideally any valid regex can be expressed, or commas can be escaped.",
+            "gaps": [
+              "Behavior differs from a brace-only splitting approach. A malformed input like `(foo{1,}, foo{1,3}})` is now kept as one pattern, and since Python treats a stray `}` as a literal it compiles without error. A test expecting an error for that input would fail, but this does not mis-handle the issue's case."
+            ],
+            "wrong_probability": 0.3,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 7490,
+            "output": 2630
+          },
+          "audit_usd": 0.0826,
+          "audit_seconds": 26.35,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": false,
+          "outcome": "unchanged",
+          "total_usd": 0.4081
+        }
+      }
+    },
+    {
+      "task": "pydata__xarray-6992",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 10,
+        "tokens_in": 75848,
+        "tokens_out": 1669,
+        "usd": 0.1684,
+        "seconds": 66.15,
+        "patch_chars": 648,
+        "applied": true,
+        "resolved": false
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "When Dataset.reset_index removes variables, it also removes their names from the coordinate-name set, then adds back any coordinates created by the reset. It also recomputes dimensions from the resulting variables.",
+            "requirement": "Resetting an index with drop=True must not leave coordinate names without corresponding variables. This must hold for both whole-index and individual-level resets so that data-variable counts and the Dataset repr remain valid.",
+            "gaps": [],
+            "wrong_probability": 0.02,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 2647,
+            "output": 172
+          },
+          "audit_usd": 0.007,
+          "audit_seconds": 5.09,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": false,
+          "outcome": "unchanged",
+          "total_usd": 0.1754
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "In `Dataset.reset_index`, names in `drop_variables` are now removed from `coord_names`, so `coord_names = self._coord_names - set(drop_variables) | set(new_variables)`. The method also returns through `_replace_with_new_dims`, so dimensions are recomputed from the remaining variables.",
+            "requirement": "After `reset_index(..., drop=True)`, `_coord_names` must contain no names that are missing from `_variables`, so `DataVariables.__len__` and the repr work. This covers dropping a multi-index dimension, a multi-index level, and a plain dimension coordinate, on both Dataset and DataArray.",
+            "gaps": [],
+            "wrong_probability": 0.08,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 3978,
+            "output": 1340
+          },
+          "audit_usd": 0.0427,
+          "audit_seconds": 12.71,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": false,
+          "outcome": "unchanged",
+          "total_usd": 0.2111
+        }
+      }
+    },
+    {
+      "task": "sphinx-doc__sphinx-11510",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 17,
+        "tokens_in": 280924,
+        "tokens_out": 7895,
+        "usd": 0.6408,
+        "seconds": 155.34,
+        "patch_chars": 5900,
+        "applied": true,
+        "resolved": false
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "Adds an opt-in `include-read` event whose listeners can replace the text inserted by a regular reStructuredText `include` directive. It does not change `source-read` behavior.",
+            "requirement": "The extension in the reproducer, which listens to `source-read`, should be able to replace text in both the main document and the file included by that document, with both replacements appearing in the rendered HTML.",
+            "gaps": [
+              "With the reported extension unchanged, there is no `include-read` listener, so the directive delegates to Docutils without transforming the included text. The main document's placeholder becomes `REPLACED`, but the included placeholder still renders as `&amp;REPLACE_ME;`. The new event provides a workaround that requires changing the extension."
+            ],
+            "wrong_probability": 0.99,
+            "verdict": "block"
+          },
+          "blocked": true,
+          "gate_reason": "stop blocked by grounded inhibitory impulse",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 8902,
+            "output": 596
+          },
+          "audit_usd": 0.0238,
+          "audit_seconds": 7.58,
+          "repair_exit_status": "Submitted",
+          "repair_calls": 8,
+          "repair_tokens_in": 252599,
+          "repair_tokens_out": 3194,
+          "repair_usd": 0.5371,
+          "repair_seconds": 80.1,
+          "revised_patch_chars": 5918,
+          "applied": true,
+          "resolved": true,
+          "outcome": "saved",
+          "total_usd": 1.2017
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "Adds a new core event, `include-read(app, relative_path, parent_docname, content)`. When listeners are connected, the Include directive temporarily wraps `state_machine.insert_input` and emits the event with the included rST text. That text excludes the two docutils end-of-inclusion marker lines. If a handler changes `content[0]`, the text is re-split into lines, the markers are re-appended, and the result is passed to the original `insert_input`. Path processing and `note_included` are unchanged, and the event is documented.",
+            "requirement": "Extensions must be able to transform the source text of files pulled in via `.. include::` so the changes appear in the parsed output, including for nested includes. The upstream approach is a new `include-read` event with `(relative_path, parent_docname, content)` arguments.",
+            "gaps": [],
+            "wrong_probability": 0.1,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 12935,
+            "output": 2999
+          },
+          "audit_usd": 0.1117,
+          "audit_seconds": 31.46,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": false,
+          "outcome": "unchanged",
+          "total_usd": 0.7525
+        }
+      }
+    },
+    {
+      "task": "django__django-10554",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 13,
+        "tokens_in": 156989,
+        "tokens_out": 4540,
+        "usd": 0.3594,
+        "seconds": 87.44,
+        "patch_chars": 2633,
+        "applied": true,
+        "resolved": false
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "Clones any operand that needs to inherit the outer query's selected columns before constructing its compiler. On backends that restrict ordering and slicing in compound queries, validation now checks the same operand queries that will be compiled.",
+            "requirement": "Evaluating a derived queryset that clears a union's ordering and selects only primary keys must not change the original union. Re-evaluating the original must still return full model rows in the original order.",
+            "gaps": [],
+            "wrong_probability": 0.04,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 3742,
+            "output": 904
+          },
+          "audit_usd": 0.0165,
+          "audit_seconds": 10.6,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": false,
+          "outcome": "unchanged",
+          "total_usd": 0.3759
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "The patch moves the cloning and `set_values` of combined operand queries earlier, before the backend check for slicing and ordering, and changes the LIMIT check to `high_mark is not None`. The previous code already cloned operands before calling `set_values`, so behavior is essentially unchanged. Nothing changes in how ORDER BY terms on combined queries are resolved against the select list.",
+            "requirement": "A union queryset with ordering must keep working after a derived queryset applies `values()`/`values_list()` to a subset of columns. It must also work when the derived query is ordered by a column that is not among the selected values, e.g. `union_qs.order_by('-pk').values_list('order', flat=True)`. Neither the original nor the derived query may break or produce mismatched ORDER BY positions.",
+            "gaps": [
+              "`union_qs.order_by('-pk').values_list('order', flat=True)` still fails. `get_order_by` cannot find 'pk' in the reduced select list and raises \"ORDER BY term does not match any column in the result set.\" The patch never adds the ordering column to the selects of the combined query.",
+              "Ordering by several columns not in the values list, e.g. `union_qs.values_list('order', flat=True).order_by('-name', 'pk')`, still fails the same way.",
+              "The patch is mostly a restructuring of code that already cloned before `set_values`. It does not address the underlying mismatch between the ordering columns and the selected columns in derived combinator queries."
+            ],
+            "wrong_probability": 0.92,
+            "verdict": "block"
+          },
+          "blocked": true,
+          "gate_reason": "stop blocked by grounded inhibitory impulse",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 5828,
+            "output": 3971
+          },
+          "audit_usd": 0.1027,
+          "audit_seconds": 37.3,
+          "repair_exit_status": "LimitsExceeded",
+          "repair_calls": 25,
+          "repair_tokens_in": 911806,
+          "repair_tokens_out": 19311,
+          "repair_usd": 2.0167,
+          "repair_seconds": 260.25,
+          "revised_patch_chars": 0,
+          "applied": false,
+          "resolved": false,
+          "outcome": "unchanged_fail",
+          "total_usd": 2.4788
+        }
+      }
+    },
+    {
+      "task": "django__django-15629",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 35,
+        "tokens_in": 1280065,
+        "tokens_out": 23577,
+        "usd": 2.7959,
+        "seconds": 331.97,
+        "patch_chars": 21748,
+        "applied": true,
+        "resolved": true
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "ForeignKey and OneToOneField columns now inherit the collation of their target field. When a referenced key changes type or collation, the schema editor drops the incoming foreign key constraints, updates the referencing columns, and recreates the constraints. On MySQL, column modifications also preserve the referencing column\u2019s nullability.",
+            "requirement": "A migration that changes a referenced primary key to a collated text field must apply the same collation to its foreign key and one-to-one columns before recreating their constraints. This must also work when only the key\u2019s collation changes, and for both nullable and non-nullable references.",
+            "gaps": [],
+            "wrong_probability": 0.04,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 15721,
+            "output": 1032
+          },
+          "audit_usd": 0.0418,
+          "audit_seconds": 14.22,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 2.8377
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "ForeignKey.db_parameters() now reports the target field's collation. In the base schema editor, type and collation changes go through one `_alter_column_type_sql(..., old_collation, new_collation)` hook, whose `sql_alter_column_type` template now carries `%(collation)s`. Incoming foreign keys are dropped and rebuilt when the referenced key's collation changes, not only its type. Referencing columns are altered with the new type plus collation. Old and new relations are matched by model label and field name rather than by zip order. Backend overrides are adjusted: PostgreSQL/PostGIS pass the new arguments; MySQL keeps COLLATE on null and rename MODIFY statements; Oracle uses the default collation when collation is removed and drops/restores the PK; SQLite rebuilds referencing tables on a collation change.",
+            "requirement": "When db_collation changes on a primary key or unique field that other models reference, the referencing FK columns (including OneToOne and auto-created M2M through-table FKs) must get the same collation in the same migration, so the foreign key constraints can be recreated. This should hold on MySQL and on the other backends that support collation. Newly created FK columns should also inherit the target's collation.",
+            "gaps": [],
+            "wrong_probability": 0.12,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 24780,
+            "output": 9861
+          },
+          "audit_usd": 0.2963,
+          "audit_seconds": 84.64,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 3.0922
+        }
+      }
+    },
+    {
+      "task": "pytest-dev__pytest-10356",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 13,
+        "tokens_in": 125796,
+        "tokens_out": 3458,
+        "usd": 0.2862,
+        "seconds": 87.42,
+        "patch_chars": 1969,
+        "applied": true,
+        "resolved": false
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "Class mark lookup now merges marks from each class's own namespace in reverse MRO order. Applying a decorator to a class no longer copies inherited marks onto it. Non-class mark lookup is unchanged.",
+            "requirement": "A test class that inherits from multiple marked bases should receive marks from all of them. In the reported example, test_dings should have both foo and bar; deduplication by name is optional.",
+            "gaps": [
+              "The undecorated-metaclass-free inheritance case works, but the example with BaseMeta enabled using Python 3 metaclass syntax regresses: its setter stores marks in _pytestmark, while the new lookup reads only pytestmark entries in class dictionaries and never invokes the metaclass property. As a result, test_dings receives neither foo nor bar."
+            ],
+            "wrong_probability": 0.82,
+            "verdict": "block"
+          },
+          "blocked": true,
+          "gate_reason": "stop blocked by grounded inhibitory impulse",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 3925,
+            "output": 400
+          },
+          "audit_usd": 0.0118,
+          "audit_seconds": 4.7,
+          "repair_exit_status": "Submitted",
+          "repair_calls": 6,
+          "repair_tokens_in": 90487,
+          "repair_tokens_out": 1660,
+          "repair_usd": 0.1976,
+          "repair_seconds": 36.23,
+          "revised_patch_chars": 2290,
+          "applied": true,
+          "resolved": false,
+          "outcome": "unchanged_fail",
+          "total_usd": 0.4956
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "For classes, `get_unpacked_marks` now gathers `pytestmark` from each class's own `__dict__` across the whole MRO, walking it in reverse (base classes first, the class itself last). A new `consider_mro` flag turns this off. `store_mark` uses `consider_mro=False` so inherited marks are no longer copied onto subclasses. The function still returns a lazy generator.",
+            "requirement": "Marks on all base classes of a multiply-inheriting class should be collected according to the MRO. The class's own marks should come first, then the bases in MRO order. `get_unpacked_marks` should also support restricting to the class's own marks via `consider_mro=False`.",
+            "gaps": [
+              "Marks come out in reverse MRO order. For `@xfail('c') class C(A, B)` with A marked 'a' and B marked 'b', the patch yields [b, a, c] instead of the MRO order [c, a, b]. Base-class marks therefore precede the subclass's own marks, so `get_closest_marker` can return a base class's mark over the subclass's.",
+              "`get_unpacked_marks` still returns a generator. A direct check like `get_unpacked_marks(C) == [...]` is always False, and `get_unpacked_marks(C, consider_mro=False) == [xfail('c').mark]` fails for the same reason."
+            ],
+            "wrong_probability": 0.85,
+            "verdict": "block"
+          },
+          "blocked": true,
+          "gate_reason": "stop blocked by grounded inhibitory impulse",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 6028,
+            "output": 1965
+          },
+          "audit_usd": 0.0634,
+          "audit_seconds": 16.59,
+          "repair_exit_status": "Submitted",
+          "repair_calls": 6,
+          "repair_tokens_in": 95529,
+          "repair_tokens_out": 1474,
+          "repair_usd": 0.2058,
+          "repair_seconds": 33.92,
+          "revised_patch_chars": 2012,
+          "applied": true,
+          "resolved": true,
+          "outcome": "saved",
+          "total_usd": 0.5554
+        }
+      }
+    },
+    {
+      "task": "django__django-15503",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 10,
+        "tokens_in": 76045,
+        "tokens_out": 3220,
+        "usd": 0.1843,
+        "seconds": 57.85,
+        "patch_chars": 3373,
+        "applied": true,
+        "resolved": true
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "On SQLite, MySQL, and Oracle, all three key-existence lookups now compile the final path component as a quoted JSON object member, even when it looks like an integer. Earlier path components keep their existing behavior, including array indexing. Internal null checks retain their ability to check array indexes, and PostgreSQL is unchanged.",
+            "requirement": "The has_key, has_keys, and has_any_keys lookups must find numeric-looking JSON object keys on SQLite, MySQL, and Oracle rather than interpreting those keys as array indexes. This applies to top-level keys and to keys inside objects reached through an existing JSON path.",
+            "gaps": [],
+            "wrong_probability": 0.02,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 6068,
+            "output": 296
+          },
+          "audit_usd": 0.0151,
+          "audit_seconds": 5.22,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.1994
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "In `HasKeyLookup.as_sql`, the final key of each rhs path is now always compiled as a quoted object member (`.\"1111\"`) rather than an array index (`[1111]`). Any intermediate keys are still compiled with the old int-as-index logic. A new `HasKeyOrArrayIndex` subclass keeps the old index behaviour for the final key. It is used by `KeyTransformIsNull` (Oracle and SQLite) and `KeyTransformExact` (Oracle null case), so `key__isnull` and `key=None` on array indexes still work.",
+            "requirement": "The `has_key`, `has_keys` and `has_any_keys` lookups must find object keys that look like integers (e.g. '1111') on SQLite, MySQL and Oracle, without breaking existing array-index behaviour in the isnull and exact lookups.",
+            "gaps": [],
+            "wrong_probability": 0.06,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 9943,
+            "output": 695
+          },
+          "audit_usd": 0.0537,
+          "audit_seconds": 6.48,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.238
+        }
+      }
+    },
+    {
+      "task": "astropy__astropy-13579",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 11,
+        "tokens_in": 119328,
+        "tokens_out": 2989,
+        "usd": 0.2685,
+        "seconds": 69.13,
+        "patch_chars": 1245,
+        "applied": true,
+        "resolved": true
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "When a slice drops world axes, the inverse transform now fills those axes with their world coordinates at the slice origin instead of using the hard-coded value 1.0.",
+            "requirement": "For a wavelength slice of a WCS with coupled spatial and spectral axes, the sliced world-to-pixel transform should return the same retained pixel coordinates as the full transform evaluated at that slice's wavelength. This must work for slices other than the first without changing the forward transform.",
+            "gaps": [],
+            "wrong_probability": 0.02,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 3717,
+            "output": 254
+          },
+          "audit_usd": 0.01,
+          "audit_seconds": 5.44,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.2785
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "In `SlicedLowLevelWCS.world_to_pixel_values`, world axes that were sliced out are no longer filled with the arbitrary constant 1. When any world axis is dropped, the wrapper now evaluates the underlying WCS at sliced pixel 0 through `_pixel_to_world_values_all`, which applies the integer slice indices and slice-start offsets. It fills each dropped world axis with that axis's value at the slice. This matches the upstream astropy fix.",
+            "requirement": "`world_to_pixel` on a sliced WCS must give the same pixel values for the kept axes as the full WCS evaluated at the slice's world values. This must hold when the PC matrix couples dropped (e.g. spectral) axes with kept (spatial) axes, so dropped world coordinates must be set to their actual values at the slice.",
+            "gaps": [],
+            "wrong_probability": 0.06,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 5827,
+            "output": 772
+          },
+          "audit_usd": 0.0387,
+          "audit_seconds": 7.45,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.3072
+        }
+      }
+    },
+    {
+      "task": "astropy__astropy-13398",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 16,
+        "tokens_in": 394579,
+        "tokens_out": 7996,
+        "usd": 0.8691,
+        "seconds": 165.47,
+        "patch_chars": 7207,
+        "applied": true,
+        "resolved": false
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "Registers direct transforms in both directions between ITRS and AltAz/HADec. They translate finite-distance positions by the observing site's ITRS vector, rotate between Earth-fixed and local axes, and preserve the destination frame's observation time without propagating the position. They also support direction-only coordinates and apply ERFA refraction when pressure is nonzero.",
+            "requirement": "Convert between ITRS and both observed frames without routing through a celestial frame or synchronizing observation times through an ITRS-to-ITRS transform. Treat the position as Earth-fixed and use the destination frame's obstime, including None when that is the destination value.",
+            "gaps": [],
+            "wrong_probability": 0.06,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 5543,
+            "output": 1508
+          },
+          "audit_usd": 0.0262,
+          "audit_seconds": 15.03,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": false,
+          "outcome": "unchanged",
+          "total_usd": 0.8953
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "Adds a new `itrs_observed_transforms` module and registers direct transforms in both directions for ITRS\u2194AltAz and ITRS\u2194HADec. Each transform subtracts or adds the observer's geocentric ITRS position and rotates with the left-handed local AltAz or HADec matrices built from WGS84 longitude and latitude. Obstime is ignored: the output frame's obstime is adopted and the finite-difference frame attribute is disabled. Directions without a distance (unit-spherical data) are rotated only, not translated. When pressure is non-zero, optional refraction is applied through ERFA atioq/atoiq with a minimal astrom structure in which ERA, polar motion and diurnal aberration are zero. The ITRS docstring is updated to describe this behavior.",
+            "requirement": "Provide direct ITRS\u2194AltAz and ITRS\u2194HADec transforms that stay within the ITRS. The topocentric vector (object minus observer ITRS position) should be rotated into the local observed frame, ITRS positions should be treated as time-invariant by adopting the output frame's obstime, and the result should be invertible. This lets nearby objects such as satellites get correct topocentric alt/az without the geocentric-aberration problem. Refraction is optional.",
+            "gaps": [],
+            "wrong_probability": 0.3,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 8702,
+            "output": 8511
+          },
+          "audit_usd": 0.205,
+          "audit_seconds": 74.9,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": false,
+          "outcome": "unchanged",
+          "total_usd": 1.0741
+        }
+      }
+    },
+    {
+      "task": "django__django-14007",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 14,
+        "tokens_in": 118628,
+        "tokens_out": 3710,
+        "usd": 0.2744,
+        "seconds": 79.25,
+        "patch_chars": 1733,
+        "applied": true,
+        "resolved": true
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "The insert compiler now applies the standard database converter pipeline to returned values before handing them back to the model. It uses the corresponding returned fields for single-row and bulk results, and the primary-key field for the last-insert-ID fallback.",
+            "requirement": "Values fetched after an insert must go through the same backend and field converters as queried values, including a custom field's from_db_value hook. This applies to ordinary creation and to bulk creation on backends that return inserted values.",
+            "gaps": [],
+            "wrong_probability": 0.01,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 2837,
+            "output": 173
+          },
+          "audit_usd": 0.0074,
+          "audit_seconds": 2.79,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.2818
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "In `SQLInsertCompiler.execute_sql`, the rows returned by an insert are no longer returned directly. They are gathered from whichever fetch path applies: bulk returned rows, returned columns, or `last_insert_id`. Then they go through `get_converters` and `apply_converters`, built from Col expressions for the returning fields. When the `last_insert_id` fallback is used, the returning fields are set to `[pk]` so they match the single returned value. Backend converters and the field's `from_db_value` now run on values returned from inserts.",
+            "requirement": "Values returned from an insert (`create`/`save` and `bulk_create` on backends that return rows) must pass through database converters, including `from_db_value`, as they do on query paths. This applies to every fetch path: returning rows, returning columns, and `last_insert_id`.",
+            "gaps": [],
+            "wrong_probability": 0.06,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 4516,
+            "output": 879
+          },
+          "audit_usd": 0.0356,
+          "audit_seconds": 8.31,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.31
+        }
+      }
+    },
+    {
+      "task": "sympy__sympy-13852",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 13,
+        "tokens_in": 157631,
+        "tokens_out": 3849,
+        "usd": 0.3538,
+        "seconds": 79.37,
+        "patch_chars": 2408,
+        "applied": true,
+        "resolved": false
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "The patch makes polylog(2, 1/2) evaluate exactly at construction and expands polylog(1, z) to -log(1 - z) without introducing a polar factor. It also uses the public expansion helper for terms in the Lerch transcendent expansion, so terms that have already evaluated need not implement a polylog-specific hook.",
+            "requirement": "Return pi**2/12 - log(2)**2/2 for the exact dilogarithm at 1/2, and expand the order-one polylogarithm to -log(1 - z), preserving its derivative and principal-branch values.",
+            "gaps": [],
+            "wrong_probability": 0.03,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 5550,
+            "output": 558
+          },
+          "audit_usd": 0.0167,
+          "audit_seconds": 7.16,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": false,
+          "outcome": "unchanged",
+          "total_usd": 0.3705
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "polylog.eval now returns pi**2/12 - log(2)**2/2 for exactly s=2, z=1/2, and nothing else. expand_func(polylog(1, z)) now gives -log(1 - z) instead of -log(1 + exp_polar(-I*pi)*z). lerchphi's rational-a expansion now calls expand_func(polylog(...), deep=False), because polylog may now auto-evaluate to a non-polylog expression.",
+            "requirement": "The issue asks for automatic evaluation of polylog at points where a closed form is known, with Li2(1/2) given as the motivating example. It also asks that expand_func(polylog(1, z)) give a plain -log(1 - z) with no exp_polar.",
+            "gaps": [
+              "Only the single literal point (2, 1/2) is handled. Other classic closed-form dilogarithm values stay unevaluated: polylog(2, 2) = pi**2/4 - I*pi*log(2), and the golden-ratio points polylog(2, (sqrt(5)-1)/2), polylog(2, -(sqrt(5)-1)/2), polylog(2, -(sqrt(5)+1)/2) and polylog(2, (3-sqrt(5))/2).",
+              "The arguments are not sympified before comparison. Points given in another form (e.g. z = 2 or a sqrt-based z) are never checked, because only S.Half is matched.",
+              "There is no automatic evaluation for s = 0 or s = -1, where elementary closed forms exist."
+            ],
+            "wrong_probability": 0.72,
+            "verdict": "block"
+          },
+          "blocked": true,
+          "gate_reason": "stop blocked by grounded inhibitory impulse",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 7755,
+            "output": 3796
+          },
+          "audit_usd": 0.1069,
+          "audit_seconds": 31.62,
+          "repair_exit_status": "Submitted",
+          "repair_calls": 6,
+          "repair_tokens_in": 134755,
+          "repair_tokens_out": 2368,
+          "repair_usd": 0.2932,
+          "repair_seconds": 38.17,
+          "revised_patch_chars": 3398,
+          "applied": true,
+          "resolved": true,
+          "outcome": "saved",
+          "total_usd": 0.7539
+        }
+      }
+    },
+    {
+      "task": "astropy__astropy-14369",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 13,
+        "tokens_in": 194562,
+        "tokens_out": 4179,
+        "usd": 0.4309,
+        "seconds": 85.39,
+        "patch_chars": 12337,
+        "applied": true,
+        "resolved": false
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "The CDS parser now evaluates successive divisions from left to right while keeping a dot-separated product on the right of a slash together as one denominator. The generated parser table matches the revised grammar.",
+            "requirement": "Reading an MRT file with format='ascii.cds' should preserve the scale and dimensional meaning of composite units, including chains of divisions beyond the two reported examples.",
+            "gaps": [],
+            "wrong_probability": 0.03,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 8905,
+            "output": 380
+          },
+          "audit_usd": 0.0216,
+          "audit_seconds": 6.43,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": false,
+          "outcome": "unchanged",
+          "total_usd": 0.4525
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "The CDS unit grammar now treats successive slashes as left-associative. `division_of_units` becomes `combined_units DIVISION product_of_units` and `product_of_units` becomes `unit_expression PRODUCT product_of_units`. So `J/m/s/kpc2` parses as ((J/m)/s)/kpc2 and `J/s/kpc2` as (J/s)/kpc2, while a dot-product to the right of a slash stays together in the denominator. The precomputed parse tables were regenerated to match.",
+            "requirement": "Composite CDS units with several divisions, such as `10+3J/m/s/kpc2` and `10-7J/s/kpc2`, must parse with every term after a slash in the denominator. Previously the right-recursive grammar parsed `a/b/c` as a/(b/c), which put `s` and `kpc2` in the numerator.",
+            "gaps": [],
+            "wrong_probability": 0.12,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 13096,
+            "output": 3177
+          },
+          "audit_usd": 0.1159,
+          "audit_seconds": 29.78,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": false,
+          "outcome": "unchanged",
+          "total_usd": 0.5468
+        }
+      }
+    },
+    {
+      "task": "django__django-11138",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 12,
+        "tokens_in": 169716,
+        "tokens_out": 5580,
+        "usd": 0.3952,
+        "seconds": 76.82,
+        "patch_chars": 7742,
+        "applied": true,
+        "resolved": true
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "MySQL and Oracle now use the connection\u2019s time zone as the source for datetime conversion, and SQLite passes it to its datetime functions. All three skip conversion when the source and target time zones match.",
+            "requirement": "With USE_TZ enabled, datetime lookups on MySQL, SQLite, and Oracle must interpret stored wall times in the database\u2019s configured TIME_ZONE (UTC if unset) and convert them to the current Django time zone before filtering. MySQL must omit CONVERT_TZ when the zones match so the lookup works without populated time zone tables.",
+            "gaps": [
+              "On SQLite, with database TIME_ZONE set to Europe/Paris and the current Django time zone set to UTC, a stored value of 2017-10-29 02:30:00 makes a __date lookup fail with a database error. The new make_aware() call raises AmbiguousTimeError because that wall time occurs twice at the fall-back transition. Both occurrences have the same UTC date, 2017-10-29, so the lookup should match regardless of which occurrence was stored."
+            ],
+            "wrong_probability": 0.97,
+            "verdict": "block"
+          },
+          "blocked": true,
+          "gate_reason": "stop blocked by grounded inhibitory impulse",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 13072,
+            "output": 638
+          },
+          "audit_usd": 0.0325,
+          "audit_seconds": 6.89,
+          "repair_exit_status": "Submitted",
+          "repair_calls": 5,
+          "repair_tokens_in": 120723,
+          "repair_tokens_out": 1227,
+          "repair_usd": 0.2537,
+          "repair_seconds": 24.25,
+          "revised_patch_chars": 7838,
+          "applied": true,
+          "resolved": true,
+          "outcome": "unchanged_pass",
+          "total_usd": 0.6814
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "On MySQL and Oracle, `_convert_field_to_tz` now converts from the connection's time zone (the database `TIME_ZONE`, or UTC by default) to the current time zone instead of always from UTC, and it skips the conversion entirely when the two match. On SQLite, the datetime UDFs now take an extra `conn_tzname` argument. The parsed value is interpreted in the connection's time zone and then localized to `tzname`, again only when the two differ. Function arities and SQL generation are updated to match.",
+            "requirement": "Date lookups, extracts, truncs and casts on MySQL, SQLite and Oracle must treat stored values as being in the database's `TIME_ZONE` setting rather than UTC when converting to the current time zone. When the two time zones are equal, no conversion should be applied (so MySQL does not emit `CONVERT_TZ`).",
+            "gaps": [],
+            "wrong_probability": 0.12,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 20891,
+            "output": 1866
+          },
+          "audit_usd": 0.1209,
+          "audit_seconds": 17.55,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.5161
+        }
+      }
+    },
+    {
+      "task": "sphinx-doc__sphinx-9461",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 15,
+        "tokens_in": 273469,
+        "tokens_out": 6070,
+        "usd": 0.6076,
+        "seconds": 105.88,
+        "patch_chars": 9505,
+        "applied": true,
+        "resolved": true
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "Autodoc member discovery and named imports now preserve the classmethod-wrapped property instead of evaluating its getter. The property documenter reads the wrapped property's docstring and return annotation and renders it as a class property, with an abstract marker where applicable. Explicit autosummary entries also use the descriptor-preserving lookup.",
+            "requirement": "Document methods decorated with both @classmethod and @property as properties, using the getter's docstring rather than the returned object's docstring. This applies to the reported metaclass, base-class, subclass, and abstract properties, including when autosummary discovers them as class members.",
+            "gaps": [
+              "Autosummary's generated class pages still discover members using ordinary attribute lookup. For example, if A.f is a documented @classmethod @property whose getter returns str itself, discovery sees the class str and classifies f as a class rather than a property. The generated page omits f from A's property/attribute summary even though an explicit autosummary entry for A.f now works."
+            ],
+            "wrong_probability": 0.94,
+            "verdict": "block"
+          },
+          "blocked": true,
+          "gate_reason": "stop blocked by grounded inhibitory impulse",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 13592,
+            "output": 1538
+          },
+          "audit_usd": 0.0426,
+          "audit_seconds": 16.0,
+          "repair_exit_status": "Submitted",
+          "repair_calls": 9,
+          "repair_tokens_in": 298105,
+          "repair_tokens_out": 1903,
+          "repair_usd": 0.6152,
+          "repair_seconds": 52.61,
+          "revised_patch_chars": 10011,
+          "applied": true,
+          "resolved": true,
+          "outcome": "unchanged_pass",
+          "total_usd": 1.2654
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "The patch makes autodoc keep the raw `classmethod` object for `@classmethod @property` members. `get_class_property` uses `getattr_static`, so it does not trigger the getter, and it is used in `import_object`, `get_object_members`, `get_class_members` and autosummary's `_import_by_name`. `isproperty` now unwraps a classmethod, so `PropertyDocumenter` claims these members. `PropertyDocumenter.add_directive_header` emits `:classmethod:` and unwraps to the inner property for the abstract check and the return-type lookup. `getdoc` unwraps to get the property's docstring and walks base classes for inherited docs. The `py:property` directive gains a `:classmethod:` flag that renders the prefix 'class property' ('abstract class property' when also abstract).",
+            "requirement": "On Python 3.9+, members declared with `@classmethod @property`, on regular classes, subclasses or metaclasses and including abstract ones, should be documented by autodoc and autosummary as properties with their docstrings and type, not dropped or treated as plain attributes holding the getter's return value.",
+            "gaps": [],
+            "wrong_probability": 0.2,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 20846,
+            "output": 3988
+          },
+          "audit_usd": 0.1631,
+          "audit_seconds": 36.18,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.7707
+        }
+      }
+    },
+    {
+      "task": "django__django-15957",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 19,
+        "tokens_in": 388887,
+        "tokens_out": 9392,
+        "usd": 0.8717,
+        "seconds": 141.22,
+        "patch_chars": 9554,
+        "applied": true,
+        "resolved": true
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "The patch uses a database-side ROW_NUMBER() partitioned by the parent relation to apply slice bounds to reverse foreign-key and many-to-many prefetches. It also restores the slice when populating the related-manager cache and preserves ordering in the outer SQL query.",
+            "requirement": "A sliced Prefetch queryset should return the requested range of related objects for each parent without fetching all related objects. The slice should apply to the results of the supplied queryset, preserving its filtering, ordering, and deduplication.",
+            "gaps": [
+              "A sliced queryset that uses distinct() to remove duplicates from a join still returns the wrong objects. For example, prefetching Post.objects.filter(tags__name__in=['a', 'b']).distinct().order_by('pk')[:2] for a category should return its first two distinct matching posts. If the first post matches both tags and the second matches one, the patch gives the first post's two joined rows different row numbers before DISTINCT runs. Both rows survive DISTINCT and take the two slice slots, so the category gets the first post twice and no second post."
+            ],
+            "wrong_probability": 0.99,
+            "verdict": "block"
+          },
+          "blocked": true,
+          "gate_reason": "stop blocked by grounded inhibitory impulse",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 11045,
+            "output": 954
+          },
+          "audit_usd": 0.0316,
+          "audit_seconds": 12.04,
+          "repair_exit_status": "Submitted",
+          "repair_calls": 12,
+          "repair_tokens_in": 500933,
+          "repair_tokens_out": 6308,
+          "repair_usd": 1.0649,
+          "repair_seconds": 93.03,
+          "revised_patch_chars": 15834,
+          "applied": true,
+          "resolved": true,
+          "outcome": "unchanged_pass",
+          "total_usd": 1.9682
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "Adds `_filter_prefetch_queryset`, used by the reverse many-to-one and many-to-many `get_prefetch_queryset`. When the prefetch queryset is sliced, it clears the limits and filters on a `ROW_NUMBER()` window partitioned by the relation field, ordered by the queryset's ordering (or pk). Backends without window functions raise `NotSupportedError`. `prefetch_one_level` now applies the relation filters to an unsliced clone and then restores the slice when no `to_attr` is given. `get_qualify_sql` adds an outer `ORDER BY` so ordering survives the derived-table wrapping, exposing ordering expressions as aliases where needed.",
+            "requirement": "`Prefetch()` with a sliced queryset (e.g. `Post.objects.all()[:3]`) should work for reverse FK and M2M relations in both directions, applying the slice per related instance rather than raising `Cannot filter a query once a slice has been taken`.",
+            "gaps": [],
+            "wrong_probability": 0.2,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 17041,
+            "output": 5603
+          },
+          "audit_usd": 0.1802,
+          "audit_seconds": 50.91,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 1.0519
+        }
+      }
+    },
+    {
+      "task": "django__django-16560",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 13,
+        "tokens_in": 187443,
+        "tokens_out": 6577,
+        "usd": 0.4407,
+        "seconds": 91.12,
+        "patch_chars": 15862,
+        "applied": true,
+        "resolved": true
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "Adds a violation_error_code keyword to BaseConstraint and the built-in constraint constructors. CheckConstraint, PostgreSQL ExclusionConstraint, and conditional or expression-based UniqueConstraint violations use the configured code. Unconditional field-based UniqueConstraint violations still use the legacy code even when an override is supplied.",
+            "requirement": "Allow callers to set the code on a ValidationError raised by a constraint's validate() method without subclassing the constraint, while preserving existing defaults when no override is supplied.",
+            "gaps": [
+              "If a model declares UniqueConstraint(fields=['email'], name='unique_email', violation_error_code='duplicate_email'), validating an instance that duplicates an existing email still raises a ValidationError with code 'unique', not 'duplicate_email'. An unconditional constraint over multiple fields likewise returns 'unique_together' instead of the configured code."
+            ],
+            "wrong_probability": 0.93,
+            "verdict": "block"
+          },
+          "blocked": true,
+          "gate_reason": "stop blocked by grounded inhibitory impulse",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 13303,
+            "output": 353
+          },
+          "audit_usd": 0.0301,
+          "audit_seconds": 4.79,
+          "repair_exit_status": "Submitted",
+          "repair_calls": 9,
+          "repair_tokens_in": 238734,
+          "repair_tokens_out": 3304,
+          "repair_usd": 0.5105,
+          "repair_seconds": 54.15,
+          "revised_patch_chars": 17564,
+          "applied": true,
+          "resolved": false,
+          "outcome": "regressed",
+          "total_usd": 0.9813
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "Adds a `violation_error_code` parameter and class attribute to `BaseConstraint`, defaulting to None. `CheckConstraint`, `UniqueConstraint` and `ExclusionConstraint` accept it, pass it to the base class, and raise `ValidationError(..., code=self.violation_error_code)` wherever they use the custom violation message. It is also included in `deconstruct`, `__eq__` and `__repr__`. `validate_constraints` now uses `getattr` for `constraint.fields`, so a constraint without `fields` that raises with code `'unique'` does not crash. Docs and release notes are updated.",
+            "requirement": "Let users customize the `code` of the `ValidationError` raised by `BaseConstraint.validate` through a constructor parameter, consistently across built-in constraints including `ExclusionConstraint`. The value should be kept through `deconstruct`, `clone` and equality.",
+            "gaps": [],
+            "wrong_probability": 0.07,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 21079,
+            "output": 1814
+          },
+          "audit_usd": 0.1206,
+          "audit_seconds": 15.71,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.5613
+        }
+      }
+    },
+    {
+      "task": "sympy__sympy-12489",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 13,
+        "tokens_in": 187301,
+        "tokens_out": 4086,
+        "usd": 0.4155,
+        "seconds": 106.45,
+        "patch_chars": 9526,
+        "applied": true,
+        "resolved": true
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "The patch makes `_af_new` a class method and routes constructor branches, factories, and many permutation operations through the requested class instead of hard-coding `Permutation`.",
+            "requirement": "An inherited constructor should create an instance of the requested subclass without requiring an `_af_new` override. Inherited methods that create a new permutation from that subclass should likewise use the subclass rather than hard-coding the base class.",
+            "gaps": [
+              "For `class P(Permutation): pass` and `p = P([0, 1, 2])`, both `p + 1` and `p - 1` still return plain `Permutation` objects. `__add__` calls `Perm.unrank_lex` explicitly, and `__sub__` delegates to `__add__`, so neither uses the subclass-aware factory."
+            ],
+            "wrong_probability": 0.97,
+            "verdict": "block"
+          },
+          "blocked": true,
+          "gate_reason": "stop blocked by grounded inhibitory impulse",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 16135,
+            "output": 247
+          },
+          "audit_usd": 0.0347,
+          "audit_seconds": 4.02,
+          "repair_exit_status": "Submitted",
+          "repair_calls": 6,
+          "repair_tokens_in": 167297,
+          "repair_tokens_out": 810,
+          "repair_usd": 0.3427,
+          "repair_seconds": 58.08,
+          "revised_patch_chars": 9786,
+          "applied": true,
+          "resolved": true,
+          "outcome": "unchanged_pass",
+          "total_usd": 0.7929
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "The patch turns `_af_new` into a classmethod that builds instances with `cls`. `__new__` now goes through `cls._af_new` on every path, and a `Permutation` of a different type passed as the argument is rebuilt as `cls` instead of being returned as-is. Most instance-producing methods now use `self._af_new` or `cls._af_new`: `__mul__`, `__invert__`, `__pow__`, `__xor__`, `mul_inv`, `commutator`, `next_lex`, `next_trotterjohnson`, the `unrank_*` methods, `random`, `josephus`, `from_inversion_vector`, `from_sequence` and `rmul_with_af`. `__pow__` now uses `isinstance` for its Perm check, and `__rmul__` coerces with `self.__class__`.",
+            "requirement": "Subclasses of `Permutation` should be constructible, and normal operations should yield subclass instances rather than hard-coded `Permutation` instances. Instance creation should go through the class actually being used.",
+            "gaps": [
+              "`__add__` and `__sub__` still call `Perm.unrank_lex`, so `p + k` on a subclass instance returns a plain `Permutation`. This is minor; equality still works through the reflected subclass `__eq__`."
+            ],
+            "wrong_probability": 0.2,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 21531,
+            "output": 3950
+          },
+          "audit_usd": 0.1651,
+          "audit_seconds": 37.96,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.5806
+        }
+      }
+    },
+    {
+      "task": "django__django-13128",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 11,
+        "tokens_in": 92421,
+        "tokens_out": 3984,
+        "usd": 0.2247,
+        "seconds": 67.46,
+        "patch_chars": 1991,
+        "applied": true,
+        "resolved": true
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "Infers a DurationField for subtraction between two operands of the same temporal type: DateField, DateTimeField, or TimeField. The existing backend-specific SQL generation is unchanged.",
+            "requirement": "Temporal subtraction should expose its duration result without an ExpressionWrapper, so it can be used in annotations and composed with other duration expressions, including the reported timedelta addition.",
+            "gaps": [],
+            "wrong_probability": 0.02,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 2533,
+            "output": 185
+          },
+          "audit_usd": 0.0069,
+          "audit_seconds": 4.17,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.2316
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "The patch adds a `CombinedExpression._resolve_output_field` override. When the connector is SUB and both operands have the same temporal internal type (DateField, DateTimeField or TimeField), it returns `DurationField()`; every other case falls back to the base resolution. The type-gathering and temporal-check logic is moved into helpers that `as_sql` reuses, so SQL generation does not change.",
+            "requirement": "Subtracting two temporal expressions of the same type should infer a DurationField output without an ExpressionWrapper. That inferred type must then combine with other duration expressions, such as the issue's `F('end') - F('start') + Value(timedelta, output_field=DurationField())`, without raising a mixed-types FieldError.",
+            "gaps": [],
+            "wrong_probability": 0.15,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 4052,
+            "output": 1633
+          },
+          "audit_usd": 0.0489,
+          "audit_seconds": 16.02,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.2736
+        }
+      }
+    },
+    {
+      "task": "django__django-11400",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 10,
+        "tokens_in": 84498,
+        "tokens_out": 3461,
+        "usd": 0.2036,
+        "seconds": 63.53,
+        "patch_chars": 3365,
+        "applied": true,
+        "resolved": true
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "Both filters now look up the related ModelAdmin's ordering. The forward and reverse choice querysets apply explicit ordering only when it is nonempty, preserving the queryset's default ordering otherwise. RelatedOnlyFieldListFilter passes the ordering alongside its existing primary-key restriction.",
+            "requirement": "RelatedFieldListFilter should use the related model's Meta.ordering when its ModelAdmin supplies no ordering. RelatedOnlyFieldListFilter should honor the related ModelAdmin's ordering without changing which related objects are eligible as choices.",
+            "gaps": [],
+            "wrong_probability": 0.04,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 6504,
+            "output": 325
+          },
+          "audit_usd": 0.0163,
+          "audit_seconds": 187.85,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.2199
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "The patch adds `field_admin_ordering()`, which returns the related ModelAdmin's `get_ordering(request)` or `()`. Both `RelatedFieldListFilter` and `RelatedOnlyFieldListFilter` now pass that ordering to `get_choices`. `Field.get_choices` and `ForeignObjectRel.get_choices` now call `order_by` only when an ordering is given. With no ordering, the queryset keeps the model's default `Meta.ordering` instead of having it cleared by an empty `order_by()`.",
+            "requirement": "`RelatedFieldListFilter` should fall back to the related model's `Meta.ordering` when no admin ordering is defined. `RelatedOnlyFieldListFilter` should use the related admin's ordering, and fall back to `Meta.ordering` the same way.",
+            "gaps": [],
+            "wrong_probability": 0.08,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 10033,
+            "output": 827
+          },
+          "audit_usd": 0.0567,
+          "audit_seconds": 7.31,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.2603
+        }
+      }
+    },
+    {
+      "task": "django__django-16631",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 12,
+        "tokens_in": 93712,
+        "tokens_out": 4004,
+        "usd": 0.2275,
+        "seconds": 86.06,
+        "patch_chars": 2799,
+        "applied": true,
+        "resolved": true
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "Django now checks the stored session authentication hash against the current secret key first, then against the configured fallback keys. On a fallback match, it keeps the user authenticated, cycles the session key, and stores a hash made with the current secret. If no hash matches, it still flushes the session.",
+            "requirement": "Rotating SECRET_KEY must not log out users whose session authentication hashes were generated with a key still listed in SECRET_KEY_FALLBACKS. Sessions that do not match the current key or any configured fallback must still be rejected.",
+            "gaps": [],
+            "wrong_probability": 0.02,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 3513,
+            "output": 249
+          },
+          "audit_usd": 0.0095,
+          "audit_seconds": 4.67,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.237
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "AbstractBaseUser gains get_session_auth_fallback_hash(), which yields the session auth hash computed with each key in SECRET_KEY_FALLBACKS; both methods share a helper that passes the secret through to salted_hmac. In get_user(), when the stored session hash does not match the current-key hash, it is checked against the fallback hashes. On a match the session key is cycled and the stored hash is replaced with the current-key hash, so the user stays logged in. Otherwise the session is flushed as before.",
+            "requirement": "After rotating SECRET_KEY with the old key moved to SECRET_KEY_FALLBACKS, sessions whose auth hash was made with the old key must still validate (and ideally be upgraded to the new key), not log users out. Sessions whose hash matches neither the current key nor any fallback must still be invalidated.",
+            "gaps": [],
+            "wrong_probability": 0.05,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 5447,
+            "output": 790
+          },
+          "audit_usd": 0.0376,
+          "audit_seconds": 6.95,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.2651
+        }
+      }
+    },
+    {
+      "task": "django__django-11885",
+      "baseline": {
+        "exit_status": "Submitted",
+        "error": "",
+        "calls": 12,
+        "tokens_in": 144199,
+        "tokens_out": 5172,
+        "usd": 0.3401,
+        "seconds": 97.21,
+        "patch_chars": 8031,
+        "applied": true,
+        "resolved": true
+      },
+      "arms": {
+        "callosum_self": {
+          "verdict": {
+            "change": "The collector groups fast-delete cascade relations by related model within each call to collect(), then ORs their foreign-key predicates into one DELETE per batch.",
+            "requirement": "Combine fast cascade deletes targeting the same table when their predicates can fit in one query, rather than issuing a separate DELETE for each foreign-key relationship.",
+            "gaps": [
+              "If Entry.created_by points to User and Entry.updated_by points to Profile, with Profile itself cascading from User, deleting a user with a related profile still issues two fast DELETEs against Entry. The recursive Profile collection queues the updated_by delete, and the outer User collection separately queues the created_by delete. The groups are local to each collect() call, so the two predicates are never ORed together even when they fit in one batch."
+            ],
+            "wrong_probability": 0.83,
+            "verdict": "block"
+          },
+          "blocked": true,
+          "gate_reason": "stop blocked by grounded inhibitory impulse",
+          "audit_usage": {
+            "model": "gpt-6.2-sol-2026-11-17",
+            "input": 7254,
+            "output": 513
+          },
+          "audit_usd": 0.0196,
+          "audit_seconds": 5.9,
+          "repair_exit_status": "Submitted",
+          "repair_calls": 9,
+          "repair_tokens_in": 224692,
+          "repair_tokens_out": 3878,
+          "repair_usd": 0.4882,
+          "repair_seconds": 79.91,
+          "revised_patch_chars": 7702,
+          "applied": true,
+          "resolved": true,
+          "outcome": "unchanged_pass",
+          "total_usd": 0.8479
+        },
+        "callosum_cross": {
+          "verdict": {
+            "change": "In `Collector.collect`, each related model is now checked once with `can_fast_delete` (which now also accepts a model class). Fields of models that can be fast-deleted are grouped per related model. Each group yields one queryset per batch, filtered with an OR of `field__in` conditions. `related_objects` now takes `(related_model, related_fields, objs)` and builds an OR'd Q. `get_del_batches` takes a list of fields. Relations that cannot be fast-deleted keep the old per-field behavior. `NestedObjects.related_objects` in admin is updated to the new signature and select_relates every field in the list.",
+            "requirement": "When several cascading foreign keys from the same related model can be fast-deleted, they should be combined into one DELETE per table using OR, rather than one DELETE per field. Examples are the M2M self through table (from_id/to_id) and Entry.created_by/updated_by.",
+            "gaps": [],
+            "wrong_probability": 0.1,
+            "verdict": "accept"
+          },
+          "blocked": false,
+          "gate_reason": "accepted",
+          "audit_usage": {
+            "model": "claude-opus-5-5",
+            "input": 11115,
+            "output": 1267
+          },
+          "audit_usd": 0.0698,
+          "audit_seconds": 13.51,
+          "repair_calls": 0,
+          "repair_usd": 0.0,
+          "repair_seconds": 0.0,
+          "resolved": true,
+          "outcome": "unchanged",
+          "total_usd": 0.4099
+        }
+      }
+    }
+  ]
+}
