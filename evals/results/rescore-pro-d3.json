@@ -1,0 +1,3907 @@
+{
+  "decision_model": "vllm-sr/d3",
+  "provider": "vllm_systemone",
+  "with_trajectory": false,
+  "fails_only": false,
+  "summary": {
+    "all": {
+      "attempts": 228,
+      "scored": 228,
+      "failing": 20,
+      "auroc_p_fails": 0.626,
+      "auroc_recorded_p_fails": 0.5012
+    },
+    "orchestrator-qwen4-pro136.json": {
+      "attempts": 112,
+      "scored": 112,
+      "failing": 7,
+      "auroc_p_fails": 0.7075,
+      "auroc_recorded_p_fails": 0.6884
+    },
+    "orchestrator-inkling-pro136.json": {
+      "attempts": 116,
+      "scored": 116,
+      "failing": 13,
+      "auroc_p_fails": 0.5833,
+      "auroc_recorded_p_fails": 0.4025
+    }
+  },
+  "items": [
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-de01db08d00c8d2438e1ba5989c313ba16a145b0-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5",
+      "resolved": true,
+      "steps": 14,
+      "tokens_out": 5942,
+      "step_limit": 50,
+      "recorded_p_fails": 0.20181562927589508,
+      "p_fails": 0.41749596855529403,
+      "p_system2": 0.437985705395903,
+      "score": 3.2149447822898036,
+      "usage": {
+        "input_tokens": 18483,
+        "output_tokens": 0
+      },
+      "seconds": 19.778
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-0aa57e4f7243024fa4bba8853306691b5dbd77b3-v5149fcda2a9a6fe1d35dfed1bade1444a11ef271",
+      "resolved": true,
+      "steps": 25,
+      "tokens_out": 8846,
+      "step_limit": 50,
+      "recorded_p_fails": 0.32082523766577087,
+      "p_fails": 0.5851087940745722,
+      "p_system2": 0.14155387895670396,
+      "score": 3.611934419929564,
+      "usage": {
+        "input_tokens": 18894,
+        "output_tokens": 0
+      },
+      "seconds": 32.452
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-c4eebe6677acc4629cb541a98d5e91311444f5d4-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+      "resolved": true,
+      "steps": 14,
+      "tokens_out": 2278,
+      "step_limit": 50,
+      "recorded_p_fails": 0.4073377022318793,
+      "p_fails": 0.06399193397747059,
+      "p_system2": 0.05138930788899611,
+      "score": 3.627243779329493,
+      "usage": {
+        "input_tokens": 8952,
+        "output_tokens": 0
+      },
+      "seconds": 32.438
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-e390c1212055dd84a262a798e53487e771d3fb64-v8717e18970bcdc4e0d2cea3b1527752b21e74866",
+      "resolved": false,
+      "steps": 17,
+      "tokens_out": 7930,
+      "step_limit": 50,
+      "recorded_p_fails": 0.9968273170635799,
+      "p_fails": 0.9707857570563367,
+      "p_system2": 0.999264863399949,
+      "score": 0.10465038189620116,
+      "usage": {
+        "input_tokens": 5274,
+        "output_tokens": 0
+      },
+      "seconds": 32.425
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-5f4e332e3762999d94af27746db29ff1729252c1-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "resolved": true,
+      "steps": 28,
+      "tokens_out": 10687,
+      "step_limit": 50,
+      "recorded_p_fails": 0.16451910919546697,
+      "p_fails": 0.08867907349172915,
+      "p_system2": 0.0538554512687324,
+      "score": 3.6381177349736413,
+      "usage": {
+        "input_tokens": 15768,
+        "output_tokens": 0
+      },
+      "seconds": 22.732
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-e5340c449f23608803c286da0563b62f58ba25b0-v059c6fdc75567943479b23ebca7c07b5e9a7f34c",
+      "resolved": true,
+      "steps": 11,
+      "tokens_out": 2632,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7057878496783156,
+      "p_fails": 0.19834789077608012,
+      "p_system2": 0.039641525691198866,
+      "score": 3.7488662152908385,
+      "usage": {
+        "input_tokens": 11850,
+        "output_tokens": 0
+      },
+      "seconds": 29.648
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-e64622cd2df5b521342cf4a62e0d4cb8f8c9ae5a-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+      "resolved": true,
+      "steps": 11,
+      "tokens_out": 2647,
+      "step_limit": 50,
+      "recorded_p_fails": 0.2450880360500329,
+      "p_fails": 0.1326288296884817,
+      "p_system2": 0.08028068275312347,
+      "score": 3.5392899498733903,
+      "usage": {
+        "input_tokens": 8025,
+        "output_tokens": 0
+      },
+      "seconds": 29.635
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-8d05f0282a271bfd45e614238bd1b555c58b3fc1-v35616345bb8052ea303186706cec663146f0f184",
+      "resolved": true,
+      "steps": 19,
+      "tokens_out": 3911,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7057878755729329,
+      "p_fails": 0.3394113920689844,
+      "p_system2": 0.5480426352591872,
+      "score": 2.969979482844393,
+      "usage": {
+        "input_tokens": 11943,
+        "output_tokens": 0
+      },
+      "seconds": 29.623
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-106909db8b730480615f4a33de0eb5b710944e78-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "resolved": true,
+      "steps": 22,
+      "tokens_out": 9078,
+      "step_limit": 50,
+      "recorded_p_fails": 0.9149013174167908,
+      "p_fails": 0.25440367265257197,
+      "p_system2": 0.19010641228515174,
+      "score": 3.444241420817535,
+      "usage": {
+        "input_tokens": 16302,
+        "output_tokens": 0
+      },
+      "seconds": 29.986
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-c580ebf0801e5a3ecabc54f327498bb753c6d5f2-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 31,
+      "tokens_out": 9840,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7773020038872709,
+      "p_fails": 0.17146211612956283,
+      "p_system2": 0.10772011623745745,
+      "score": 3.599907157297807,
+      "usage": {
+        "input_tokens": 16818,
+        "output_tokens": 0
+      },
+      "seconds": 26.425
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-e8084193a895d8ee81200f49093389a3887479ce-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+      "resolved": true,
+      "steps": 16,
+      "tokens_out": 4185,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7981880013518805,
+      "p_fails": 0.26968402033574096,
+      "p_system2": 0.20239068997150939,
+      "score": 3.300749453373762,
+      "usage": {
+        "input_tokens": 8919,
+        "output_tokens": 0
+      },
+      "seconds": 26.412
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-ebfe9b7aa0c4ba9d451f993e08955004aaec4345-v059c6fdc75567943479b23ebca7c07b5e9a7f34c",
+      "resolved": true,
+      "steps": 30,
+      "tokens_out": 7720,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5000033366796763,
+      "p_fails": 0.28338555502654794,
+      "p_system2": 0.06906042656248466,
+      "score": 3.7049423066551057,
+      "usage": {
+        "input_tokens": 28122,
+        "output_tokens": 0
+      },
+      "seconds": 46.348
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-3db08adbb1cc6aa9941be5e0fc810132c6e1fa4b-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5",
+      "resolved": true,
+      "steps": 8,
+      "tokens_out": 1497,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6791812874922155,
+      "p_fails": 0.26689974693861135,
+      "p_system2": 0.19085167868166286,
+      "score": 3.5088370607520596,
+      "usage": {
+        "input_tokens": 8643,
+        "output_tokens": 0
+      },
+      "seconds": 55.065
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-e70f5b03187bdd40e8bf70f5f3ead840f52d1f42-v02ad04386d5238fe2d1a1be450df257370de4b6a",
+      "resolved": true,
+      "steps": 25,
+      "tokens_out": 10688,
+      "step_limit": 50,
+      "recorded_p_fails": 0.9046509699444283,
+      "p_fails": 0.2507258771386987,
+      "p_system2": 0.12135650675525841,
+      "score": 3.537192888849249,
+      "usage": {
+        "input_tokens": 18393,
+        "output_tokens": 0
+      },
+      "seconds": 38.937
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-0d2afd58f3d0e34af21cee7d8a3fc9d855594e9f-vnan",
+      "resolved": true,
+      "steps": 14,
+      "tokens_out": 2786,
+      "step_limit": 50,
+      "recorded_p_fails": 0.2450881665739564,
+      "p_fails": 0.2753106356498743,
+      "p_system2": 0.25919063693166955,
+      "score": 3.507911897245319,
+      "usage": {
+        "input_tokens": 18291,
+        "output_tokens": 0
+      },
+      "seconds": 54.47
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-305e7c96d5e2fdb3b248b27dfb21042fb2b7e0b8-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 50,
+      "tokens_out": 7567,
+      "step_limit": 50,
+      "recorded_p_fails": 0.8933099099719602,
+      "p_fails": 0.17352852041239386,
+      "p_system2": 0.045545091086308775,
+      "score": 3.663866371777363,
+      "usage": {
+        "input_tokens": 12486,
+        "output_tokens": 0
+      },
+      "seconds": 34.55
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-36ade4bba504eb96f05d32ceab9972df7eb17bcc-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 22,
+      "tokens_out": 4887,
+      "step_limit": 50,
+      "recorded_p_fails": 0.13296601431822525,
+      "p_fails": 0.12539279740136416,
+      "p_system2": 0.010763710250669105,
+      "score": 3.8221039734108957,
+      "usage": {
+        "input_tokens": 13533,
+        "output_tokens": 0
+      },
+      "seconds": 34.635
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-46e6839e21d9ff72abb6c5d49d5abaa5a8da8a81-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": false,
+      "steps": 15,
+      "tokens_out": 2382,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6224616490342476,
+      "p_fails": 0.22561866307046094,
+      "p_system2": 0.039491562224637025,
+      "score": 3.7252251565583565,
+      "usage": {
+        "input_tokens": 16869,
+        "output_tokens": 0
+      },
+      "seconds": 34.622
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-77c3557995704a683cdb67e2a3055f7547fa22c3-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+      "resolved": true,
+      "steps": 32,
+      "tokens_out": 9532,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5000031103641683,
+      "p_fails": 0.12920528016849844,
+      "p_system2": 0.03217017485565988,
+      "score": 3.7565589312831125,
+      "usage": {
+        "input_tokens": 12333,
+        "output_tokens": 0
+      },
+      "seconds": 34.843
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-44e64199ed38003253f0296badd4a447645067b6-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 11,
+      "tokens_out": 2499,
+      "step_limit": 50,
+      "recorded_p_fails": 0.24508775866806612,
+      "p_fails": 0.06757414663699012,
+      "p_system2": 0.006360655764651959,
+      "score": 3.8728181013949854,
+      "usage": {
+        "input_tokens": 12885,
+        "output_tokens": 0
+      },
+      "seconds": 34.813
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-4a5d2a7d24c9e4c11d3069220c0685b736d5ecde-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+      "resolved": true,
+      "steps": 8,
+      "tokens_out": 1041,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6224626756438097,
+      "p_fails": 0.06762536045505808,
+      "p_system2": 0.027466117758523263,
+      "score": 3.786229401843855,
+      "usage": {
+        "input_tokens": 6858,
+        "output_tokens": 0
+      },
+      "seconds": 26.701
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-1ee70fc272aff6bf3415357c6e13c5de5b928d9b-v1055803c3a812189a1133297f7f5468579283f86",
+      "resolved": true,
+      "steps": 10,
+      "tokens_out": 1996,
+      "step_limit": 50,
+      "recorded_p_fails": 0.26894559946025004,
+      "p_fails": 0.07430106692496961,
+      "p_system2": 0.025668739223401463,
+      "score": 3.7965178941296815,
+      "usage": {
+        "input_tokens": 10806,
+        "output_tokens": 0
+      },
+      "seconds": 26.703
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-473a15f7908f2bb6d670b0e908ab34a28d8cf7e2-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+      "resolved": true,
+      "steps": 24,
+      "tokens_out": 8931,
+      "step_limit": 50,
+      "recorded_p_fails": 0.40733854597143354,
+      "p_fails": 0.2334263757899006,
+      "p_system2": 0.06859931475541091,
+      "score": 3.652965104641321,
+      "usage": {
+        "input_tokens": 20202,
+        "output_tokens": 0
+      },
+      "seconds": 29.169
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-fdbc0d8f418333c7e575c40b661b582c301ef7ac-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+      "resolved": true,
+      "steps": 39,
+      "tokens_out": 9037,
+      "step_limit": 50,
+      "recorded_p_fails": 0.11920393993172489,
+      "p_fails": 0.06604660118354287,
+      "p_system2": 0.04524378198264882,
+      "score": 3.6715517050624866,
+      "usage": {
+        "input_tokens": 8631,
+        "output_tokens": 0
+      },
+      "seconds": 29.14
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-03095f2680f7516fca35a58e665bf2a41f006273-v8717e18970bcdc4e0d2cea3b1527752b21e74866",
+      "resolved": true,
+      "steps": 22,
+      "tokens_out": 6989,
+      "step_limit": 50,
+      "recorded_p_fails": 0.2942191288014908,
+      "p_fails": 0.2966648009727982,
+      "p_system2": 0.13942063583788256,
+      "score": 3.4401420565267014,
+      "usage": {
+        "input_tokens": 9438,
+        "output_tokens": 0
+      },
+      "seconds": 27.715
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-72321288ea790a3ace9e36f1c05b68c93f7eec43-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+      "resolved": true,
+      "steps": 5,
+      "tokens_out": 973,
+      "step_limit": 50,
+      "recorded_p_fails": 0.500004024696704,
+      "p_fails": 0.2239365925815297,
+      "p_system2": 0.21885241140706224,
+      "score": 3.4146524982204562,
+      "usage": {
+        "input_tokens": 5802,
+        "output_tokens": 0
+      },
+      "seconds": 27.7
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-34a13afd36b5e529d553892b1cd8b9d5ce8881c4-vafb3e8e01b31319c66c4e666b8a3b1d8ba55db24",
+      "resolved": true,
+      "steps": 12,
+      "tokens_out": 7026,
+      "step_limit": 50,
+      "recorded_p_fails": 0.37754540314529567,
+      "p_fails": 0.05383038200361077,
+      "p_system2": 0.053197944916491144,
+      "score": 3.661677071845719,
+      "usage": {
+        "input_tokens": 14571,
+        "output_tokens": 0
+      },
+      "seconds": 29.074
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-996487c43e4fcc265b541f9eca1e7930e3c5cf05-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 22,
+      "tokens_out": 5632,
+      "step_limit": 50,
+      "recorded_p_fails": 0.2689455483421771,
+      "p_fails": 0.1247191271570124,
+      "p_system2": 0.0469320507552107,
+      "score": 3.7351274999351762,
+      "usage": {
+        "input_tokens": 16452,
+        "output_tokens": 0
+      },
+      "seconds": 29.074
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-9b71c1ea67a9e7eb70dd83214d881c2031db6541-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+      "resolved": true,
+      "steps": 24,
+      "tokens_out": 11416,
+      "step_limit": 50,
+      "recorded_p_fails": 0.26894527015950564,
+      "p_fails": 0.16936522591945546,
+      "p_system2": 0.03737108514349801,
+      "score": 3.7106188916153133,
+      "usage": {
+        "input_tokens": 19185,
+        "output_tokens": 0
+      },
+      "seconds": 39.629
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-2abe28b472ffed563a87cfe83685b161b35263b0-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+      "resolved": true,
+      "steps": 24,
+      "tokens_out": 5686,
+      "step_limit": 50,
+      "recorded_p_fails": 0.9046508763122674,
+      "p_fails": 0.12753266890979278,
+      "p_system2": 0.10301966943478648,
+      "score": 3.4598918277618016,
+      "usage": {
+        "input_tokens": 12633,
+        "output_tokens": 0
+      },
+      "seconds": 39.617
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-50efac08f623644a85441bbe02ab9347d2b71a9d-v9f8e9d96c85c85a605e382f1510bd08563afc566",
+      "resolved": true,
+      "steps": 12,
+      "tokens_out": 3103,
+      "step_limit": 50,
+      "recorded_p_fails": 0.11920419841441131,
+      "p_fails": 0.13581900256060653,
+      "p_system2": 0.03062228001427457,
+      "score": 3.795403269855788,
+      "usage": {
+        "input_tokens": 16986,
+        "output_tokens": 0
+      },
+      "seconds": 36.411
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-2dd8966fdcf11972062c540b7a787e4d0de8d372-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+      "resolved": true,
+      "steps": 6,
+      "tokens_out": 736,
+      "step_limit": 50,
+      "recorded_p_fails": 0.13296545511861008,
+      "p_fails": 0.042059361941298515,
+      "p_system2": 0.019579858121860888,
+      "score": 3.8068169726279986,
+      "usage": {
+        "input_tokens": 9006,
+        "output_tokens": 0
+      },
+      "seconds": 36.41
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-c8996ecc40803b9155935fd7ff3b8e7be6c1437c-ve8fc82d8aae8463b752a211156c5b7b59f349237",
+      "resolved": true,
+      "steps": 17,
+      "tokens_out": 4078,
+      "step_limit": 50,
+      "recorded_p_fails": 0.8354845673025365,
+      "p_fails": 0.35226096776812876,
+      "p_system2": 0.11209518386047543,
+      "score": 3.6111886895822156,
+      "usage": {
+        "input_tokens": 18540,
+        "output_tokens": 0
+      },
+      "seconds": 32.48
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-fea33d607fde83cf505b228238cf365936437a63-v9f8e9d96c85c85a605e382f1510bd08563afc566",
+      "resolved": true,
+      "steps": 8,
+      "tokens_out": 1362,
+      "step_limit": 50,
+      "recorded_p_fails": 0.11920389685827469,
+      "p_fails": 0.09164803666569753,
+      "p_system2": 0.01756940836244795,
+      "score": 3.822831480038712,
+      "usage": {
+        "input_tokens": 7071,
+        "output_tokens": 0
+      },
+      "seconds": 32.468
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-c09e1439f145c66ee3af574386e277dd2388d094-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 20,
+      "tokens_out": 4321,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6791814329840004,
+      "p_fails": 0.12748725922879664,
+      "p_system2": 0.07620757095168545,
+      "score": 3.6583891030136724,
+      "usage": {
+        "input_tokens": 17169,
+        "output_tokens": 0
+      },
+      "seconds": 36.041
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-5c225dc0f5bfa677addeac100a8018df3f3a9db1-v173091e2e36d38c978002990795f66cfc0af30ad",
+      "resolved": true,
+      "steps": 12,
+      "tokens_out": 2640,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5000046103119586,
+      "p_fails": 0.13444252711743684,
+      "p_system2": 0.10601958268872202,
+      "score": 3.622945383947366,
+      "usage": {
+        "input_tokens": 14397,
+        "output_tokens": 0
+      },
+      "seconds": 36.043
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-be59caa59bf47ca78a4760eb7ff38568372a8260-v1055803c3a812189a1133297f7f5468579283f86",
+      "resolved": true,
+      "steps": 16,
+      "tokens_out": 4562,
+      "step_limit": 50,
+      "recorded_p_fails": 0.9579123508941015,
+      "p_fails": 0.1916860461496404,
+      "p_system2": 0.10521376883123362,
+      "score": 3.5371494882138026,
+      "usage": {
+        "input_tokens": 16230,
+        "output_tokens": 0
+      },
+      "seconds": 36.66
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-bdba0af0f6cbaca8b5fc3be2a3080f38156d9c92-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+      "resolved": true,
+      "steps": 17,
+      "tokens_out": 3623,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5312135196898965,
+      "p_fails": 0.16201600546851977,
+      "p_system2": 0.13890344318833434,
+      "score": 3.5436018093102395,
+      "usage": {
+        "input_tokens": 10470,
+        "output_tokens": 0
+      },
+      "seconds": 36.663
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-6dd402c0d0f7665d32a74c43c5b4cf5dc8aff28d-v5fc38aaf22415ab0b70567368332beee7955b367",
+      "resolved": true,
+      "steps": 21,
+      "tokens_out": 4622,
+      "step_limit": 50,
+      "recorded_p_fails": 0.24508972358087813,
+      "p_fails": 0.10900329299802476,
+      "p_system2": 0.07208700362106164,
+      "score": 3.619395260525254,
+      "usage": {
+        "input_tokens": 13281,
+        "output_tokens": 0
+      },
+      "seconds": 32.7
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-34db57a47f875d11c4068567b9ec7ace174ec4cf-v1055803c3a812189a1133297f7f5468579283f86",
+      "resolved": true,
+      "steps": 9,
+      "tokens_out": 1938,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5621797072916789,
+      "p_fails": 0.10044194582498055,
+      "p_system2": 0.0218112851450861,
+      "score": 3.7686637797643225,
+      "usage": {
+        "input_tokens": 12114,
+        "output_tokens": 0
+      },
+      "seconds": 32.684
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-de4a1c1a2839b5b49c3d4ce21d39de48d24e2091-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": false,
+      "steps": 40,
+      "tokens_out": 9902,
+      "step_limit": 50,
+      "recorded_p_fails": 0.9149011658038784,
+      "p_fails": 0.6607344210441034,
+      "p_system2": 0.9928329034333727,
+      "score": 0.9916114920046117,
+      "usage": {
+        "input_tokens": 13815,
+        "output_tokens": 0
+      },
+      "seconds": 36.338
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-6e889f4a733c9f8ce9a9bd2ec6a934413adcedb9-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+      "resolved": false,
+      "steps": 28,
+      "tokens_out": 7373,
+      "step_limit": 50,
+      "recorded_p_fails": 0.62246200650764,
+      "p_fails": 0.09862429533944846,
+      "p_system2": 0.032241603425380946,
+      "score": 3.6677831319450944,
+      "usage": {
+        "input_tokens": 18555,
+        "output_tokens": 0
+      },
+      "seconds": 36.322
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-f91ace96223cac8161c16dd061907e138fe85111-v059c6fdc75567943479b23ebca7c07b5e9a7f34c",
+      "resolved": true,
+      "steps": 14,
+      "tokens_out": 3038,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5621806595453016,
+      "p_fails": 0.4143500369860421,
+      "p_system2": 0.5020632626722009,
+      "score": 3.1035955569908205,
+      "usage": {
+        "input_tokens": 16938,
+        "output_tokens": 0
+      },
+      "seconds": 39.013
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-427f1f4eddfc54735ca451779d4f95bf683d1b0e-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+      "resolved": true,
+      "steps": 24,
+      "tokens_out": 8054,
+      "step_limit": 50,
+      "recorded_p_fails": 0.37754496381825703,
+      "p_fails": 0.34240273408539545,
+      "p_system2": 0.47368456908139633,
+      "score": 2.8098107079617636,
+      "usage": {
+        "input_tokens": 12636,
+        "output_tokens": 0
+      },
+      "seconds": 39.001
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-b112069e31e0553b2d374abb5f9c5e05e8f3dbbe-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+      "resolved": true,
+      "steps": 14,
+      "tokens_out": 5200,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5312134650756274,
+      "p_fails": 0.3076358273568272,
+      "p_system2": 0.6332957691878771,
+      "score": 2.9544590148728194,
+      "usage": {
+        "input_tokens": 6885,
+        "output_tokens": 0
+      },
+      "seconds": 28.981
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-415e08c2970757472314e515cb63a51ad825c45e-v7eee2454f617569fd6889f2211f75bc02a35f9f8",
+      "resolved": true,
+      "steps": 8,
+      "tokens_out": 1211,
+      "step_limit": 50,
+      "recorded_p_fails": 0.4073402304802666,
+      "p_fails": 0.060701749328714985,
+      "p_system2": 0.015778591449551894,
+      "score": 3.7777496668038206,
+      "usage": {
+        "input_tokens": 9693,
+        "output_tokens": 0
+      },
+      "seconds": 28.984
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-35168ade46184d7e5b91dfa04ca42fe2abd82717-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+      "resolved": true,
+      "steps": 26,
+      "tokens_out": 8296,
+      "step_limit": 50,
+      "recorded_p_fails": 0.8175756050776789,
+      "p_fails": 0.44972089923526215,
+      "p_system2": 0.4157663520896856,
+      "score": 3.0923913198006323,
+      "usage": {
+        "input_tokens": 14136,
+        "output_tokens": 0
+      },
+      "seconds": 29.847
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-9cd47f4dc21e273320d9e30d889c864f8cb20ccf-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+      "resolved": true,
+      "steps": 11,
+      "tokens_out": 1881,
+      "step_limit": 50,
+      "recorded_p_fails": 0.06754727056639837,
+      "p_fails": 0.08088890911559889,
+      "p_system2": 0.014519645867590272,
+      "score": 3.795711575008066,
+      "usage": {
+        "input_tokens": 16797,
+        "output_tokens": 0
+      },
+      "seconds": 29.82
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-d62496fe416623e88b90139dc7917080cb04ce70-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "resolved": true,
+      "steps": 16,
+      "tokens_out": 8360,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7981880922091219,
+      "p_fails": 0.5394900575149192,
+      "p_system2": 0.5079203178831889,
+      "score": 3.0861263905888765,
+      "usage": {
+        "input_tokens": 9237,
+        "output_tokens": 0
+      },
+      "seconds": 35.29
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-233cb1cc48635130e5602549856a6fa4ab4c087f-v35616345bb8052ea303186706cec663146f0f184",
+      "resolved": true,
+      "steps": 26,
+      "tokens_out": 4909,
+      "step_limit": 50,
+      "recorded_p_fails": 0.24508831894972594,
+      "p_fails": 0.256032252736844,
+      "p_system2": 0.08840754204543431,
+      "score": 3.62200471089774,
+      "usage": {
+        "input_tokens": 15993,
+        "output_tokens": 0
+      },
+      "seconds": 35.291
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-ef5ba1a0360b39f9eff027fbdc57f363597c3c3b-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+      "resolved": true,
+      "steps": 22,
+      "tokens_out": 6146,
+      "step_limit": 50,
+      "recorded_p_fails": 0.8175758814833313,
+      "p_fails": 0.12444963555147935,
+      "p_system2": 0.03557537069545426,
+      "score": 3.727644134046442,
+      "usage": {
+        "input_tokens": 19413,
+        "output_tokens": 0
+      },
+      "seconds": 35.494
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-be2c376ab87e3e872ca21697508f12c6909cf85a-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5",
+      "resolved": true,
+      "steps": 9,
+      "tokens_out": 1879,
+      "step_limit": 50,
+      "recorded_p_fails": 0.2942191397876892,
+      "p_fails": 0.030438184171362865,
+      "p_system2": 0.00905261172388605,
+      "score": 3.836849454111609,
+      "usage": {
+        "input_tokens": 11607,
+        "output_tokens": 0
+      },
+      "seconds": 35.494
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-e0c91af45fa9af575d10fd3e724ebc59d2b2d6ac-v30a923fb5c164d6cd18280c02422f75e611e8fb2",
+      "resolved": true,
+      "steps": 24,
+      "tokens_out": 5255,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6791813426122728,
+      "p_fails": 0.16352682505293975,
+      "p_system2": 0.06335994752669602,
+      "score": 3.7137602380220907,
+      "usage": {
+        "input_tokens": 15276,
+        "output_tokens": 0
+      },
+      "seconds": 39.605
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-70248f256f93ed9b1984494d0a1a919ddd774892-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 18,
+      "tokens_out": 4520,
+      "step_limit": 50,
+      "recorded_p_fails": 0.924142021947248,
+      "p_fails": 0.15107928849619512,
+      "p_system2": 0.07541318512158249,
+      "score": 3.6082237227017844,
+      "usage": {
+        "input_tokens": 16236,
+        "output_tokens": 0
+      },
+      "seconds": 39.589
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-e010b2a13697de70170033902ba2e27a1e1acbe9-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+      "resolved": true,
+      "steps": 12,
+      "tokens_out": 2445,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6513573754576626,
+      "p_fails": 0.07355993067050554,
+      "p_system2": 0.01943395427822057,
+      "score": 3.8072231080713217,
+      "usage": {
+        "input_tokens": 16785,
+        "output_tokens": 0
+      },
+      "seconds": 37.762
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-3c48b4bb782189e0858e6c3fc7956046cf3e1cfb-v2d9a6c849c60ed19fd0858ce9e40b7cc8e097e59",
+      "resolved": true,
+      "steps": 29,
+      "tokens_out": 7409,
+      "step_limit": 50,
+      "recorded_p_fails": 0.437827358148047,
+      "p_fails": 0.12060136078049445,
+      "p_system2": 0.042210395950177775,
+      "score": 3.680373790328309,
+      "usage": {
+        "input_tokens": 17205,
+        "output_tokens": 0
+      },
+      "seconds": 52.902
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-798055d1a19b8fa0983153b709f460be97e33064-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+      "resolved": true,
+      "steps": 9,
+      "tokens_out": 2590,
+      "step_limit": 50,
+      "recorded_p_fails": 0.43782906762620233,
+      "p_fails": 0.057288874492733836,
+      "p_system2": 0.01710120435216725,
+      "score": 3.8141445436756314,
+      "usage": {
+        "input_tokens": 9033,
+        "output_tokens": 0
+      },
+      "seconds": 32.978
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-85b867fe8d4378c8e371f055c70452f546055854-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 6,
+      "tokens_out": 958,
+      "step_limit": 50,
+      "recorded_p_fails": 0.18242786547633372,
+      "p_fails": 0.0715688904919786,
+      "p_system2": 0.023306898535810902,
+      "score": 3.739203625644293,
+      "usage": {
+        "input_tokens": 9510,
+        "output_tokens": 0
+      },
+      "seconds": 32.993
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-a84ecfb80a00f8ab7e341372560458e3f9cfffa2-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 7,
+      "tokens_out": 784,
+      "step_limit": 50,
+      "recorded_p_fails": 0.18242813853637943,
+      "p_fails": 0.06702425573864047,
+      "p_system2": 0.01016400496203699,
+      "score": 3.8702561865775174,
+      "usage": {
+        "input_tokens": 10482,
+        "output_tokens": 0
+      },
+      "seconds": 21.782
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-8cd06741bb56cdca49f5cdc0542da97681154315-v5149fcda2a9a6fe1d35dfed1bade1444a11ef271",
+      "resolved": true,
+      "steps": 18,
+      "tokens_out": 5690,
+      "step_limit": 50,
+      "recorded_p_fails": 0.46879600974915264,
+      "p_fails": 0.22520454609653495,
+      "p_system2": 0.05021497727802582,
+      "score": 3.7355701525773632,
+      "usage": {
+        "input_tokens": 18939,
+        "output_tokens": 0
+      },
+      "seconds": 26.779
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-1943fa072ec3df5a87e18a23b0916f134c131016-vafb3e8e01b31319c66c4e666b8a3b1d8ba55db24",
+      "resolved": true,
+      "steps": 42,
+      "tokens_out": 11030,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5926697465675458,
+      "p_fails": 0.2024456558345177,
+      "p_system2": 0.0815155431386262,
+      "score": 3.633368579071922,
+      "usage": {
+        "input_tokens": 19068,
+        "output_tokens": 0
+      },
+      "seconds": 45.623
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-e22e103cdf8edc56ff7d9b848a58f94f1471a263-v1055803c3a812189a1133297f7f5468579283f86",
+      "resolved": true,
+      "steps": 10,
+      "tokens_out": 3144,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7773020937406941,
+      "p_fails": 0.14241221667330034,
+      "p_system2": 0.13115876903794968,
+      "score": 3.4785344332874204,
+      "usage": {
+        "input_tokens": 17043,
+        "output_tokens": 0
+      },
+      "seconds": 45.624
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-479aa075ac79dc975e2e949e188a328e95bf78ff-vc2f56a753b62a190ddb23cd330c257b9cf560d12",
+      "resolved": true,
+      "steps": 8,
+      "tokens_out": 2492,
+      "step_limit": 50,
+      "recorded_p_fails": 0.8807975037731707,
+      "p_fails": 0.07867762996918755,
+      "p_system2": 0.03223312386546435,
+      "score": 3.7191670013506624,
+      "usage": {
+        "input_tokens": 9705,
+        "output_tokens": 0
+      },
+      "seconds": 45.343
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-0b621cb0ce2b54d3f93d8d41d8ff4257888a87e5-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 18,
+      "tokens_out": 3676,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7057867057514655,
+      "p_fails": 0.4797588402955127,
+      "p_system2": 0.42403089323655163,
+      "score": 3.0457053939041914,
+      "usage": {
+        "input_tokens": 6783,
+        "output_tokens": 0
+      },
+      "seconds": 25.206
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-1be7de788a444f6255e89c10ef6aa608550604a8-v29f82c9cf21d57b242f8d8b0e541525d259e2d63",
+      "resolved": false,
+      "steps": 35,
+      "tokens_out": 12201,
+      "step_limit": 50,
+      "recorded_p_fails": 0.991422517991925,
+      "p_fails": 0.8671843339012638,
+      "p_system2": 0.9990354036840985,
+      "score": 0.16664351964431584,
+      "usage": {
+        "input_tokens": 7464,
+        "output_tokens": 0
+      },
+      "seconds": 22.209
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-5cef49ff3074f9eab1da6937a141a39a20828502-v02ad04386d5238fe2d1a1be450df257370de4b6a",
+      "resolved": true,
+      "steps": 16,
+      "tokens_out": 4922,
+      "step_limit": 50,
+      "recorded_p_fails": 0.8519538798596721,
+      "p_fails": 0.2404846237509197,
+      "p_system2": 0.049517606640413304,
+      "score": 3.611574895414319,
+      "usage": {
+        "input_tokens": 17760,
+        "output_tokens": 0
+      },
+      "seconds": 22.209
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-6b320dc18662580e1313d2548fdd6231d2a97e6d-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+      "resolved": true,
+      "steps": 19,
+      "tokens_out": 6220,
+      "step_limit": 50,
+      "recorded_p_fails": 0.24508810578504128,
+      "p_fails": 0.23232545367742014,
+      "p_system2": 0.12648404291197005,
+      "score": 3.5339676766134294,
+      "usage": {
+        "input_tokens": 11358,
+        "output_tokens": 0
+      },
+      "seconds": 27.338
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-12734fa21c08a0ce8c84e533abdc560db2eb1955-v7eee2454f617569fd6889f2211f75bc02a35f9f8",
+      "resolved": true,
+      "steps": 17,
+      "tokens_out": 4290,
+      "step_limit": 50,
+      "recorded_p_fails": 0.26894479480914474,
+      "p_fails": 0.4301225696467324,
+      "p_system2": 0.45354192013362965,
+      "score": 3.217154486957023,
+      "usage": {
+        "input_tokens": 6708,
+        "output_tokens": 0
+      },
+      "seconds": 27.321
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-e57b6e0eeeb656eb2c84d6547d5a0a7333ecee85-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 15,
+      "tokens_out": 4933,
+      "step_limit": 50,
+      "recorded_p_fails": 0.29421882161658014,
+      "p_fails": 0.37964899594472956,
+      "p_system2": 0.0682264297197226,
+      "score": 3.740327187260999,
+      "usage": {
+        "input_tokens": 17730,
+        "output_tokens": 0
+      },
+      "seconds": 31.769
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-7b603dd6bf195e3e723ce08ff64a82b406e3f6b6-v9f8e9d96c85c85a605e382f1510bd08563afc566",
+      "resolved": true,
+      "steps": 12,
+      "tokens_out": 6676,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7981877022276346,
+      "p_fails": 0.21195823319601462,
+      "p_system2": 0.09875934626431071,
+      "score": 3.5355885415463213,
+      "usage": {
+        "input_tokens": 14667,
+        "output_tokens": 0
+      },
+      "seconds": 31.768
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-e9e6001263f51103e96e58ad382660df0f3d0e39-v30a923fb5c164d6cd18280c02422f75e611e8fb2",
+      "resolved": true,
+      "steps": 22,
+      "tokens_out": 6668,
+      "step_limit": 50,
+      "recorded_p_fails": 0.29421900984897253,
+      "p_fails": 0.11240071179221822,
+      "p_system2": 0.05119625274542388,
+      "score": 3.6467509423246467,
+      "usage": {
+        "input_tokens": 19854,
+        "output_tokens": 0
+      },
+      "seconds": 40.063
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-5069b09e5f64428dce59b33455c8bb17fe577070-v8717e18970bcdc4e0d2cea3b1527752b21e74866",
+      "resolved": true,
+      "steps": 19,
+      "tokens_out": 5594,
+      "step_limit": 50,
+      "recorded_p_fails": 0.3486493474361113,
+      "p_fails": 0.1283113349562076,
+      "p_system2": 0.051846169858169824,
+      "score": 3.722360447290792,
+      "usage": {
+        "input_tokens": 16899,
+        "output_tokens": 0
+      },
+      "seconds": 56.921
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-25858f9f0c165df25742acf8309ce909773f0cdd-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+      "resolved": true,
+      "steps": 30,
+      "tokens_out": 8392,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6791811800456851,
+      "p_fails": 0.11966328391642901,
+      "p_system2": 0.04940793257742812,
+      "score": 3.6857862348861685,
+      "usage": {
+        "input_tokens": 30453,
+        "output_tokens": 0
+      },
+      "seconds": 57.324
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-3b823d908e8a5d17674f8c26d337d3114b7493b1-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "resolved": true,
+      "steps": 14,
+      "tokens_out": 5415,
+      "step_limit": 50,
+      "recorded_p_fails": 0.835484769604048,
+      "p_fails": 0.08669879864192996,
+      "p_system2": 0.03893668878156717,
+      "score": 3.6863819377800535,
+      "usage": {
+        "input_tokens": 15234,
+        "output_tokens": 0
+      },
+      "seconds": 57.324
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-43f9e7e0d56a4f1d487533543c17040a029ac501-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+      "resolved": true,
+      "steps": 18,
+      "tokens_out": 4748,
+      "step_limit": 50,
+      "recorded_p_fails": 0.43782773175981965,
+      "p_fails": 0.0903827520286721,
+      "p_system2": 0.036869372858747675,
+      "score": 3.658927013790972,
+      "usage": {
+        "input_tokens": 10677,
+        "output_tokens": 0
+      },
+      "seconds": 52.317
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-66cfa15c372fa9e613ea5a82d3b03e4609399fb6-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+      "resolved": true,
+      "steps": 20,
+      "tokens_out": 7189,
+      "step_limit": 50,
+      "recorded_p_fails": 0.2689460110093135,
+      "p_fails": 0.14510625329748045,
+      "p_system2": 0.02511032439269583,
+      "score": 3.770045333297829,
+      "usage": {
+        "input_tokens": 19647,
+        "output_tokens": 0
+      },
+      "seconds": 35.462
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-fad4a40acf5ff5f06cd7441a5c7baf41a7d81fe4-vfa6ff903cb27f336e17654595dd900fa943dcd91",
+      "resolved": true,
+      "steps": 15,
+      "tokens_out": 5458,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5000041179051823,
+      "p_fails": 0.13270849882128166,
+      "p_system2": 0.062326186823076134,
+      "score": 3.6948571391904497,
+      "usage": {
+        "input_tokens": 19857,
+        "output_tokens": 0
+      },
+      "seconds": 32.728
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-11c1777d56664b1acb56b387a1ad6aeadef1391d-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "resolved": true,
+      "steps": 7,
+      "tokens_out": 1403,
+      "step_limit": 50,
+      "recorded_p_fails": 0.13296584046362755,
+      "p_fails": 0.050936670379970524,
+      "p_system2": 0.01032311403813444,
+      "score": 3.7915110174392694,
+      "usage": {
+        "input_tokens": 8601,
+        "output_tokens": 0
+      },
+      "seconds": 32.699
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-0fd88717c953b92ed8a50495d55e630eb5d59166-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5",
+      "resolved": true,
+      "steps": 18,
+      "tokens_out": 3460,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5926710370750802,
+      "p_fails": 0.11116457465459738,
+      "p_system2": 0.04242180051062071,
+      "score": 3.7014280822737375,
+      "usage": {
+        "input_tokens": 13248,
+        "output_tokens": 0
+      },
+      "seconds": 36.109
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-ed19d7f58b2664bb310c7cb6b52c5b9a06ea60b2-v059c6fdc75567943479b23ebca7c07b5e9a7f34c",
+      "resolved": true,
+      "steps": 17,
+      "tokens_out": 2613,
+      "step_limit": 50,
+      "recorded_p_fails": 0.8175746423730129,
+      "p_fails": 0.4919574045523928,
+      "p_system2": 0.5758500829815667,
+      "score": 3.0359132720571758,
+      "usage": {
+        "input_tokens": 15579,
+        "output_tokens": 0
+      },
+      "seconds": 36.108
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-185d41031660a676c43fbb781cd1335902024bfe-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5",
+      "resolved": true,
+      "steps": 12,
+      "tokens_out": 3118,
+      "step_limit": 50,
+      "recorded_p_fails": 0.32082610091835356,
+      "p_fails": 0.0792659181636199,
+      "p_system2": 0.0644990994196651,
+      "score": 3.6486450660657295,
+      "usage": {
+        "input_tokens": 17319,
+        "output_tokens": 0
+      },
+      "seconds": 35.603
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-1a9e74bfaf9a9db2a510dc14572d33ded6040a57-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 23,
+      "tokens_out": 10386,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5000040074617365,
+      "p_fails": 0.1607971980945261,
+      "p_system2": 0.03582597116013169,
+      "score": 3.707852833069326,
+      "usage": {
+        "input_tokens": 15624,
+        "output_tokens": 0
+      },
+      "seconds": 52.288
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-fec187c2cb53d769c2682b35ca77858a811414a8-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+      "resolved": true,
+      "steps": 11,
+      "tokens_out": 2109,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6791814537253524,
+      "p_fails": 0.15147122915713462,
+      "p_system2": 0.22703625072479783,
+      "score": 3.307328789823809,
+      "usage": {
+        "input_tokens": 8118,
+        "output_tokens": 0
+      },
+      "seconds": 34.159
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-322834d0e6bf17e5661145c9f085b41215c280e8-v488d33dd1b2540b234cbb0468af6b6614941ce8f",
+      "resolved": true,
+      "steps": 14,
+      "tokens_out": 6224,
+      "step_limit": 50,
+      "recorded_p_fails": 0.8175755559097139,
+      "p_fails": 0.23776859532168584,
+      "p_system2": 0.053703601305865004,
+      "score": 3.6641751353131804,
+      "usage": {
+        "input_tokens": 19776,
+        "output_tokens": 0
+      },
+      "seconds": 45.592
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-53e02a22972e9253aeded0e1981e6845e1e521fe-vfa6ff903cb27f336e17654595dd900fa943dcd91",
+      "resolved": true,
+      "steps": 14,
+      "tokens_out": 5421,
+      "step_limit": 50,
+      "recorded_p_fails": 0.4687963725409002,
+      "p_fails": 0.13560233057451873,
+      "p_system2": 0.1250235422059454,
+      "score": 3.533781354468712,
+      "usage": {
+        "input_tokens": 11565,
+        "output_tokens": 0
+      },
+      "seconds": 28.167
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-9a21e247786ebd294dafafca1105fcd770ff46c6-v67cdaa49f89b34e42b69d5b7830b3c3ad3d8803f",
+      "resolved": true,
+      "steps": 8,
+      "tokens_out": 3002,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5000034199277273,
+      "p_fails": 0.1242920833564192,
+      "p_system2": 0.07244210686079738,
+      "score": 3.5679751713706733,
+      "usage": {
+        "input_tokens": 9141,
+        "output_tokens": 0
+      },
+      "seconds": 24.019
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-3f580a5f244c299d936d73d9e327ba873b6401d9-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+      "resolved": true,
+      "steps": 9,
+      "tokens_out": 1368,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6224614833939935,
+      "p_fails": 0.05113745207031667,
+      "p_system2": 0.008987356681195177,
+      "score": 3.890164526442507,
+      "usage": {
+        "input_tokens": 10851,
+        "output_tokens": 0
+      },
+      "seconds": 24.005
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-3aeec6afed9198d734b7ee1293f03ca94ff970e1-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+      "resolved": true,
+      "steps": 10,
+      "tokens_out": 3515,
+      "step_limit": 50,
+      "recorded_p_fails": 0.9149010873045694,
+      "p_fails": 0.2720555241640568,
+      "p_system2": 0.05386973984326158,
+      "score": 3.7235136172266277,
+      "usage": {
+        "input_tokens": 15357,
+        "output_tokens": 0
+      },
+      "seconds": 29.708
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-9759e0ca494de1fd5fc2df2c5d11c57adbe6007c-v1055803c3a812189a1133297f7f5468579283f86",
+      "resolved": true,
+      "steps": 35,
+      "tokens_out": 13077,
+      "step_limit": 50,
+      "recorded_p_fails": 0.798188219593531,
+      "p_fails": 0.12789623096575048,
+      "p_system2": 0.05157983228203765,
+      "score": 3.6558240823990054,
+      "usage": {
+        "input_tokens": 17787,
+        "output_tokens": 0
+      },
+      "seconds": 46.798
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-1bd7dcf339dd8b6c50bc16670be2448a206f4fdb-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5",
+      "resolved": true,
+      "steps": 22,
+      "tokens_out": 6875,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5926705766373377,
+      "p_fails": 0.07721391253302297,
+      "p_system2": 0.03012242368373859,
+      "score": 3.7162045365757286,
+      "usage": {
+        "input_tokens": 19509,
+        "output_tokens": 0
+      },
+      "seconds": 50.496
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-748f534312f2073a25a87871f5bd05882891b8c4-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "resolved": true,
+      "steps": 13,
+      "tokens_out": 6777,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5312132179756982,
+      "p_fails": 0.1637333003160118,
+      "p_system2": 0.06148773820256974,
+      "score": 3.575079828636248,
+      "usage": {
+        "input_tokens": 14730,
+        "output_tokens": 0
+      },
+      "seconds": 34.249
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-5e0d6dc1483cb3336ea0e3dcbd4fe4aa00fc1742-v5149fcda2a9a6fe1d35dfed1bade1444a11ef271",
+      "resolved": true,
+      "steps": 35,
+      "tokens_out": 11071,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6513584308800099,
+      "p_fails": 0.14886278328107602,
+      "p_system2": 0.08323856308785808,
+      "score": 3.623238874870544,
+      "usage": {
+        "input_tokens": 12684,
+        "output_tokens": 0
+      },
+      "seconds": 33.358
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-00bec1e7c8f3272c469a58e1377df03f955ed478-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+      "resolved": false,
+      "steps": 8,
+      "tokens_out": 1941,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6513572877358327,
+      "p_fails": 0.3829600493887711,
+      "p_system2": 0.399894256949646,
+      "score": 3.4127381550737326,
+      "usage": {
+        "input_tokens": 6054,
+        "output_tokens": 0
+      },
+      "seconds": 31.102
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-f0341c0ba81c790241b782f5103ce5c9a6edf8e3-ve8fc82d8aae8463b752a211156c5b7b59f349237",
+      "resolved": true,
+      "steps": 19,
+      "tokens_out": 3255,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7549160012521642,
+      "p_fails": 0.30370961799065777,
+      "p_system2": 0.22612292393135575,
+      "score": 3.5775127558444835,
+      "usage": {
+        "input_tokens": 17523,
+        "output_tokens": 0
+      },
+      "seconds": 31.103
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-0833b5f6f140d04200ec91605f88704dd18e2970-v059c6fdc75567943479b23ebca7c07b5e9a7f34c",
+      "resolved": true,
+      "steps": 5,
+      "tokens_out": 296,
+      "step_limit": 50,
+      "recorded_p_fails": 0.2689442449232204,
+      "p_fails": 0.14848762483714348,
+      "p_system2": 0.020103316347151658,
+      "score": 3.813573843785111,
+      "usage": {
+        "input_tokens": 5058,
+        "output_tokens": 0
+      },
+      "seconds": 23.192
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-ed6581e4db2f1bec5a772213c3e186081adc162d-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "resolved": true,
+      "steps": 20,
+      "tokens_out": 5927,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7981880217718578,
+      "p_fails": 0.15108038931529705,
+      "p_system2": 0.3874795821881268,
+      "score": 2.9429849969731015,
+      "usage": {
+        "input_tokens": 8265,
+        "output_tokens": 0
+      },
+      "seconds": 23.196
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-52708364b5f91e198defb022d1a5b4b3ebd9b563-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 25,
+      "tokens_out": 6118,
+      "step_limit": 50,
+      "recorded_p_fails": 0.4073384178209849,
+      "p_fails": 0.35712380600731897,
+      "p_system2": 0.17604421404729267,
+      "score": 3.456665901079951,
+      "usage": {
+        "input_tokens": 17424,
+        "output_tokens": 0
+      },
+      "seconds": 29.011
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-a7d2a4e03209cff1e97e59fd54bb2b05fdbdbec6-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "resolved": true,
+      "steps": 18,
+      "tokens_out": 3662,
+      "step_limit": 50,
+      "recorded_p_fails": 0.9465967705837484,
+      "p_fails": 0.20344699162644533,
+      "p_system2": 0.11456853566506356,
+      "score": 3.6137990626853087,
+      "usage": {
+        "input_tokens": 15318,
+        "output_tokens": 0
+      },
+      "seconds": 28.994
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-bedc9f7fadf93f83d8dee95feeecb9922b6f063f-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 20,
+      "tokens_out": 4888,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5926696616070464,
+      "p_fails": 0.38173824208356516,
+      "p_system2": 0.2640102040430599,
+      "score": 3.5270288271302572,
+      "usage": {
+        "input_tokens": 22134,
+        "output_tokens": 0
+      },
+      "seconds": 40.934
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-d9f1866249756efc264b00ff7497e92c11a9885f-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "resolved": true,
+      "steps": 11,
+      "tokens_out": 2323,
+      "step_limit": 50,
+      "recorded_p_fails": 0.592669962601567,
+      "p_fails": 0.3444929703426256,
+      "p_system2": 0.32931293809260925,
+      "score": 3.3682455030654244,
+      "usage": {
+        "input_tokens": 9693,
+        "output_tokens": 0
+      },
+      "seconds": 40.957
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-395e5e20fab9cad517243372fa3c3c5d9e09ab2a-v7eee2454f617569fd6889f2211f75bc02a35f9f8",
+      "resolved": true,
+      "steps": 21,
+      "tokens_out": 6788,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7057868277038943,
+      "p_fails": 0.46804379206208796,
+      "p_system2": 0.6959922260002162,
+      "score": 3.0249892239943454,
+      "usage": {
+        "input_tokens": 25872,
+        "output_tokens": 0
+      },
+      "seconds": 40.546
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-f3b26c2c0721f8713353fe4b341230332e30008d-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+      "resolved": true,
+      "steps": 8,
+      "tokens_out": 3102,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7057870317623149,
+      "p_fails": 0.24976662735965674,
+      "p_system2": 0.1619423463796469,
+      "score": 3.5064040918422372,
+      "usage": {
+        "input_tokens": 8661,
+        "output_tokens": 0
+      },
+      "seconds": 57.658
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-cd9c4eb5a6b2bfaf4a6709f001ce3d0c92c1eed2-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "resolved": false,
+      "steps": 8,
+      "tokens_out": 2076,
+      "step_limit": 50,
+      "recorded_p_fails": 0.10669230664537105,
+      "p_fails": 0.07761885156617895,
+      "p_system2": 0.020089531617370423,
+      "score": 3.743333487437723,
+      "usage": {
+        "input_tokens": 15573,
+        "output_tokens": 0
+      },
+      "seconds": 37.407
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-54bcdc1eefa86cc20790973d6997b60c3bba884c-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 14,
+      "tokens_out": 2450,
+      "step_limit": 50,
+      "recorded_p_fails": 0.592669968228967,
+      "p_fails": 0.233460166003452,
+      "p_system2": 0.17351894654524855,
+      "score": 3.540633160994994,
+      "usage": {
+        "input_tokens": 8922,
+        "output_tokens": 0
+      },
+      "seconds": 37.369
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-3fd8e12949b8feda401930574facf09dd4180bba",
+      "resolved": true,
+      "steps": 37,
+      "tokens_out": 5173,
+      "step_limit": 50,
+      "recorded_p_fails": 0.880797464581992,
+      "p_fails": 0.23746073372844287,
+      "p_system2": 0.14804467203923952,
+      "score": 3.5555841026845414,
+      "usage": {
+        "input_tokens": 17742,
+        "output_tokens": 0
+      },
+      "seconds": 28.407
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-d109cc7e6e161170391f98f9a6fa1d02534c18e4-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+      "resolved": true,
+      "steps": 12,
+      "tokens_out": 2862,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6224626120181037,
+      "p_fails": 0.12537355430289798,
+      "p_system2": 0.07134785965703568,
+      "score": 3.6813663422235283,
+      "usage": {
+        "input_tokens": 18363,
+        "output_tokens": 0
+      },
+      "seconds": 31.017
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-7f9713b20f623fc40473b7167a082d6db0f0fd40-va0fd88aac89cde702ec1ba84877234da33adce8a",
+      "resolved": true,
+      "steps": 30,
+      "tokens_out": 11530,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7981885700375517,
+      "p_fails": 0.11268217259924135,
+      "p_system2": 0.05920578849522981,
+      "score": 3.5855908313635916,
+      "usage": {
+        "input_tokens": 12927,
+        "output_tokens": 0
+      },
+      "seconds": 31.019
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-0ea40e09d1b35bcb69ff4d9cecf3d0defa4b36e8-v30a923fb5c164d6cd18280c02422f75e611e8fb2",
+      "resolved": true,
+      "steps": 8,
+      "tokens_out": 1572,
+      "step_limit": 50,
+      "recorded_p_fails": 0.4378275428650916,
+      "p_fails": 0.3932509829900998,
+      "p_system2": 0.4787979979107812,
+      "score": 3.0639014281634243,
+      "usage": {
+        "input_tokens": 5463,
+        "output_tokens": 0
+      },
+      "seconds": 38.994
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-e15d26630934d0b6415ed2295ac42fd570a57620-va0fd88aac89cde702ec1ba84877234da33adce8a",
+      "resolved": true,
+      "steps": 21,
+      "tokens_out": 3184,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7057873874983172,
+      "p_fails": 0.1669355865779294,
+      "p_system2": 0.23772124071659068,
+      "score": 3.4012664588745882,
+      "usage": {
+        "input_tokens": 7314,
+        "output_tokens": 0
+      },
+      "seconds": 27.757
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_internetarchive__openlibrary-910b08570210509f3bcfebf35c093a48243fe754-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+      "resolved": true,
+      "steps": 11,
+      "tokens_out": 1841,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5312133685371007,
+      "p_fails": 0.1225048606980141,
+      "p_system2": 0.12344289445919213,
+      "score": 3.60752146325746,
+      "usage": {
+        "input_tokens": 6831,
+        "output_tokens": 0
+      },
+      "seconds": 19.64
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-c0be28ebee3e1837aaf3f30ec534ccd6d038f129-v9f8e9d96c85c85a605e382f1510bd08563afc566",
+      "resolved": true,
+      "steps": 10,
+      "tokens_out": 1873,
+      "step_limit": 50,
+      "recorded_p_fails": 0.320825851880184,
+      "p_fails": 0.13306971199315668,
+      "p_system2": 0.04678654826598932,
+      "score": 3.7047090871461075,
+      "usage": {
+        "input_tokens": 11811,
+        "output_tokens": 0
+      },
+      "seconds": 19.639
+    },
+    {
+      "report": "orchestrator-qwen4-pro136.json",
+      "task": "instance_ansible__ansible-379058e10f3dbc0fdcaf80394bd09b18927e7d33-v1055803c3a812189a1133297f7f5468579283f86",
+      "resolved": true,
+      "steps": 35,
+      "tokens_out": 6409,
+      "step_limit": 50,
+      "recorded_p_fails": 0.3775445580282924,
+      "p_fails": 0.09089328688311453,
+      "p_system2": 0.09061360651101855,
+      "score": 3.5781411867744146,
+      "usage": {
+        "input_tokens": 19659,
+        "output_tokens": 0
+      },
+      "seconds": 32.23
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-de01db08d00c8d2438e1ba5989c313ba16a145b0-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5",
+      "resolved": true,
+      "steps": 15,
+      "tokens_out": 7890,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6513584485555689,
+      "p_fails": 0.14751080471822564,
+      "p_system2": 0.06319392750563073,
+      "score": 3.7033457181421454,
+      "usage": {
+        "input_tokens": 19008,
+        "output_tokens": 0
+      },
+      "seconds": 51.876
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-0aa57e4f7243024fa4bba8853306691b5dbd77b3-v5149fcda2a9a6fe1d35dfed1bade1444a11ef271",
+      "resolved": true,
+      "steps": 30,
+      "tokens_out": 8348,
+      "step_limit": 50,
+      "recorded_p_fails": 0.43782853137023253,
+      "p_fails": 0.6025408515177089,
+      "p_system2": 0.11596042495986855,
+      "score": 3.653650566574414,
+      "usage": {
+        "input_tokens": 18744,
+        "output_tokens": 0
+      },
+      "seconds": 40.273
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-c4eebe6677acc4629cb541a98d5e91311444f5d4-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+      "resolved": true,
+      "steps": 14,
+      "tokens_out": 2514,
+      "step_limit": 50,
+      "recorded_p_fails": 0.3486492043240118,
+      "p_fails": 0.07134002475138974,
+      "p_system2": 0.06449294251505369,
+      "score": 3.565918796553168,
+      "usage": {
+        "input_tokens": 9081,
+        "output_tokens": 0
+      },
+      "seconds": 52.477
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-5f4e332e3762999d94af27746db29ff1729252c1-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "resolved": true,
+      "steps": 17,
+      "tokens_out": 4606,
+      "step_limit": 50,
+      "recorded_p_fails": 0.11920469886040598,
+      "p_fails": 0.08735947146783228,
+      "p_system2": 0.04512310868326687,
+      "score": 3.669156947711257,
+      "usage": {
+        "input_tokens": 16212,
+        "output_tokens": 0
+      },
+      "seconds": 31.911
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-e5340c449f23608803c286da0563b62f58ba25b0-v059c6fdc75567943479b23ebca7c07b5e9a7f34c",
+      "resolved": true,
+      "steps": 8,
+      "tokens_out": 2226,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7981880805521301,
+      "p_fails": 0.1875617339077011,
+      "p_system2": 0.047245678082984355,
+      "score": 3.7440675898743563,
+      "usage": {
+        "input_tokens": 11655,
+        "output_tokens": 0
+      },
+      "seconds": 24.886
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-e64622cd2df5b521342cf4a62e0d4cb8f8c9ae5a-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+      "resolved": true,
+      "steps": 14,
+      "tokens_out": 4765,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5621804621545651,
+      "p_fails": 0.21186474265347982,
+      "p_system2": 0.1452596421648163,
+      "score": 3.441016138262787,
+      "usage": {
+        "input_tokens": 8703,
+        "output_tokens": 0
+      },
+      "seconds": 24.887
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-8d05f0282a271bfd45e614238bd1b555c58b3fc1-v35616345bb8052ea303186706cec663146f0f184",
+      "resolved": true,
+      "steps": 21,
+      "tokens_out": 6446,
+      "step_limit": 50,
+      "recorded_p_fails": 0.651358439762063,
+      "p_fails": 0.22258542542866427,
+      "p_system2": 0.3965824570411113,
+      "score": 3.1337567930848884,
+      "usage": {
+        "input_tokens": 13854,
+        "output_tokens": 0
+      },
+      "seconds": 29.285
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-106909db8b730480615f4a33de0eb5b710944e78-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "resolved": true,
+      "steps": 10,
+      "tokens_out": 5999,
+      "step_limit": 50,
+      "recorded_p_fails": 0.8933099228529557,
+      "p_fails": 0.3271630094976489,
+      "p_system2": 0.24065711439985293,
+      "score": 3.3587973466699514,
+      "usage": {
+        "input_tokens": 12636,
+        "output_tokens": 0
+      },
+      "seconds": 29.285
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-e8084193a895d8ee81200f49093389a3887479ce-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+      "resolved": false,
+      "steps": 23,
+      "tokens_out": 4588,
+      "step_limit": 50,
+      "recorded_p_fails": 0.592669845346164,
+      "p_fails": 0.1501255321079549,
+      "p_system2": 0.060967973439093236,
+      "score": 3.56776676314758,
+      "usage": {
+        "input_tokens": 9132,
+        "output_tokens": 0
+      },
+      "seconds": 30.551
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-7cbfb812ef0e1f9716e2d6e85d538a96fcb79d13-vfa6ff903cb27f336e17654595dd900fa943dcd91",
+      "resolved": false,
+      "steps": 25,
+      "tokens_out": 9707,
+      "step_limit": 50,
+      "recorded_p_fails": 0.16451880943801914,
+      "p_fails": 0.1684189368485706,
+      "p_system2": 0.14250518756413338,
+      "score": 3.518464393705305,
+      "usage": {
+        "input_tokens": 13086,
+        "output_tokens": 0
+      },
+      "seconds": 30.551
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-ebfe9b7aa0c4ba9d451f993e08955004aaec4345-v059c6fdc75567943479b23ebca7c07b5e9a7f34c",
+      "resolved": true,
+      "steps": 34,
+      "tokens_out": 8528,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5000034756113152,
+      "p_fails": 0.2902123564863686,
+      "p_system2": 0.08764494510666099,
+      "score": 3.680678932465477,
+      "usage": {
+        "input_tokens": 27870,
+        "output_tokens": 0
+      },
+      "seconds": 34.149
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-3db08adbb1cc6aa9941be5e0fc810132c6e1fa4b-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5",
+      "resolved": true,
+      "steps": 18,
+      "tokens_out": 4805,
+      "step_limit": 50,
+      "recorded_p_fails": 0.3208247686203379,
+      "p_fails": 0.13541542413985896,
+      "p_system2": 0.06427739378478846,
+      "score": 3.68598399252425,
+      "usage": {
+        "input_tokens": 10431,
+        "output_tokens": 0
+      },
+      "seconds": 53.946
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-e70f5b03187bdd40e8bf70f5f3ead840f52d1f42-v02ad04386d5238fe2d1a1be450df257370de4b6a",
+      "resolved": true,
+      "steps": 20,
+      "tokens_out": 7622,
+      "step_limit": 50,
+      "recorded_p_fails": 0.8670364790519931,
+      "p_fails": 0.1617564418567967,
+      "p_system2": 0.07476080697479767,
+      "score": 3.6037515727144203,
+      "usage": {
+        "input_tokens": 18081,
+        "output_tokens": 0
+      },
+      "seconds": 40.043
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-0d2afd58f3d0e34af21cee7d8a3fc9d855594e9f-vnan",
+      "resolved": true,
+      "steps": 20,
+      "tokens_out": 9203,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7057878930901522,
+      "p_fails": 0.3320624533173067,
+      "p_system2": 0.3082723921597499,
+      "score": 3.4491340007982627,
+      "usage": {
+        "input_tokens": 18912,
+        "output_tokens": 0
+      },
+      "seconds": 59.912
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-08ac40d050a64e1d2646ece4959af0c42bf6b7b5-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+      "resolved": false,
+      "steps": 43,
+      "tokens_out": 12275,
+      "step_limit": 50,
+      "recorded_p_fails": 0.4378275146717081,
+      "p_fails": 0.41291964688776067,
+      "p_system2": 0.3816097293177229,
+      "score": 3.2441504174989295,
+      "usage": {
+        "input_tokens": 18699,
+        "output_tokens": 0
+      },
+      "seconds": 39.71
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-305e7c96d5e2fdb3b248b27dfb21042fb2b7e0b8-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 14,
+      "tokens_out": 3741,
+      "step_limit": 50,
+      "recorded_p_fails": 0.9465967551063781,
+      "p_fails": 0.16524158425785493,
+      "p_system2": 0.056944100084229204,
+      "score": 3.6692266947437844,
+      "usage": {
+        "input_tokens": 7491,
+        "output_tokens": 0
+      },
+      "seconds": 33.124
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-36ade4bba504eb96f05d32ceab9972df7eb17bcc-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 12,
+      "tokens_out": 2575,
+      "step_limit": 50,
+      "recorded_p_fails": 0.22270339830652955,
+      "p_fails": 0.15781138249501325,
+      "p_system2": 0.013326928292664028,
+      "score": 3.8098531908081372,
+      "usage": {
+        "input_tokens": 13569,
+        "output_tokens": 0
+      },
+      "seconds": 33.11
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-46e6839e21d9ff72abb6c5d49d5abaa5a8da8a81-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 21,
+      "tokens_out": 4446,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5312126684989726,
+      "p_fails": 0.27548324592222845,
+      "p_system2": 0.08625287309365127,
+      "score": 3.5995901905418344,
+      "usage": {
+        "input_tokens": 16554,
+        "output_tokens": 0
+      },
+      "seconds": 30.662
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-77c3557995704a683cdb67e2a3055f7547fa22c3-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+      "resolved": true,
+      "steps": 15,
+      "tokens_out": 3858,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5312124863976172,
+      "p_fails": 0.1413973878469513,
+      "p_system2": 0.045112590560932565,
+      "score": 3.73129148771387,
+      "usage": {
+        "input_tokens": 11211,
+        "output_tokens": 0
+      },
+      "seconds": 30.649
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-44e64199ed38003253f0296badd4a447645067b6-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 11,
+      "tokens_out": 2411,
+      "step_limit": 50,
+      "recorded_p_fails": 0.22270264346581173,
+      "p_fails": 0.0892446250116911,
+      "p_system2": 0.00791626669501765,
+      "score": 3.8640207098751476,
+      "usage": {
+        "input_tokens": 13044,
+        "output_tokens": 0
+      },
+      "seconds": 30.407
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-4a5d2a7d24c9e4c11d3069220c0685b736d5ecde-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+      "resolved": true,
+      "steps": 7,
+      "tokens_out": 1364,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7310607149399709,
+      "p_fails": 0.07185762693564522,
+      "p_system2": 0.03279569929534805,
+      "score": 3.750255902942231,
+      "usage": {
+        "input_tokens": 6597,
+        "output_tokens": 0
+      },
+      "seconds": 30.395
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-1ee70fc272aff6bf3415357c6e13c5de5b928d9b-v1055803c3a812189a1133297f7f5468579283f86",
+      "resolved": true,
+      "steps": 9,
+      "tokens_out": 1978,
+      "step_limit": 50,
+      "recorded_p_fails": 0.29421933422152086,
+      "p_fails": 0.08943510662205993,
+      "p_system2": 0.05795624153425667,
+      "score": 3.734061638125648,
+      "usage": {
+        "input_tokens": 9618,
+        "output_tokens": 0
+      },
+      "seconds": 32.768
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-473a15f7908f2bb6d670b0e908ab34a28d8cf7e2-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+      "resolved": true,
+      "steps": 39,
+      "tokens_out": 9893,
+      "step_limit": 50,
+      "recorded_p_fails": 0.679182113950491,
+      "p_fails": 0.19647245424191992,
+      "p_system2": 0.0400572403791932,
+      "score": 3.697223438135846,
+      "usage": {
+        "input_tokens": 21585,
+        "output_tokens": 0
+      },
+      "seconds": 32.737
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-fdbc0d8f418333c7e575c40b661b582c301ef7ac-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+      "resolved": true,
+      "steps": 16,
+      "tokens_out": 3076,
+      "step_limit": 50,
+      "recorded_p_fails": 0.11920400958711017,
+      "p_fails": 0.09771422219860904,
+      "p_system2": 0.052011485986454685,
+      "score": 3.666594923931486,
+      "usage": {
+        "input_tokens": 7056,
+        "output_tokens": 0
+      },
+      "seconds": 29.93
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-03095f2680f7516fca35a58e665bf2a41f006273-v8717e18970bcdc4e0d2cea3b1527752b21e74866",
+      "resolved": true,
+      "steps": 18,
+      "tokens_out": 4625,
+      "step_limit": 50,
+      "recorded_p_fails": 0.245088611651732,
+      "p_fails": 0.23876800756130173,
+      "p_system2": 0.11924658547799662,
+      "score": 3.484758328869034,
+      "usage": {
+        "input_tokens": 9225,
+        "output_tokens": 0
+      },
+      "seconds": 29.918
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-72321288ea790a3ace9e36f1c05b68c93f7eec43-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+      "resolved": true,
+      "steps": 10,
+      "tokens_out": 1965,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5621801003922334,
+      "p_fails": 0.2650969787787644,
+      "p_system2": 0.2721225770933896,
+      "score": 3.2259053314998773,
+      "usage": {
+        "input_tokens": 5172,
+        "output_tokens": 0
+      },
+      "seconds": 22.069
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-34a13afd36b5e529d553892b1cd8b9d5ce8881c4-vafb3e8e01b31319c66c4e666b8a3b1d8ba55db24",
+      "resolved": true,
+      "steps": 9,
+      "tokens_out": 6756,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6513579698211942,
+      "p_fails": 0.11781842729035372,
+      "p_system2": 0.17862305527704284,
+      "score": 3.580379887132682,
+      "usage": {
+        "input_tokens": 13746,
+        "output_tokens": 0
+      },
+      "seconds": 22.051
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-996487c43e4fcc265b541f9eca1e7930e3c5cf05-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 30,
+      "tokens_out": 4395,
+      "step_limit": 50,
+      "recorded_p_fails": 0.26894518303040565,
+      "p_fails": 0.2078416134905079,
+      "p_system2": 0.12496992902881879,
+      "score": 3.515628826591791,
+      "usage": {
+        "input_tokens": 9267,
+        "output_tokens": 0
+      },
+      "seconds": 29.678
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-9b71c1ea67a9e7eb70dd83214d881c2031db6541-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+      "resolved": true,
+      "steps": 38,
+      "tokens_out": 12255,
+      "step_limit": 50,
+      "recorded_p_fails": 0.32082529586184505,
+      "p_fails": 0.23235607094866215,
+      "p_system2": 0.05859574806381198,
+      "score": 3.642927393855291,
+      "usage": {
+        "input_tokens": 18906,
+        "output_tokens": 0
+      },
+      "seconds": 29.665
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-2abe28b472ffed563a87cfe83685b161b35263b0-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+      "resolved": true,
+      "steps": 13,
+      "tokens_out": 2820,
+      "step_limit": 50,
+      "recorded_p_fails": 0.9399134210398162,
+      "p_fails": 0.10374383839191645,
+      "p_system2": 0.07581627186767231,
+      "score": 3.524020400290873,
+      "usage": {
+        "input_tokens": 14283,
+        "output_tokens": 0
+      },
+      "seconds": 36.08
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-50efac08f623644a85441bbe02ab9347d2b71a9d-v9f8e9d96c85c85a605e382f1510bd08563afc566",
+      "resolved": true,
+      "steps": 16,
+      "tokens_out": 4276,
+      "step_limit": 50,
+      "recorded_p_fails": 0.06754728194501271,
+      "p_fails": 0.17102292489753895,
+      "p_system2": 0.06263079850913954,
+      "score": 3.7196892508916646,
+      "usage": {
+        "input_tokens": 14880,
+        "output_tokens": 0
+      },
+      "seconds": 36.083
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-2dd8966fdcf11972062c540b7a787e4d0de8d372-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+      "resolved": true,
+      "steps": 9,
+      "tokens_out": 1576,
+      "step_limit": 50,
+      "recorded_p_fails": 0.11920400193780058,
+      "p_fails": 0.04894165200444505,
+      "p_system2": 0.02041612410035461,
+      "score": 3.7819353717091073,
+      "usage": {
+        "input_tokens": 7215,
+        "output_tokens": 0
+      },
+      "seconds": 35.112
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-c8996ecc40803b9155935fd7ff3b8e7be6c1437c-ve8fc82d8aae8463b752a211156c5b7b59f349237",
+      "resolved": true,
+      "steps": 13,
+      "tokens_out": 4384,
+      "step_limit": 50,
+      "recorded_p_fails": 0.8807976538854151,
+      "p_fails": 0.2859707706021558,
+      "p_system2": 0.06554038438992817,
+      "score": 3.7100451506005596,
+      "usage": {
+        "input_tokens": 19389,
+        "output_tokens": 0
+      },
+      "seconds": 35.118
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-fea33d607fde83cf505b228238cf365936437a63-v9f8e9d96c85c85a605e382f1510bd08563afc566",
+      "resolved": true,
+      "steps": 10,
+      "tokens_out": 1637,
+      "step_limit": 50,
+      "recorded_p_fails": 0.1645178301643192,
+      "p_fails": 0.09255328919446887,
+      "p_system2": 0.01867137172062616,
+      "score": 3.8261844103416514,
+      "usage": {
+        "input_tokens": 7074,
+        "output_tokens": 0
+      },
+      "seconds": 32.296
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-c09e1439f145c66ee3af574386e277dd2388d094-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": false,
+      "steps": 18,
+      "tokens_out": 5589,
+      "step_limit": 50,
+      "recorded_p_fails": 0.20181602294905593,
+      "p_fails": 0.1627408285894072,
+      "p_system2": 0.06886778584883949,
+      "score": 3.6699603093644027,
+      "usage": {
+        "input_tokens": 17544,
+        "output_tokens": 0
+      },
+      "seconds": 32.295
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-5c225dc0f5bfa677addeac100a8018df3f3a9db1-v173091e2e36d38c978002990795f66cfc0af30ad",
+      "resolved": true,
+      "steps": 11,
+      "tokens_out": 1939,
+      "step_limit": 50,
+      "recorded_p_fails": 0.32082546771469805,
+      "p_fails": 0.031663650136280835,
+      "p_system2": 0.0329881226234938,
+      "score": 3.6403312115677116,
+      "usage": {
+        "input_tokens": 5937,
+        "output_tokens": 0
+      },
+      "seconds": 29.145
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-be59caa59bf47ca78a4760eb7ff38568372a8260-v1055803c3a812189a1133297f7f5468579283f86",
+      "resolved": true,
+      "steps": 18,
+      "tokens_out": 3619,
+      "step_limit": 50,
+      "recorded_p_fails": 0.8519535017771902,
+      "p_fails": 0.1469629873329663,
+      "p_system2": 0.07711387994551584,
+      "score": 3.5815178316728185,
+      "usage": {
+        "input_tokens": 15852,
+        "output_tokens": 0
+      },
+      "seconds": 29.127
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-bdba0af0f6cbaca8b5fc3be2a3080f38156d9c92-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+      "resolved": false,
+      "steps": 26,
+      "tokens_out": 4536,
+      "step_limit": 50,
+      "recorded_p_fails": 0.3775451023472334,
+      "p_fails": 0.1417469407367654,
+      "p_system2": 0.1373097669692538,
+      "score": 3.556197340841041,
+      "usage": {
+        "input_tokens": 13224,
+        "output_tokens": 0
+      },
+      "seconds": 28.953
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-09865f5fb549694d969f0a8e49b9d204ef1853ca-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+      "resolved": true,
+      "steps": 23,
+      "tokens_out": 8706,
+      "step_limit": 50,
+      "recorded_p_fails": 0.8519537428398664,
+      "p_fails": 0.2829823131360096,
+      "p_system2": 0.16121523629616652,
+      "score": 3.475933712363159,
+      "usage": {
+        "input_tokens": 11259,
+        "output_tokens": 0
+      },
+      "seconds": 28.938
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-6dd402c0d0f7665d32a74c43c5b4cf5dc8aff28d-v5fc38aaf22415ab0b70567368332beee7955b367",
+      "resolved": true,
+      "steps": 12,
+      "tokens_out": 2717,
+      "step_limit": 50,
+      "recorded_p_fails": 0.16451852245382687,
+      "p_fails": 0.10048736531224252,
+      "p_system2": 0.0801497376323837,
+      "score": 3.6659255668338426,
+      "usage": {
+        "input_tokens": 11817,
+        "output_tokens": 0
+      },
+      "seconds": 31.274
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-34db57a47f875d11c4068567b9ec7ace174ec4cf-v1055803c3a812189a1133297f7f5468579283f86",
+      "resolved": true,
+      "steps": 12,
+      "tokens_out": 4203,
+      "step_limit": 50,
+      "recorded_p_fails": 0.3775448863222063,
+      "p_fails": 0.10018219066508871,
+      "p_system2": 0.02395107502604408,
+      "score": 3.758215591791981,
+      "usage": {
+        "input_tokens": 13644,
+        "output_tokens": 0
+      },
+      "seconds": 31.277
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-de4a1c1a2839b5b49c3d4ce21d39de48d24e2091-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 23,
+      "tokens_out": 9175,
+      "step_limit": 50,
+      "recorded_p_fails": 0.9465967762476463,
+      "p_fails": 0.7801524216584889,
+      "p_system2": 0.8841823326978254,
+      "score": 2.4432761032065358,
+      "usage": {
+        "input_tokens": 29517,
+        "output_tokens": 0
+      },
+      "seconds": 35.193
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-6e889f4a733c9f8ce9a9bd2ec6a934413adcedb9-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+      "resolved": false,
+      "steps": 21,
+      "tokens_out": 8524,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5926709397907735,
+      "p_fails": 0.1205950900226367,
+      "p_system2": 0.04148422354053436,
+      "score": 3.670646321079979,
+      "usage": {
+        "input_tokens": 18093,
+        "output_tokens": 0
+      },
+      "seconds": 53.837
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-f91ace96223cac8161c16dd061907e138fe85111-v059c6fdc75567943479b23ebca7c07b5e9a7f34c",
+      "resolved": true,
+      "steps": 17,
+      "tokens_out": 3437,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6513583803010877,
+      "p_fails": 0.44484548822001707,
+      "p_system2": 0.4993226532311273,
+      "score": 3.139464966842698,
+      "usage": {
+        "input_tokens": 16926,
+        "output_tokens": 0
+      },
+      "seconds": 51.555
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-b112069e31e0553b2d374abb5f9c5e05e8f3dbbe-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+      "resolved": true,
+      "steps": 21,
+      "tokens_out": 6400,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7773011817581085,
+      "p_fails": 0.38591783792842205,
+      "p_system2": 0.7353768998659241,
+      "score": 2.8160204480936026,
+      "usage": {
+        "input_tokens": 6387,
+        "output_tokens": 0
+      },
+      "seconds": 51.514
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-415e08c2970757472314e515cb63a51ad825c45e-v7eee2454f617569fd6889f2211f75bc02a35f9f8",
+      "resolved": true,
+      "steps": 20,
+      "tokens_out": 4017,
+      "step_limit": 50,
+      "recorded_p_fails": 0.2689460441948398,
+      "p_fails": 0.05804841864741812,
+      "p_system2": 0.014925392915521642,
+      "score": 3.786077178641916,
+      "usage": {
+        "input_tokens": 9807,
+        "output_tokens": 0
+      },
+      "seconds": 32.309
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-1351c59fd43689753de1fca32c78d539a116ffc1-v29f82c9cf21d57b242f8d8b0e541525d259e2d63",
+      "resolved": true,
+      "steps": 22,
+      "tokens_out": 6469,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6791817921414904,
+      "p_fails": 0.156426159801212,
+      "p_system2": 0.07089675622611309,
+      "score": 3.590609927087703,
+      "usage": {
+        "input_tokens": 17883,
+        "output_tokens": 0
+      },
+      "seconds": 25.038
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-35168ade46184d7e5b91dfa04ca42fe2abd82717-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+      "resolved": true,
+      "steps": 33,
+      "tokens_out": 12404,
+      "step_limit": 50,
+      "recorded_p_fails": 0.59267027415643,
+      "p_fails": 0.26459006770797994,
+      "p_system2": 0.20608196532968395,
+      "score": 3.352739190300603,
+      "usage": {
+        "input_tokens": 14598,
+        "output_tokens": 0
+      },
+      "seconds": 31.408
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-9cd47f4dc21e273320d9e30d889c864f8cb20ccf-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+      "resolved": true,
+      "steps": 10,
+      "tokens_out": 2835,
+      "step_limit": 50,
+      "recorded_p_fails": 0.32082506808942257,
+      "p_fails": 0.09261145559792901,
+      "p_system2": 0.021982304099037144,
+      "score": 3.781204662695135,
+      "usage": {
+        "input_tokens": 17187,
+        "output_tokens": 0
+      },
+      "seconds": 31.396
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-233cb1cc48635130e5602549856a6fa4ab4c087f-v35616345bb8052ea303186706cec663146f0f184",
+      "resolved": true,
+      "steps": 38,
+      "tokens_out": 7489,
+      "step_limit": 50,
+      "recorded_p_fails": 0.34864919060623056,
+      "p_fails": 0.2563261003906546,
+      "p_system2": 0.07532392963687633,
+      "score": 3.601903408651206,
+      "usage": {
+        "input_tokens": 16032,
+        "output_tokens": 0
+      },
+      "seconds": 47.88
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-ef5ba1a0360b39f9eff027fbdc57f363597c3c3b-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+      "resolved": false,
+      "steps": 22,
+      "tokens_out": 6769,
+      "step_limit": 50,
+      "recorded_p_fails": 0.3208255909524498,
+      "p_fails": 0.18497172523135474,
+      "p_system2": 0.08595412188309283,
+      "score": 3.5448029699629355,
+      "usage": {
+        "input_tokens": 10323,
+        "output_tokens": 0
+      },
+      "seconds": 36.552
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-be2c376ab87e3e872ca21697508f12c6909cf85a-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5",
+      "resolved": true,
+      "steps": 10,
+      "tokens_out": 2936,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7549164261928808,
+      "p_fails": 0.07500326723335972,
+      "p_system2": 0.030546219360888634,
+      "score": 3.7312858791240036,
+      "usage": {
+        "input_tokens": 12120,
+        "output_tokens": 0
+      },
+      "seconds": 33.951
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-e0c91af45fa9af575d10fd3e724ebc59d2b2d6ac-v30a923fb5c164d6cd18280c02422f75e611e8fb2",
+      "resolved": true,
+      "steps": 23,
+      "tokens_out": 5596,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7549168009923354,
+      "p_fails": 0.16896351774360735,
+      "p_system2": 0.096034181387195,
+      "score": 3.628651040032378,
+      "usage": {
+        "input_tokens": 15717,
+        "output_tokens": 0
+      },
+      "seconds": 33.957
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-70248f256f93ed9b1984494d0a1a919ddd774892-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 18,
+      "tokens_out": 7296,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7310609612776842,
+      "p_fails": 0.1569900116523057,
+      "p_system2": 0.0436220585967109,
+      "score": 3.677579991287963,
+      "usage": {
+        "input_tokens": 16797,
+        "output_tokens": 0
+      },
+      "seconds": 35.511
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-e010b2a13697de70170033902ba2e27a1e1acbe9-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+      "resolved": true,
+      "steps": 18,
+      "tokens_out": 2975,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7057869471478885,
+      "p_fails": 0.05920052982407771,
+      "p_system2": 0.014327815192376948,
+      "score": 3.8162685206554237,
+      "usage": {
+        "input_tokens": 17565,
+        "output_tokens": 0
+      },
+      "seconds": 54.835
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-3c48b4bb782189e0858e6c3fc7956046cf3e1cfb-v2d9a6c849c60ed19fd0858ce9e40b7cc8e097e59",
+      "resolved": true,
+      "steps": 26,
+      "tokens_out": 4493,
+      "step_limit": 50,
+      "recorded_p_fails": 0.37754503689041463,
+      "p_fails": 0.1335674489695987,
+      "p_system2": 0.08222565664967138,
+      "score": 3.623766722311515,
+      "usage": {
+        "input_tokens": 16794,
+        "output_tokens": 0
+      },
+      "seconds": 37.414
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-798055d1a19b8fa0983153b709f460be97e33064-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+      "resolved": true,
+      "steps": 10,
+      "tokens_out": 4038,
+      "step_limit": 50,
+      "recorded_p_fails": 0.46879573022405086,
+      "p_fails": 0.10436245393560101,
+      "p_system2": 0.04364669307958898,
+      "score": 3.7148120680404717,
+      "usage": {
+        "input_tokens": 12201,
+        "output_tokens": 0
+      },
+      "seconds": 45.965
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-85b867fe8d4378c8e371f055c70452f546055854-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 7,
+      "tokens_out": 1710,
+      "step_limit": 50,
+      "recorded_p_fails": 0.9149012734138525,
+      "p_fails": 0.08675582864404457,
+      "p_system2": 0.05384301242794545,
+      "score": 3.6525766981934984,
+      "usage": {
+        "input_tokens": 9489,
+        "output_tokens": 0
+      },
+      "seconds": 27.941
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-a84ecfb80a00f8ab7e341372560458e3f9cfffa2-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 10,
+      "tokens_out": 2281,
+      "step_limit": 50,
+      "recorded_p_fails": 0.1645187825128507,
+      "p_fails": 0.07267249621414704,
+      "p_system2": 0.007632524458693966,
+      "score": 3.8781895847833576,
+      "usage": {
+        "input_tokens": 10494,
+        "output_tokens": 0
+      },
+      "seconds": 27.985
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-8cd06741bb56cdca49f5cdc0542da97681154315-v5149fcda2a9a6fe1d35dfed1bade1444a11ef271",
+      "resolved": true,
+      "steps": 40,
+      "tokens_out": 11555,
+      "step_limit": 50,
+      "recorded_p_fails": 0.4687951954923421,
+      "p_fails": 0.4133379266853517,
+      "p_system2": 0.22216258861239377,
+      "score": 3.4858817843594854,
+      "usage": {
+        "input_tokens": 20247,
+        "output_tokens": 0
+      },
+      "seconds": 27.989
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-1943fa072ec3df5a87e18a23b0916f134c131016-vafb3e8e01b31319c66c4e666b8a3b1d8ba55db24",
+      "resolved": true,
+      "steps": 45,
+      "tokens_out": 11228,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6224623117377129,
+      "p_fails": 0.2205858358287277,
+      "p_system2": 0.11056471612439792,
+      "score": 3.6011170027405783,
+      "usage": {
+        "input_tokens": 18639,
+        "output_tokens": 0
+      },
+      "seconds": 38.436
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-e22e103cdf8edc56ff7d9b848a58f94f1471a263-v1055803c3a812189a1133297f7f5468579283f86",
+      "resolved": true,
+      "steps": 11,
+      "tokens_out": 5534,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6513588579055849,
+      "p_fails": 0.11200162779428667,
+      "p_system2": 0.07709623547763747,
+      "score": 3.5913323603304916,
+      "usage": {
+        "input_tokens": 17061,
+        "output_tokens": 0
+      },
+      "seconds": 54.094
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-479aa075ac79dc975e2e949e188a328e95bf78ff-vc2f56a753b62a190ddb23cd330c257b9cf560d12",
+      "resolved": true,
+      "steps": 17,
+      "tokens_out": 6773,
+      "step_limit": 50,
+      "recorded_p_fails": 0.8354843013520538,
+      "p_fails": 0.07112664005433306,
+      "p_system2": 0.030952293916291177,
+      "score": 3.7475897858557286,
+      "usage": {
+        "input_tokens": 9459,
+        "output_tokens": 0
+      },
+      "seconds": 34.675
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-0b621cb0ce2b54d3f93d8d41d8ff4257888a87e5-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 13,
+      "tokens_out": 2806,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5000038789522041,
+      "p_fails": 0.1623952135279539,
+      "p_system2": 0.022389655056374008,
+      "score": 3.7671563561600334,
+      "usage": {
+        "input_tokens": 9921,
+        "output_tokens": 0
+      },
+      "seconds": 34.674
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-1be7de788a444f6255e89c10ef6aa608550604a8-v29f82c9cf21d57b242f8d8b0e541525d259e2d63",
+      "resolved": true,
+      "steps": 15,
+      "tokens_out": 4415,
+      "step_limit": 50,
+      "recorded_p_fails": 0.8807973728064143,
+      "p_fails": 0.34126470377325274,
+      "p_system2": 0.34938747582544816,
+      "score": 3.1561405452879994,
+      "usage": {
+        "input_tokens": 10677,
+        "output_tokens": 0
+      },
+      "seconds": 22.4
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-5cef49ff3074f9eab1da6937a141a39a20828502-v02ad04386d5238fe2d1a1be450df257370de4b6a",
+      "resolved": true,
+      "steps": 18,
+      "tokens_out": 6356,
+      "step_limit": 50,
+      "recorded_p_fails": 0.914901373680133,
+      "p_fails": 0.21046473537601673,
+      "p_system2": 0.06073166285204038,
+      "score": 3.638286908263624,
+      "usage": {
+        "input_tokens": 17472,
+        "output_tokens": 0
+      },
+      "seconds": 26.31
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-6b320dc18662580e1313d2548fdd6231d2a97e6d-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+      "resolved": true,
+      "steps": 10,
+      "tokens_out": 2913,
+      "step_limit": 50,
+      "recorded_p_fails": 0.18242708206891015,
+      "p_fails": 0.1394315064967288,
+      "p_system2": 0.06637490495978639,
+      "score": 3.638332798147984,
+      "usage": {
+        "input_tokens": 11427,
+        "output_tokens": 0
+      },
+      "seconds": 26.307
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-12734fa21c08a0ce8c84e533abdc560db2eb1955-v7eee2454f617569fd6889f2211f75bc02a35f9f8",
+      "resolved": true,
+      "steps": 17,
+      "tokens_out": 3234,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5312130745358588,
+      "p_fails": 0.3196854867437608,
+      "p_system2": 0.3542493559650158,
+      "score": 3.3383033062832235,
+      "usage": {
+        "input_tokens": 6516,
+        "output_tokens": 0
+      },
+      "seconds": 40.096
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-e57b6e0eeeb656eb2c84d6547d5a0a7333ecee85-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 17,
+      "tokens_out": 6056,
+      "step_limit": 50,
+      "recorded_p_fails": 0.268944647053915,
+      "p_fails": 0.36528154213795566,
+      "p_system2": 0.04946848038829378,
+      "score": 3.750262473145249,
+      "usage": {
+        "input_tokens": 17541,
+        "output_tokens": 0
+      },
+      "seconds": 33.397
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-7b603dd6bf195e3e723ce08ff64a82b406e3f6b6-v9f8e9d96c85c85a605e382f1510bd08563afc566",
+      "resolved": true,
+      "steps": 18,
+      "tokens_out": 11052,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7057871170927187,
+      "p_fails": 0.22146856382748625,
+      "p_system2": 0.11987170212280587,
+      "score": 3.5771700964819577,
+      "usage": {
+        "input_tokens": 14886,
+        "output_tokens": 0
+      },
+      "seconds": 34.2
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-a48fd6ba9482c527602bc081491d9e8ae6e8226c-vfa6ff903cb27f336e17654595dd900fa943dcd91",
+      "resolved": false,
+      "steps": 20,
+      "tokens_out": 8878,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7057871167025952,
+      "p_fails": 0.3992579619907847,
+      "p_system2": 0.31908077124468154,
+      "score": 3.219780902565438,
+      "usage": {
+        "input_tokens": 17544,
+        "output_tokens": 0
+      },
+      "seconds": 34.2
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-e9e6001263f51103e96e58ad382660df0f3d0e39-v30a923fb5c164d6cd18280c02422f75e611e8fb2",
+      "resolved": true,
+      "steps": 17,
+      "tokens_out": 4279,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5000028433761329,
+      "p_fails": 0.1922616564328902,
+      "p_system2": 0.05688001442597012,
+      "score": 3.6744570193835795,
+      "usage": {
+        "input_tokens": 19644,
+        "output_tokens": 0
+      },
+      "seconds": 39.821
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-5069b09e5f64428dce59b33455c8bb17fe577070-v8717e18970bcdc4e0d2cea3b1527752b21e74866",
+      "resolved": true,
+      "steps": 17,
+      "tokens_out": 4128,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5312141069252329,
+      "p_fails": 0.09488201137244792,
+      "p_system2": 0.03818615444847299,
+      "score": 3.7363250467372735,
+      "usage": {
+        "input_tokens": 16548,
+        "output_tokens": 0
+      },
+      "seconds": 56.481
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-25858f9f0c165df25742acf8309ce909773f0cdd-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+      "resolved": true,
+      "steps": 23,
+      "tokens_out": 6847,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5000043658214712,
+      "p_fails": 0.13101179895628773,
+      "p_system2": 0.05971244936741383,
+      "score": 3.6731307358668084,
+      "usage": {
+        "input_tokens": 30258,
+        "output_tokens": 0
+      },
+      "seconds": 54.121
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-39bd8b99ec8c6624207bf3556ac7f9626dad9173-v1055803c3a812189a1133297f7f5468579283f86",
+      "resolved": true,
+      "steps": 15,
+      "tokens_out": 9775,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5621796421962494,
+      "p_fails": 0.13369077596964712,
+      "p_system2": 0.06329653274359885,
+      "score": 3.6886296145436734,
+      "usage": {
+        "input_tokens": 18036,
+        "output_tokens": 0
+      },
+      "seconds": 54.121
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-3b823d908e8a5d17674f8c26d337d3114b7493b1-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "resolved": true,
+      "steps": 22,
+      "tokens_out": 6850,
+      "step_limit": 50,
+      "recorded_p_fails": 0.40733848491008473,
+      "p_fails": 0.1406694286977963,
+      "p_system2": 0.09318847977249622,
+      "score": 3.576029073819271,
+      "usage": {
+        "input_tokens": 16854,
+        "output_tokens": 0
+      },
+      "seconds": 51.753
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-43f9e7e0d56a4f1d487533543c17040a029ac501-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+      "resolved": true,
+      "steps": 17,
+      "tokens_out": 4254,
+      "step_limit": 50,
+      "recorded_p_fails": 0.3775443857048662,
+      "p_fails": 0.10694162603890583,
+      "p_system2": 0.04801421831745821,
+      "score": 3.651595841995337,
+      "usage": {
+        "input_tokens": 10344,
+        "output_tokens": 0
+      },
+      "seconds": 35.078
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-66cfa15c372fa9e613ea5a82d3b03e4609399fb6-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+      "resolved": false,
+      "steps": 26,
+      "tokens_out": 7357,
+      "step_limit": 50,
+      "recorded_p_fails": 0.24508912542041905,
+      "p_fails": 0.18030573901715055,
+      "p_system2": 0.031653212881891275,
+      "score": 3.736861245486988,
+      "usage": {
+        "input_tokens": 18819,
+        "output_tokens": 0
+      },
+      "seconds": 35.346
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-fad4a40acf5ff5f06cd7441a5c7baf41a7d81fe4-vfa6ff903cb27f336e17654595dd900fa943dcd91",
+      "resolved": true,
+      "steps": 8,
+      "tokens_out": 6283,
+      "step_limit": 50,
+      "recorded_p_fails": 0.4378289827878194,
+      "p_fails": 0.13447693368055863,
+      "p_system2": 0.13301790208695455,
+      "score": 3.644836819550019,
+      "usage": {
+        "input_tokens": 15072,
+        "output_tokens": 0
+      },
+      "seconds": 51.383
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-11c1777d56664b1acb56b387a1ad6aeadef1391d-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "resolved": true,
+      "steps": 7,
+      "tokens_out": 1478,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6513581659627816,
+      "p_fails": 0.07170861721750979,
+      "p_system2": 0.019022422730568513,
+      "score": 3.7601311638919497,
+      "usage": {
+        "input_tokens": 7140,
+        "output_tokens": 0
+      },
+      "seconds": 34.328
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-0fd88717c953b92ed8a50495d55e630eb5d59166-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5",
+      "resolved": true,
+      "steps": 14,
+      "tokens_out": 4541,
+      "step_limit": 50,
+      "recorded_p_fails": 0.34864907006713713,
+      "p_fails": 0.09309254182333813,
+      "p_system2": 0.02728147454499586,
+      "score": 3.7428351559706674,
+      "usage": {
+        "input_tokens": 13485,
+        "output_tokens": 0
+      },
+      "seconds": 34.316
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-ed19d7f58b2664bb310c7cb6b52c5b9a06ea60b2-v059c6fdc75567943479b23ebca7c07b5e9a7f34c",
+      "resolved": true,
+      "steps": 22,
+      "tokens_out": 3093,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7549154370470429,
+      "p_fails": 0.5264224208797053,
+      "p_system2": 0.5794522346147054,
+      "score": 3.0538523363665004,
+      "usage": {
+        "input_tokens": 15207,
+        "output_tokens": 0
+      },
+      "seconds": 25.673
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-185d41031660a676c43fbb781cd1335902024bfe-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5",
+      "resolved": true,
+      "steps": 16,
+      "tokens_out": 6911,
+      "step_limit": 50,
+      "recorded_p_fails": 0.46879538823664,
+      "p_fails": 0.09190041852011231,
+      "p_system2": 0.08380416138343237,
+      "score": 3.642599388251765,
+      "usage": {
+        "input_tokens": 17262,
+        "output_tokens": 0
+      },
+      "seconds": 29.894
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-1a9e74bfaf9a9db2a510dc14572d33ded6040a57-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 28,
+      "tokens_out": 9690,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6791808017241733,
+      "p_fails": 0.1574898309698597,
+      "p_system2": 0.044241797466103315,
+      "score": 3.6930366002243145,
+      "usage": {
+        "input_tokens": 14667,
+        "output_tokens": 0
+      },
+      "seconds": 29.882
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-fec187c2cb53d769c2682b35ca77858a811414a8-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+      "resolved": true,
+      "steps": 12,
+      "tokens_out": 4217,
+      "step_limit": 50,
+      "recorded_p_fails": 0.14804889438462948,
+      "p_fails": 0.08580902562171121,
+      "p_system2": 0.05503136883475327,
+      "score": 3.6125881947463703,
+      "usage": {
+        "input_tokens": 8517,
+        "output_tokens": 0
+      },
+      "seconds": 48.578
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-322834d0e6bf17e5661145c9f085b41215c280e8-v488d33dd1b2540b234cbb0468af6b6614941ce8f",
+      "resolved": true,
+      "steps": 20,
+      "tokens_out": 9260,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5000038767803137,
+      "p_fails": 0.4438125128935586,
+      "p_system2": 0.11096383568571626,
+      "score": 3.564235597834074,
+      "usage": {
+        "input_tokens": 21018,
+        "output_tokens": 0
+      },
+      "seconds": 39.006
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-53e02a22972e9253aeded0e1981e6845e1e521fe-vfa6ff903cb27f336e17654595dd900fa943dcd91",
+      "resolved": true,
+      "steps": 19,
+      "tokens_out": 8838,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5621811155790752,
+      "p_fails": 0.32337196330054946,
+      "p_system2": 0.3590965497065402,
+      "score": 3.205023768897375,
+      "usage": {
+        "input_tokens": 14646,
+        "output_tokens": 0
+      },
+      "seconds": 34.836
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-9a21e247786ebd294dafafca1105fcd770ff46c6-v67cdaa49f89b34e42b69d5b7830b3c3ad3d8803f",
+      "resolved": true,
+      "steps": 11,
+      "tokens_out": 4514,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5000045880871634,
+      "p_fails": 0.16280516115379015,
+      "p_system2": 0.0696698362362838,
+      "score": 3.583112015523196,
+      "usage": {
+        "input_tokens": 11070,
+        "output_tokens": 0
+      },
+      "seconds": 34.823
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-3f580a5f244c299d936d73d9e327ba873b6401d9-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+      "resolved": true,
+      "steps": 8,
+      "tokens_out": 1467,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6791808314959275,
+      "p_fails": 0.056698109176401265,
+      "p_system2": 0.010266174508949363,
+      "score": 3.850278374648686,
+      "usage": {
+        "input_tokens": 10854,
+        "output_tokens": 0
+      },
+      "seconds": 33.064
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-3aeec6afed9198d734b7ee1293f03ca94ff970e1-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+      "resolved": true,
+      "steps": 11,
+      "tokens_out": 4117,
+      "step_limit": 50,
+      "recorded_p_fails": 0.3775448351825077,
+      "p_fails": 0.1923555711222149,
+      "p_system2": 0.04963452874589481,
+      "score": 3.6871405798367616,
+      "usage": {
+        "input_tokens": 16056,
+        "output_tokens": 0
+      },
+      "seconds": 33.038
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-9759e0ca494de1fd5fc2df2c5d11c57adbe6007c-v1055803c3a812189a1133297f7f5468579283f86",
+      "resolved": true,
+      "steps": 27,
+      "tokens_out": 8965,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7773016335623856,
+      "p_fails": 0.2691734267228273,
+      "p_system2": 0.12807323147892624,
+      "score": 3.5104722667864885,
+      "usage": {
+        "input_tokens": 16587,
+        "output_tokens": 0
+      },
+      "seconds": 55.721
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-1bd7dcf339dd8b6c50bc16670be2448a206f4fdb-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5",
+      "resolved": true,
+      "steps": 19,
+      "tokens_out": 6486,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5312137401338775,
+      "p_fails": 0.05735524896020952,
+      "p_system2": 0.022616063114018686,
+      "score": 3.7426268918154104,
+      "usage": {
+        "input_tokens": 21189,
+        "output_tokens": 0
+      },
+      "seconds": 37.626
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-748f534312f2073a25a87871f5bd05882891b8c4-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "resolved": true,
+      "steps": 11,
+      "tokens_out": 5436,
+      "step_limit": 50,
+      "recorded_p_fails": 0.4073372925554564,
+      "p_fails": 0.2227166478208231,
+      "p_system2": 0.0687325742872289,
+      "score": 3.6141970872973115,
+      "usage": {
+        "input_tokens": 15291,
+        "output_tokens": 0
+      },
+      "seconds": 38.757
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-5e0d6dc1483cb3336ea0e3dcbd4fe4aa00fc1742-v5149fcda2a9a6fe1d35dfed1bade1444a11ef271",
+      "resolved": true,
+      "steps": 40,
+      "tokens_out": 12228,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7981885144848864,
+      "p_fails": 0.15834840226172425,
+      "p_system2": 0.12940219439898176,
+      "score": 3.468787134217718,
+      "usage": {
+        "input_tokens": 7950,
+        "output_tokens": 0
+      },
+      "seconds": 38.742
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-00bec1e7c8f3272c469a58e1377df03f955ed478-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+      "resolved": true,
+      "steps": 7,
+      "tokens_out": 2688,
+      "step_limit": 50,
+      "recorded_p_fails": 0.3775444507761248,
+      "p_fails": 0.058281583449373786,
+      "p_system2": 0.022030455902163654,
+      "score": 3.762004288843154,
+      "usage": {
+        "input_tokens": 6066,
+        "output_tokens": 0
+      },
+      "seconds": 21.947
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-f0341c0ba81c790241b782f5103ce5c9a6edf8e3-ve8fc82d8aae8463b752a211156c5b7b59f349237",
+      "resolved": true,
+      "steps": 25,
+      "tokens_out": 8056,
+      "step_limit": 50,
+      "recorded_p_fails": 0.46879338614731214,
+      "p_fails": 0.2768470648557047,
+      "p_system2": 0.20595654327641286,
+      "score": 3.5694377725570843,
+      "usage": {
+        "input_tokens": 18426,
+        "output_tokens": 0
+      },
+      "seconds": 24.257
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-0833b5f6f140d04200ec91605f88704dd18e2970-v059c6fdc75567943479b23ebca7c07b5e9a7f34c",
+      "resolved": true,
+      "steps": 10,
+      "tokens_out": 1010,
+      "step_limit": 50,
+      "recorded_p_fails": 0.3208245970494762,
+      "p_fails": 0.14882134229908242,
+      "p_system2": 0.020881973420438005,
+      "score": 3.8172615249441693,
+      "usage": {
+        "input_tokens": 5061,
+        "output_tokens": 0
+      },
+      "seconds": 24.246
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-ed6581e4db2f1bec5a772213c3e186081adc162d-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "resolved": true,
+      "steps": 24,
+      "tokens_out": 10606,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5312134225848542,
+      "p_fails": 0.13203391339441606,
+      "p_system2": 0.19479780776423009,
+      "score": 3.279941165275479,
+      "usage": {
+        "input_tokens": 13347,
+        "output_tokens": 0
+      },
+      "seconds": 31.887
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-52708364b5f91e198defb022d1a5b4b3ebd9b563-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 18,
+      "tokens_out": 3706,
+      "step_limit": 50,
+      "recorded_p_fails": 0.4378283811453398,
+      "p_fails": 0.2478663299408425,
+      "p_system2": 0.13113888241797964,
+      "score": 3.303062006195927,
+      "usage": {
+        "input_tokens": 7674,
+        "output_tokens": 0
+      },
+      "seconds": 28.035
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-a7d2a4e03209cff1e97e59fd54bb2b05fdbdbec6-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "resolved": true,
+      "steps": 16,
+      "tokens_out": 4073,
+      "step_limit": 50,
+      "recorded_p_fails": 0.9579123278582833,
+      "p_fails": 0.15824382687107813,
+      "p_system2": 0.1011018393961642,
+      "score": 3.650125107055842,
+      "usage": {
+        "input_tokens": 15192,
+        "output_tokens": 0
+      },
+      "seconds": 26.764
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-bedc9f7fadf93f83d8dee95feeecb9922b6f063f-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 23,
+      "tokens_out": 7309,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5312131109315067,
+      "p_fails": 0.44800619969520744,
+      "p_system2": 0.3552236044373509,
+      "score": 3.4598378840792483,
+      "usage": {
+        "input_tokens": 22341,
+        "output_tokens": 0
+      },
+      "seconds": 44.058
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-d9f1866249756efc264b00ff7497e92c11a9885f-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "resolved": true,
+      "steps": 14,
+      "tokens_out": 4404,
+      "step_limit": 50,
+      "recorded_p_fails": 0.4687947828659461,
+      "p_fails": 0.4418590365878239,
+      "p_system2": 0.4073112982222318,
+      "score": 3.3400718985874445,
+      "usage": {
+        "input_tokens": 11190,
+        "output_tokens": 0
+      },
+      "seconds": 36.436
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-395e5e20fab9cad517243372fa3c3c5d9e09ab2a-v7eee2454f617569fd6889f2211f75bc02a35f9f8",
+      "resolved": true,
+      "steps": 18,
+      "tokens_out": 7848,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6224622667661234,
+      "p_fails": 0.44294732513933377,
+      "p_system2": 0.57938507001841,
+      "score": 3.058370610702771,
+      "usage": {
+        "input_tokens": 25788,
+        "output_tokens": 0
+      },
+      "seconds": 53.508
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-f3b26c2c0721f8713353fe4b341230332e30008d-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+      "resolved": false,
+      "steps": 9,
+      "tokens_out": 6976,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7981880621227102,
+      "p_fails": 0.34119803194974757,
+      "p_system2": 0.10198677877421569,
+      "score": 3.548644636898703,
+      "usage": {
+        "input_tokens": 9621,
+        "output_tokens": 0
+      },
+      "seconds": 34.418
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-cd9c4eb5a6b2bfaf4a6709f001ce3d0c92c1eed2-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "resolved": true,
+      "steps": 8,
+      "tokens_out": 2220,
+      "step_limit": 50,
+      "recorded_p_fails": 0.0851001394956688,
+      "p_fails": 0.10063322733259489,
+      "p_system2": 0.10320629310468712,
+      "score": 3.4940605962757867,
+      "usage": {
+        "input_tokens": 9300,
+        "output_tokens": 0
+      },
+      "seconds": 30.32
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-54bcdc1eefa86cc20790973d6997b60c3bba884c-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+      "resolved": true,
+      "steps": 11,
+      "tokens_out": 2767,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5312131137463839,
+      "p_fails": 0.12437120155177869,
+      "p_system2": 0.07147807315634401,
+      "score": 3.5729138977239945,
+      "usage": {
+        "input_tokens": 11712,
+        "output_tokens": 0
+      },
+      "seconds": 30.304
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-3fd8e12949b8feda401930574facf09dd4180bba",
+      "resolved": true,
+      "steps": 12,
+      "tokens_out": 2046,
+      "step_limit": 50,
+      "recorded_p_fails": 0.8519532648349742,
+      "p_fails": 0.3638684863107291,
+      "p_system2": 0.22484631377721084,
+      "score": 3.472477221818165,
+      "usage": {
+        "input_tokens": 17430,
+        "output_tokens": 0
+      },
+      "seconds": 50.805
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-d109cc7e6e161170391f98f9a6fa1d02534c18e4-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+      "resolved": true,
+      "steps": 13,
+      "tokens_out": 3676,
+      "step_limit": 50,
+      "recorded_p_fails": 0.679181312675412,
+      "p_fails": 0.14714660257953702,
+      "p_system2": 0.10005313817114878,
+      "score": 3.6189070187718877,
+      "usage": {
+        "input_tokens": 18162,
+        "output_tokens": 0
+      },
+      "seconds": 32.124
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-ff1c025ad3210506fc76e1f604d8c8c27637d88e-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+      "resolved": true,
+      "steps": 35,
+      "tokens_out": 15023,
+      "step_limit": 50,
+      "recorded_p_fails": 0.5000040239909602,
+      "p_fails": 0.3369181933714903,
+      "p_system2": 0.10021847569847804,
+      "score": 3.626856089631381,
+      "usage": {
+        "input_tokens": 23367,
+        "output_tokens": 0
+      },
+      "seconds": 37.587
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-7f9713b20f623fc40473b7167a082d6db0f0fd40-va0fd88aac89cde702ec1ba84877234da33adce8a",
+      "resolved": true,
+      "steps": 14,
+      "tokens_out": 7868,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7057880986294116,
+      "p_fails": 0.12417058301446277,
+      "p_system2": 0.05986695532526247,
+      "score": 3.5777787066121554,
+      "usage": {
+        "input_tokens": 12066,
+        "output_tokens": 0
+      },
+      "seconds": 48.494
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-0ea40e09d1b35bcb69ff4d9cecf3d0defa4b36e8-v30a923fb5c164d6cd18280c02422f75e611e8fb2",
+      "resolved": true,
+      "steps": 14,
+      "tokens_out": 3282,
+      "step_limit": 50,
+      "recorded_p_fails": 0.6224623081864087,
+      "p_fails": 0.11168408526411146,
+      "p_system2": 0.1282104626363432,
+      "score": 3.5246545125184157,
+      "usage": {
+        "input_tokens": 5412,
+        "output_tokens": 0
+      },
+      "seconds": 29.603
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-e15d26630934d0b6415ed2295ac42fd570a57620-va0fd88aac89cde702ec1ba84877234da33adce8a",
+      "resolved": false,
+      "steps": 11,
+      "tokens_out": 1793,
+      "step_limit": 50,
+      "recorded_p_fails": 0.2450882063731908,
+      "p_fails": 0.09554814799551545,
+      "p_system2": 0.13046404303765174,
+      "score": 3.5439991112149944,
+      "usage": {
+        "input_tokens": 7017,
+        "output_tokens": 0
+      },
+      "seconds": 21.153
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_internetarchive__openlibrary-910b08570210509f3bcfebf35c093a48243fe754-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+      "resolved": true,
+      "steps": 10,
+      "tokens_out": 3635,
+      "step_limit": 50,
+      "recorded_p_fails": 0.2018158461419379,
+      "p_fails": 0.05457112566534935,
+      "p_system2": 0.014557575779156503,
+      "score": 3.773351803237942,
+      "usage": {
+        "input_tokens": 9369,
+        "output_tokens": 0
+      },
+      "seconds": 21.143
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_qutebrowser__qutebrowser-c0be28ebee3e1837aaf3f30ec534ccd6d038f129-v9f8e9d96c85c85a605e382f1510bd08563afc566",
+      "resolved": true,
+      "steps": 16,
+      "tokens_out": 4188,
+      "step_limit": 50,
+      "recorded_p_fails": 0.40733904779501856,
+      "p_fails": 0.12622832662921724,
+      "p_system2": 0.0671792346803461,
+      "score": 3.6188315354295555,
+      "usage": {
+        "input_tokens": 11832,
+        "output_tokens": 0
+      },
+      "seconds": 28.541
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-379058e10f3dbc0fdcaf80394bd09b18927e7d33-v1055803c3a812189a1133297f7f5468579283f86",
+      "resolved": false,
+      "steps": 32,
+      "tokens_out": 7029,
+      "step_limit": 50,
+      "recorded_p_fails": 0.4073377044872217,
+      "p_fails": 0.09306331891761775,
+      "p_system2": 0.0958692248755137,
+      "score": 3.535555810159335,
+      "usage": {
+        "input_tokens": 17253,
+        "output_tokens": 0
+      },
+      "seconds": 28.522
+    },
+    {
+      "report": "orchestrator-inkling-pro136.json",
+      "task": "instance_ansible__ansible-d62496fe416623e88b90139dc7917080cb04ce70-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "resolved": false,
+      "steps": 10,
+      "tokens_out": 10154,
+      "step_limit": 50,
+      "recorded_p_fails": 0.7549168930154678,
+      "p_fails": 0.3109319666575916,
+      "p_system2": 0.18714124128111342,
+      "score": 3.4025135103620974,
+      "usage": {
+        "input_tokens": 9483,
+        "output_tokens": 0
+      },
+      "seconds": 6.144
+    }
+  ]
+}

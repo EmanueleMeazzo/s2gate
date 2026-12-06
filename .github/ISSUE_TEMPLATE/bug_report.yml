@@ -1,0 +1,58 @@
+name: Bug report
+description: Something in s2gate does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please remove API keys and endpoint host names from anything you paste.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you got. Include the traceback if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce it
+      description: The smallest code or command that shows the problem.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `s2gate doctor`
+      description: It shows the version, the provider and the gate settings. It does not print the key; remove the endpoint address if it is private.
+      render: text
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: s2gate version
+      placeholder: "0.5.0"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Python version and operating system
+      placeholder: "Python 3.12 on Ubuntu 24.04"
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Decision provider
+      options:
+        - azure_foundry
+        - vllm_systemone
+        - typesafe
+        - google
+        - openai
+        - not relevant
+    validations:
+      required: false

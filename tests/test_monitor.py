@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import httpx
+from conftest import FakeDecisionServer, decision_payload
 from rich.console import Console
 from typer.testing import CliRunner
 
@@ -20,45 +20,18 @@ from s2gate.monitor import (
 from s2gate.orchestrator import AgentAttempt, SystemOrchestrator
 
 
-def _decision_payload(*, p_system2: float = 0.25, p_fails: float = 0.20) -> dict:
-    return {
-        "model": "decision-1",
-        "answers": {
-            "route": {
-                "type": "choice",
-                "choice": "system2" if p_system2 >= 0.5 else "system1",
-                "confidence": 0.5,
-                "probabilities": {"system1": 1.0 - p_system2, "system2": p_system2},
-            },
-            "difficulty": {"type": "score", "score": 2.0, "probabilities": {}},
-            "fails": {"type": "noul", "noul": p_fails},
-            "score5": {"type": "score", "score": 3.5, "probabilities": {}},
-        },
-        "usage": {"input_tokens": 200, "output_tokens": 3},
-    }
-
-
 async def test_jsonl_sink_records_lifecycle_without_mutating_outcome_events(
-    monkeypatch, tmp_path: Path
+    decision_server: FakeDecisionServer, tmp_path: Path
 ) -> None:
-    scripted = [
-        _decision_payload(p_system2=0.2, p_fails=0.22),
-        _decision_payload(p_system2=0.8, p_fails=0.78),
-    ]
-    real_client = httpx.AsyncClient
-    monkeypatch.setattr(
-        httpx,
-        "AsyncClient",
-        lambda **kw: real_client(
-            transport=httpx.MockTransport(lambda _req: httpx.Response(200, json=scripted.pop(0))),
-            **kw,
-        ),
+    decision_server.reply(
+        decision_payload(p_system2=0.2, p_fails=0.22),
+        decision_payload(p_system2=0.8, p_fails=0.78),
     )
 
     log_path = tmp_path / "logs" / "events.jsonl"
     sink = JsonlEventSink(log_path)
     client = DecisionClient(provider="vllm_systemone", base_url="http://127.0.0.1:8012/v1")
-    orch = SystemOrchestrator(client, policy="cascade", escalate_threshold=0.60, on_event=sink)
+    orch = SystemOrchestrator(client, escalate_threshold=0.60, on_event=sink)
 
     async def run_s1() -> AgentAttempt:
         return AgentAttempt(
@@ -110,6 +83,61 @@ async def test_jsonl_sink_records_lifecycle_without_mutating_outcome_events(
     assert state.escalated == 1
     assert state.cloud_usd == 0.28
     assert state.phase == "escalated"
+
+
+async def test_tasks_that_run_at_the_same_time_are_each_counted_once(
+    decision_server: FakeDecisionServer,
+) -> None:
+    """The cloud attempt of one task is still running when the next task starts."""
+    import asyncio
+
+    decision_server.reply(decision_payload(p_fails=0.9), decision_payload(p_fails=0.1))
+    events: list[dict] = []
+    client = DecisionClient(provider="vllm_systemone", base_url="http://127.0.0.1:8012/v1")
+    gate = SystemOrchestrator(client, on_event=events.append)
+    second_done = asyncio.Event()
+
+    async def local() -> AgentAttempt:
+        return AgentAttempt(diff="diff --git a/a.py b/a.py\n+1\n", tokens_out=0)
+
+    async def slow_cloud(_verdict) -> AgentAttempt:
+        await second_done.wait()
+        return AgentAttempt(diff="diff --git a/a.py b/a.py\n+2\n", usd=0.4)
+
+    async def second() -> None:
+        await gate.run_task(goal="Second", run_system1=local, run_system2=slow_cloud)
+        second_done.set()
+
+    first = asyncio.create_task(gate.run_task(goal="First", run_system1=local, run_system2=slow_cloud))
+    while not any(ev["event_type"] == "orchestrator_s2_start" for ev in events):
+        await asyncio.sleep(0)
+    await second()
+    outcome = await first
+
+    ids = {ev["task_id"] for ev in events}
+    assert len(ids) == 2 and outcome.task_id in ids
+    assert all(ev["task_id"] == outcome.task_id for ev in outcome.events)
+
+    state = MonitorState()
+    running: list[int] = []
+    for ev in events:
+        state.apply_event(ev)
+        running.append(state.running)
+    assert (state.tasks_total, state.escalated, state.s1_kept) == (2, 1, 1)
+    assert state.cloud_usd == 0.4
+    assert max(running) == 2 and running[-1] == 0
+    assert [entry.tokens_out for entry in state.log] == [0, 0]
+
+
+def test_a_log_without_task_ids_is_still_counted_as_before() -> None:
+    """Version 0.5.0 wrote no task ids and no `orchestrator_task_done`."""
+    state = MonitorState()
+    for goal, event_type in (("A", "orchestrator_accept_s1"), ("B", "orchestrator_escalate")):
+        state.apply_event({"event_type": "orchestrator_s1_start", "payload": {"goal": goal}})
+        state.apply_event({"event_type": event_type, "payload": {"goal": goal, "p_fails": 0.5}})
+    state.flush_pending()
+
+    assert (state.tasks_total, state.s1_kept, state.escalated, state.running) == (2, 1, 1, 0)
 
 
 def test_monitor_state_transitions_and_render_phases() -> None:
@@ -183,7 +211,7 @@ def test_monitor_state_transitions_and_render_phases() -> None:
 
 
 def test_load_replay_events_on_saved_qwen4_or_synthetic(tmp_path: Path) -> None:
-    pooled = Path(__file__).resolve().parents[1] / "evals" / "results" / "orchestrator-qwen4-verified60-pooled.json"
+    pooled = Path(__file__).resolve().parents[1] / "evals" / "results" / "orchestrator-qwen4-offline60-pooled.json"
     if pooled.is_file():
         meta, events = load_replay_events(pooled, threshold=0.60, max_tokens=0)
         state = MonitorState(
@@ -196,11 +224,11 @@ def test_load_replay_events_on_saved_qwen4_or_synthetic(tmp_path: Path) -> None:
         )
         for ev in events:
             state.apply_event(ev)
-        assert state.tasks_total == 60
-        assert state.s1_kept == 39
-        assert state.escalated == 21
-        assert state.resolved_count == 51
-        assert round(state.cloud_usd + state.decision_usd, 2) == 4.70
+        assert state.tasks_total == 57
+        assert state.s1_kept == 33
+        assert state.escalated == 24
+        assert state.resolved_count == 45
+        assert round(state.cloud_usd + state.decision_usd, 2) == 6.20
         return
 
     sample = {

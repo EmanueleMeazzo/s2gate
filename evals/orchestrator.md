@@ -1,37 +1,44 @@
-# Cost Savings via System 1 -> Decision Model -> System 2 Routing (`n = 60` SWE-bench Verified)
+# Cost Savings via System 1 -> Decision Model -> System 2 Routing (`n = 57` SWE-bench Verified, agents without network)
 
-**Trying a free local System 1 (`Qwen4-35B-A3B-FP8` or `Inkling-2-Mini` on local hardware) first and escalating selectively to frontier cloud `Claude Opus 5.5` cut cloud spend by 49.5%–53.7% while keeping 92.5%–96.2% of Opus 5.5's solve rate across 60 SWE-bench Verified tasks (`0` errors).**
+**Trying a free local System 1 (`Qwen4-35B-A3B-FP8` or `Inkling-2-Mini` on local hardware) first and escalating selectively to frontier cloud `Claude Opus 5.5` cut cloud spend by 38.9%–70.6% while keeping 88.2% of Opus 5.5's solve rate ("saving most"), or by 20.4%–44.2% while keeping 98.0% ("solving most"), across 57 SWE-bench Verified tasks (`0` errors).**
 
-* **With `Qwen4-35B-A3B-FP8` local (`39/60 = 65.0%` alone):** `cascade @ 0.60` ("saving most", chosen on Inkling-2-Mini and transferred without retuning) solved **`51/60` (`85.0%`, `96.2%` of Opus 5.5's `53/60`) at `$4.70` total USD (`-53.7%` net spend, `10.85` tasks/`$1` vs `5.22` for Opus alone)**, beating cost-matched random routing by `+7.10` tasks (`p = 0.0005` vs S1). On both halves of the benchmark, `cascade @ 0.60` delivered `24/30` (`-46.9%`) on the first 30 tasks and `27/30` (`-61.2%`) on the 30 held-out tasks. Output-token gating (`tokens_out > 4500`, `fluency_only`) solved **`52/60` (`86.7%`) at `$6.91` (`-31.9%`)**, and `fluency_plus_decision` ("solving most", cap `4500` + `t=0.55`) solved **`52/60` (`86.7%`) at `$7.51` (`-26.1%`)**. Escalating only incomplete attempts (`auto_escalate_only`, `12/60`) already reached **`50/60` (`83.3%`) at `$2.89` (`-71.5%`)**.
-* **With `Inkling-2-Mini` local (`36/60 = 60.0%` alone):** `cascade @ 0.60` solved **`49/60` (`81.7%`, `92.5%` of Opus 5.5) at `$5.13` total USD (`-49.5%` net spend, `9.55` tasks/`$1`)**, beating cost-matched random routing by `+7.62` tasks (`p = 0.0002` vs S1; `21/30` at `-52.1%` on the first 30 tasks and `28/30` at `-46.7%` on the 30 held-out tasks). `fluency_only` solved **`50/60` (`83.3%`) at `$6.65` (`-34.5%`)**, and `fluency_plus_decision` solved **`51/60` (`85.0%`, `96.2%`) at `$7.44` (`-26.8%`)**.
-* **Across `$2/$10` to `$8/$40` MTok vendor price tiers**, `cascade @ 0.60` saves **`$42–$182` per 1,000 uncached tasks** (`$17–$74` with 80% prompt caching). Issue-only pre-routing before attempting System 1 (`pre_route_default`) remained substantially weaker than post-attempt routing across both models (`48/60`, `+2.23` vs random on Qwen4; `45/60`, `+0.78` vs random on Inkling).
+**This run replaces the figures published with v0.5.0.** In that run the agent sandboxes had network access, and `Qwen4-35B-A3B-FP8` downloaded upstream code in 16 of its 60 sessions; 11 of its 39 solves came from those sessions, and 9 of those 11 tasks are not solved here. In this run every agent sandbox started with `--network none`, and the task environments were rebuilt natively for ARM with [arm_images.py](arm_images.py) so that they run on the same NVIDIA DGX Spark as the local model. 57 of the 60 sampled tasks could be rebuilt and checked (the reference fix passes, no fix fails): two pin a Python version that has no ARM build (`psf__requests-1724`, `django__django-7530`) and one has tests that call a live web service (`psf__requests-2317`). Thresholds and limits are those of the earlier run; nothing was retuned.
+
+* **With `Qwen4-35B-A3B-FP8` local (`30/57 = 52.6%` alone):** `cascade @ 0.60` ("saving most") solved **`45/57` (`78.9%`, `88.2%` of Opus 5.5's `51/57`) at `$6.20` total USD (`-38.9%` net spend, `7.25` tasks/`$1` vs `5.02` for Opus alone)**: `22/28` (`-30.2%`) on the first half and `23/29` (`-49.8%`) on the held-out half. Escalating only unfinished attempts (`auto_escalate_only`, `18/57`) reached the same **`45/57` at `$5.37` (`-47.1%`)**, so on this model the decision score added no solves. Output-token gating (`tokens_out > 4500`, `fluency_only`) solved **`50/57` (`87.7%`) at `$7.66` (`-24.6%`)**, and `fluency_plus_decision` ("solving most", cap `4500` + `t=0.55`) solved **`50/57` (`87.7%`) at `$8.09` (`-20.4%`)**.
+* **With `Inkling-2-Mini` local (`38/57 = 66.7%` alone):** `cascade @ 0.60` solved **`45/57` (`78.9%`, `88.2%` of Opus 5.5) at `$2.98` total USD (`-70.6%` net spend, `15.08` tasks/`$1`)**: `21/28` (`-84.7%`) on the first half and `24/29` (`-53.2%`) on the held-out half. `auto_escalate_only` (`4/57`) solved `41/57` at `$1.17` (`-88.5%`), so the score added 4 solves, `+1.92` above escalating the same number of finished attempts at random. `fluency_only` solved **`48/57` (`84.2%`) at `$4.84` (`-52.4%`)**, and `fluency_plus_decision` solved **`50/57` (`87.7%`, `98.0%`) at `$5.67` (`-44.2%`)**.
+* **Across `$2/$10` to `$8/$40` MTok vendor price tiers**, `cascade @ 0.60` saves **`$35–$139` per 1,000 uncached tasks on Qwen4 and `$63–$252` on Inkling** (`$15–$58` and `$25–$102` with 80% prompt caching). Issue-only pre-routing before attempting System 1 (`pre_route_default`) did not beat random routing on either model (`40/57`, `+0.42` vs random on Qwen4; `44/57`, `+0.07` vs random on Inkling).
 
 ## The decision model
 
-In both benchmarks we evaluated **Microsoft [`Decision-1`](https://commandline.microsoft.com/microsoft-decision-1-model-foundry/)** on Azure AI Foundry because it was already provisioned on our existing Azure subscription. The orchestrator itself needs only a failure probability; the shipped `DecisionClient` speaks the `/systemone` request format, which both backends below share:
+In both benchmarks we evaluated **Microsoft [`Decision-1`](https://commandline.microsoft.com/microsoft-decision-1-model-foundry/)** on Azure AI Foundry because it was already provisioned on our existing Azure subscription. The orchestrator itself needs only a failure probability; the shipped `DecisionClient` sends the same questions to every backend below:
 
-* **Generic orchestrator contract:** `SystemOrchestrator` ([orchestrator.py](../src/s2gate/orchestrator.py)) only needs a scalar failure probability `p_fails` in `[0, 1]` given `(issue, candidate_diff, pre_patch_context)` after System 1 finishes (plus automatic escalation when `diff` is empty, `exit_status != "Submitted"`, or `tokens_out` exceeds a local fluency cap).
+* **Generic orchestrator contract:** `SystemOrchestrator` ([orchestrator.py](../src/s2gate/orchestrator.py)) only needs a scalar failure probability `p_fails` in `[0, 1]` given `(issue, candidate_diff, pre_patch_context)` after System 1 finishes (plus automatic escalation when the attempt did not finish, meaning the `diff` is empty or `completed` is false, or when `tokens_out` exceeds the output-token cap). The benchmark's agent reports a finished run as `exit_status == "Submitted"`.
 * **Decision backends ([decision.py](../src/s2gate/backends/decision.py)):**
   * **Self-hosted open weights (`provider = "vllm_systemone"`):** e.g., [`vllm-sr/d3`](https://recipes.vllm.ai/vllm-sr/d3) (`d3-FP8`) on local GPU at **`$0.00` API cost**.
   * **Hosted SystemOne (`provider = "azure_foundry"`):** `Decision-1` at **`$0.042 / MTok` input, `$0.00` output**.
+  * **Other hosted decision models:** `Jev` on TypeSafe AI (`provider = "typesafe"`, SystemOne, `$0.042 / MTok` input — live-verified and benchmarked on SWE-bench Pro), `GPT-6 Luna` on the OpenAI Decisions API (`provider = "openai"`, `$0.10 / MTok` input — live-verified and benchmarked on Verified and Pro), and `Gemini Decision 1` on the Gemini Decisions API (`provider = "google"`, `$0.10 / MTok` input — unverified live, written from the API reference). Output is free on all three. Rules-only mode (`provider = "none"`) is also built in for `auto_escalate_only` and `fluency_only` without any decision endpoint.
 
-Across both 60-task `cascade @ 0.60` evaluations (`145,593` input / `144` output decision tokens on Qwen4; `155,775` input / `162` output on Inkling), decision-model API spend is negligible (`< 0.3%` of System 2 spend):
+Across both 57-task `cascade @ 0.60` evaluations (`118,242` input / `117` output decision tokens on Qwen4; `158,556` input / `159` output on Inkling), decision-model API spend is negligible (`< 0.3%` of System 2 spend):
 
-| Decision backend option | Input / Output rate | Decision spend (60 tasks) | Projected decision spend / 1,000 tasks |
+| Decision backend option | Input / Output rate | Decision spend (57 tasks) | Projected decision spend / 1,000 tasks |
 | :--- | ---: | ---: | ---: |
 | Self-hosted open weights (`vllm-sr/d3`) | `$0.00 / $0.00` MTok | **$0.0000** | **$0.00** |
 | Token cap gate only (`tokens_out > 4500`) | No model call | **$0.0000** | **$0.00** |
-| Hosted SystemOne (`Decision-1`, Qwen4 run) | `$0.042 / $0.00` MTok | **$0.0061** | **$0.10** |
-| Hosted SystemOne (`Decision-1`, Inkling run) | `$0.042 / $0.00` MTok | **$0.0065** | **$0.11** |
+| Hosted SystemOne (`Decision-1`, Qwen4 run) | `$0.042 / $0.00` MTok | **$0.0050** | **$0.09** |
+| Hosted SystemOne (`Decision-1`, Inkling run) | `$0.042 / $0.00` MTok | **$0.0067** | **$0.12** |
+
+**`vllm-sr/d3` on the same attempts.** [rescore_attempts.py](rescore_attempts.py) scored the 92 finished local attempts of this run again with a self-hosted `vllm-sr/d3` and the same request ([rescore-d3-attempts.json](results/rescore-d3-attempts.json)). AUROC for "this attempt fails" was `0.600` on Qwen4's 39 finished attempts (`Decision-1`: `0.444`) and `0.707` on Inkling's 53 (`Decision-1`: `0.583`); with 9 and 15 failing attempts, the bootstrap intervals of the two decision models overlap on both. `d3`'s probabilities sit lower than `Decision-1`'s: at `0.60` it escalates 1 finished Qwen4 attempt and 3 finished Inkling attempts, where `Decision-1` escalates 6 and 11. The preset thresholds were chosen with `Decision-1` and have not been tuned for `d3`.
+
+**`GPT-6 Luna` on the same attempts.** The same 92 attempts were scored with `gpt-6-luna` through the OpenAI Decisions API (`provider = "openai"`, [rescore-luna-attempts.json](results/rescore-luna-attempts.json); `255,486` input tokens, `$0.026`, median `0.53 s` per attempt). AUROC was `0.620` on Qwen4's 39 finished attempts (`Decision-1`: `0.444`; bootstrap interval of the difference `+0.01` to `+0.35`) and `0.706` on Inkling's 53 (`Decision-1`: `0.583`; difference `-0.09` to `+0.33`). With Luna's scores in place of Decision-1's and the thresholds unchanged, "saving most" would solve 45 of 57 with 42.2% saved on Qwen4 (Decision-1: 45 with 38.9%) and 44 of 57 with 70.0% saved on Inkling (45 with 70.6%); "solving most" would solve 50 of 57 with 22.6% saved on Qwen4 (50 with 20.4%) and 48 of 57 with 52.3% saved on Inkling (50 with 44.2%). These rows are computed from the saved attempts, not run, and the thresholds have not been tuned for Luna. `Jev` and `Gemini Decision 1` have not been scored.
 
 ## Multi-vendor cost savings projection (per 1,000 tasks)
 
-Across the 60 measured SWE-bench Verified tasks, running `Claude Opus 5.5` everywhere consumed **`2,072,454` input tokens and `93,464` output tokens**:
+Across the 57 measured SWE-bench Verified tasks, running `Claude Opus 5.5` everywhere consumed **`2,081,898` input tokens and `91,635` output tokens**:
 
-* **`Qwen4-35B-A3B-FP8` + `Claude Opus 5.5`:** `cascade @ 0.60` (`51/60 = 85.0%`) reduced System 2 volume to **`951,339` input tokens (`-54.1%`) and `44,464` output tokens (`-52.4%`)**; `fluency_only` (`52/60 = 86.7%`) reduced System 2 volume to **`1,412,942` input (`-31.8%`) and `63,101` output (`-32.5%`)**; `fluency_plus_decision` (`52/60 = 86.7%`) used **`1,532,749` input (`-26.0%`) and `68,849` output (`-26.3%`)**.
-* **`Inkling-2-Mini` + `Claude Opus 5.5`:** `cascade @ 0.60` (`49/60 = 81.7%`) reduced System 2 volume to **`1,052,533` input tokens (`-49.2%`) and `45,700` output tokens (`-51.1%`)**; `fluency_only` (`50/60 = 83.3%`) reduced System 2 volume to **`1,353,515` input (`-34.7%`) and `61,963` output (`-33.7%`)**; `fluency_plus_decision` (`51/60 = 85.0%`) used **`1,507,107` input (`-27.3%`) and `70,298` output (`-24.8%`)**.
+* **`Qwen4-35B-A3B-FP8` + `Claude Opus 5.5`:** `cascade @ 0.60` (`45/57 = 78.9%`) reduced System 2 volume to **`1,285,287` input tokens (`-38.3%`) and `52,909` output tokens (`-42.3%`)**; `fluency_only` (`50/57 = 87.7%`) reduced System 2 volume to **`1,570,471` input (`-24.6%`) and `68,736` output (`-25.0%`)**; `fluency_plus_decision` (`50/57 = 87.7%`) used **`1,655,580` input (`-20.5%`) and `72,997` output (`-20.3%`)**.
+* **`Inkling-2-Mini` + `Claude Opus 5.5`:** `cascade @ 0.60` (`45/57 = 78.9%`) reduced System 2 volume to **`595,489` input tokens (`-71.4%`) and `29,800` output tokens (`-67.5%`)**; `fluency_only` (`48/57 = 84.2%`) reduced System 2 volume to **`967,911` input (`-53.5%`) and `48,317` output (`-47.3%`)**; `fluency_plus_decision` (`50/57 = 87.7%`) used **`1,140,635` input (`-45.2%`) and `54,981` output (`-40.0%`)**.
 
-The tables below scale those exact measured token counts (`*Claude Opus 5.5` was measured live end-to-end; Anthropic `Fable`/`Sonnet`, OpenAI `GPT-6.2`, and Google `Gemini 4` figures are linear projections at December 2026 public list prices holding the measured 60-task trajectories fixed, adding `$0.10 / 1k` hosted decision overhead for Qwen4 and `$0.11 / 1k` for Inkling):
+The tables below scale those exact measured token counts (`*Claude Opus 5.5` was measured live end-to-end; Anthropic `Fable`/`Sonnet`, OpenAI `GPT-6.2`, and Google `Gemini 4` figures are linear projections at December 2026 public list prices holding the measured 57-task trajectories fixed, adding `$0.09 / 1k` hosted decision overhead for Qwen4 and `$0.12 / 1k` for Inkling):
 
 <p align="center">
   <img src="../assets/benchmark-savings-uncached.png" alt="Projected Frontier API Spend & Savings per 1,000 Tasks (Uncached)" width="100%" />
@@ -45,103 +52,104 @@ The tables below scale those exact measured token counts (`*Claude Opus 5.5` was
 
 | Frontier System 2 tier & representative vendor models | List price (in / out MTok) | System 2 alone / 1k | `cascade @ 0.60` / 1k (Uncached) | Uncached net savings / 1k | With 80% cached reads (10% rate)† | `fluency_only` / 1k (Uncached) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Top-tier reasoning** (`GPT-6.2 Astra`, `Claude Fable 5.2`) | `$8.00 / $40.00` | `$338.64` | **`$156.59`** | **`-$182.05` (-53.8%)** | `$139.68` -> **`$65.26`** (-53.3%) | `$230.46` (-31.9%) |
-| **Flagship coding** (`Claude Opus 5.5`\*, `Gemini 4 Carbon`) | `$4.00 / $20.00` | `$169.32` | **`$78.35`** | **`-$90.97` (-53.7%)** | `$69.84` -> **`$32.68`** (-53.2%) | `$115.23` (-31.9%) |
-| **Mid-high** (`Gemini 4 Neon`) | `$3.00 / $15.00` | `$126.99` | **`$58.78`** | **`-$68.20` (-53.7%)** | `$52.38` -> **`$24.54`** (-53.2%) | `$86.42` (-31.9%) |
-| **Everyday coding** (`GPT-6.2 Sol`, `Claude Sonnet 5.5`) | `$2.00 / $10.00` | `$84.66` | **`$39.22`** | **`-$45.44` (-53.7%)** | `$34.92` -> **`$16.39`** (-53.1%) | `$57.61` (-31.9%) |
+| **Top-tier reasoning** (`GPT-6.2 Astra`, `Claude Fable 5.2`) | `$8.00 / $40.00` | `$356.50` | **`$217.61`** | **`-$138.89` (-39.0%)** | `$146.12` -> **`$87.73`** (-40.0%) | `$268.65` (-24.6%) |
+| **Flagship coding** (`Claude Opus 5.5`\*, `Gemini 4 Carbon`) | `$4.00 / $20.00` | `$178.25` | **`$108.85`** | **`-$69.40` (-38.9%)** | `$73.06` -> **`$43.91`** (-39.9%) | `$134.33` (-24.6%) |
+| **Mid-high** (`Gemini 4 Neon`) | `$3.00 / $15.00` | `$133.69` | **`$81.66`** | **`-$52.03` (-38.9%)** | `$54.80` -> **`$32.95`** (-39.9%) | `$100.74` (-24.6%) |
+| **Everyday coding** (`GPT-6.2 Sol`, `Claude Sonnet 5.5`) | `$2.00 / $10.00` | `$89.13` | **`$54.47`** | **`-$34.66` (-38.9%)** | `$36.53` -> **`$22.00`** (-39.8%) | `$67.16` (-24.6%) |
 
 ### Inkling-2-Mini + Claude Opus 5.5 projections (/ 1,000 tasks)
 
 | Frontier System 2 tier & representative vendor models | List price (in / out MTok) | System 2 alone / 1k | `cascade @ 0.60` / 1k (Uncached) | Uncached net savings / 1k | With 80% cached reads (10% rate)† | `fluency_only` / 1k (Uncached) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Top-tier reasoning** (`GPT-6.2 Astra`, `Claude Fable 5.2`) | `$8.00 / $40.00` | `$338.64` | **`$170.91`** | **`-$167.72` (-49.5%)** | `$139.68` -> **`$69.87`** (-50.0%) | `$221.78` (-34.5%) |
-| **Flagship coding** (`Claude Opus 5.5`\*, `Gemini 4 Carbon`) | `$4.00 / $20.00` | `$169.32` | **`$85.51`** | **`-$83.81` (-49.5%)** | `$69.84` -> **`$34.99`** (-49.9%) | `$110.89` (-34.5%) |
-| **Mid-high** (`Gemini 4 Neon`) | `$3.00 / $15.00` | `$126.99` | **`$64.16`** | **`-$62.83` (-49.5%)** | `$52.38` -> **`$26.27`** (-49.8%) | `$83.17` (-34.5%) |
-| **Everyday coding** (`GPT-6.2 Sol`, `Claude Sonnet 5.5`) | `$2.00 / $10.00` | `$84.66` | **`$42.81`** | **`-$41.85` (-49.4%)** | `$34.92` -> **`$17.55`** (-49.7%) | `$55.44` (-34.5%) |
+| **Top-tier reasoning** (`GPT-6.2 Astra`, `Claude Fable 5.2`) | `$8.00 / $40.00` | `$356.50` | **`$104.61`** | **`-$251.89` (-70.7%)** | `$146.12` -> **`$44.43`** (-69.6%) | `$169.75` (-52.4%) |
+| **Flagship coding** (`Claude Opus 5.5`\*, `Gemini 4 Carbon`) | `$4.00 / $20.00` | `$178.25` | **`$52.36`** | **`-$125.89` (-70.6%)** | `$73.06` -> **`$22.27`** (-69.5%) | `$84.88` (-52.4%) |
+| **Mid-high** (`Gemini 4 Neon`) | `$3.00 / $15.00` | `$133.69` | **`$39.30`** | **`-$94.39` (-70.6%)** | `$54.80` -> **`$16.73`** (-69.5%) | `$63.66` (-52.4%) |
+| **Everyday coding** (`GPT-6.2 Sol`, `Claude Sonnet 5.5`) | `$2.00 / $10.00` | `$89.13` | **`$26.24`** | **`-$62.89` (-70.6%)** | `$36.53` -> **`$11.20`** (-69.4%) | `$42.44` (-52.4%) |
 
 † Cached input is billed at 10% of the list price, which is Anthropic's rate and applies to the measured model. OpenAI and Google bill cached input at 5%, which lowers their figures in this column by about 8%.
 
-## Measured baselines & complementarity (`n = 60` SWE-bench Verified)
+## Measured baselines & complementarity (`n = 57` SWE-bench Verified)
 
-Tasks come from the deterministic hash order `task_order` across all SWE-bench Verified difficulties (`26` `<15 min fix`, `27` `15 min - 1 hour`, `6` `1-4 hours`, `1` `>4 hours`), split into the first 30 tasks (`offset=0..29`, `n=30`, labelled Dev below) and 30 held-out tasks (`offset=30..59`, `n=30`, labelled Holdout). Both local models ran on an NVIDIA DGX Spark (`openai/qwen4-35b-a3b` and `openai/inkling-2-mini`, `reasoning_effort="low"`, `step_limit=50`, `450 s` wall cap, `$0.00` API cost); System 2 ran `anthropic/claude-opus-5-5` (`step_limit=50`, `cost_limit=2.0`, `600 s` wall cap) and was reused identically across both runs (`--reuse-baseline`).
+Tasks come from the deterministic hash order `task_order` across all SWE-bench Verified difficulties (`24` `<15 min fix`, `26` `15 min - 1 hour`, `6` `1-4 hours`, `1` `>4 hours`): 28 usable tasks from the first 30 (`offset=0..29`, labelled Dev below) and 29 from the 30 held-out tasks (`offset=30..59`, labelled Holdout). Both local models ran on an NVIDIA DGX Spark (`openai/qwen4-35b-a3b` and `openai/inkling-2-mini`, `reasoning_effort="low"`, `step_limit=50`, `450 s` wall cap, `$0.00` API cost), and the agent sandboxes ran on the same machine without network access (`agent_network: false`, `image_arch: arm64` in each report). System 2 ran `claude-opus-5-5` (`step_limit=50`, `cost_limit=2.0`, `600 s` wall cap) and was reused identically across both runs (`--reuse-baseline`).
 
-| Baseline / Split | Dev (`0..29`) | Holdout (`30..59`) | Pooled (`0..59`) | List USD | LiteLLM USD | Tasks / `$1` | Mean agent time |
+| Baseline / Split | Dev (`28`) | Holdout (`29`) | Pooled (`57`) | List USD | LiteLLM USD | Tasks / `$1` | Mean agent time |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `system1_only` (`Qwen4-35B-A3B-FP8` local) | 18/30 (60.0%) | 21/30 (70.0%) | **39/60 (65.0%)** | **$0.00** | $0.00 | — | 244.8 s |
-| `system1_only` (`Inkling-2-Mini` local) | 14/30 (46.7%) | 22/30 (73.3%) | **36/60 (60.0%)** | **$0.00** | $0.00 | — | 143.4 s |
-| `system2_only` (`Claude Opus 5.5`) | 24/30 (80.0%) | 29/30 (96.7%) | **53/60 (88.3%)** | **$10.16** | $10.16 | 5.22 | 52.2 s |
-| Overlap, Qwen4 (`both` / `s1_only` / `s2_only` / `neither`) | 18 / 0 / 6 / 6 | 21 / 0 / 8 / 1 | **39 / 0 / 14 / 7** | — | — | — | — |
-| Overlap, Inkling (`both` / `s1_only` / `s2_only` / `neither`) | 14 / 0 / 10 / 6 | 22 / 0 / 7 / 1 | **36 / 0 / 17 / 7** | — | — | — | — |
+| `system1_only` (`Qwen4-35B-A3B-FP8` local) | 14/28 (50.0%) | 16/29 (55.2%) | **30/57 (52.6%)** | **$0.00** | $0.00 | — | 277.3 s |
+| `system1_only` (`Inkling-2-Mini` local) | 18/28 (64.3%) | 20/29 (69.0%) | **38/57 (66.7%)** | **$0.00** | $0.00 | — | 165.1 s |
+| `system2_only` (`Claude Opus 5.5`) | 24/28 (85.7%) | 27/29 (93.1%) | **51/57 (89.5%)** | **$10.16** | $10.16 | 5.02 | 31.8 s |
+| Overlap, Qwen4 (`both` / `s1_only` / `s2_only` / `neither`) | 14 / 0 / 10 / 4 | 16 / 0 / 11 / 2 | **30 / 0 / 21 / 6** | — | — | — | — |
+| Overlap, Inkling (`both` / `s1_only` / `s2_only` / `neither`) | 18 / 0 / 6 / 4 | 20 / 0 / 7 / 2 | **38 / 0 / 13 / 6** | — | — | — | — |
 
-## Named policies & controls (`n = 60` pooled, plus split breakdown)
+## Named policies & controls (`n = 57` pooled, plus split breakdown)
 
-* `auto_escalate_only`: zero decision-model calls; escalates only incomplete System 1 runs (`patch_chars == 0` or `exit_status != "Submitted"`, `12/60` on Qwen4, `6/60` on Inkling).
+* `auto_escalate_only`: zero decision-model calls; escalates only incomplete System 1 runs (`patch_chars == 0` or `exit_status != "Submitted"`, `18/57` on Qwen4, `4/57` on Inkling).
 * `pre_route_default`: `DecisionClient.route_task(..., threshold=0.65)` before execution (`decision-1`).
 * `fluency_only`: zero decision-model calls; escalates incomplete System 1 runs plus output-token overruns (`tokens_out > 4500`).
-* `cascade_pfails`: `DecisionClient.evaluate_attempt(..., threshold=0.50)` after incomplete auto-escalation.
-* `fluency_plus_decision`: auto-escalates incomplete or `tokens_out > 4500` runs with zero decision HTTP calls, and evaluates remaining submitted System 1 patches via `DecisionClient.evaluate_attempt(..., threshold=0.55)`.
+* `cascade_pfails`: `DecisionClient.score_attempt(...)` with `escalate_threshold=0.50`, after incomplete auto-escalation.
+* `fluency_plus_decision`: auto-escalates incomplete or `tokens_out > 4500` runs with zero decision HTTP calls, and scores the remaining submitted System 1 patches via `DecisionClient.score_attempt(...)` with `escalate_threshold=0.55`.
 * `hybrid_default`: combines `pre_route_threshold=0.65`, `max_system1_output_tokens=4500`, and `escalate_threshold=0.55`.
-* `random_expected` / `random_above_auto`: exact analytical expectation if the same number of System 2 calls were chosen uniformly at random (overall or above the auto-escalated incomplete tasks). `Total USD` includes measured System 2 USD plus hosted decision USD (`$0.042/MTok` input, `$0` output).
+* `pre_route_default` and `hybrid_default` choose from the issue text before any attempt. The package does not ship them; [benchmark_orchestrator.py](benchmark_orchestrator.py) simulates them from the recorded scores. The other policies run through the package's `SystemOrchestrator`.
+* `random_expected` / `random_above_auto`: exact analytical expectation if the same number of System 2 calls were chosen uniformly at random (overall or above the auto-escalated incomplete tasks). `vs rand_auto` is the fair test of the decision score, because every policy escalates the incomplete tasks. `Total USD` includes measured System 2 USD plus hosted decision USD (`$0.042/MTok` input, `$0` output).
 
 ### Named policies — Qwen4-35B-A3B-FP8 + Claude Opus 5.5
 
 <p align="center">
-  <img src="../assets/benchmark-pareto-qwen4.png" alt="Cost vs. Solve Rate for Qwen4-35B-A3B-FP8 + Claude Opus 5.5 on SWE-bench Verified (n = 60)" width="100%" />
+  <img src="../assets/benchmark-pareto-qwen4.png" alt="Cost vs. Solve Rate for Qwen4-35B-A3B-FP8 + Claude Opus 5.5 on SWE-bench Verified (n = 57)" width="100%" />
 </p>
 
-| Policy (`n = 60` pooled) | Dev (`30`) | Holdout (`30`) | Pooled (`60`) | S2 calls | Total USD (`Opus 5.5`) | Net USD saved | vs `rand_exp` | vs `rand_auto` | McNemar `p` vs S1 / S2 | Mean wall time |
+| Policy (`n = 57` pooled) | Dev (`28`) | Holdout (`29`) | Pooled (`57`) | S2 calls | Total USD (`Opus 5.5`) | Net USD saved | vs `rand_exp` | vs `rand_auto` | McNemar `p` vs S1 / S2 | Mean wall time |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `system1_only` | 18/30 | 21/30 | 39/60 (65.0%) | 0 | $0.00 | -100.0% | — | — | — / `<0.0001` | 244.8 s |
-| `auto_escalate_only` | **24/30** | 26/30 | 50/60 (83.3%) | 12 | $2.89 | -71.5% | **+8.20** (41.80) | — | `0.0010` / `0.2500` | 265.3 s |
-| `pre_route_default` (`>=0.65`) | 22/30 | 26/30 | 48/60 (80.0%) | 29 | $4.83 | -52.5% | +2.23 (45.77) | — | `0.0039` / `0.0625` | 141.2 s |
-| `fluency_only` (`tok_out>4500`) | **24/30** | **28/30** | **52/60 (86.7%)** | 31 | $6.91 | -31.9% | +5.77 (46.23) | +0.81 (51.19) | `0.0002` / `1.0000` | 279.0 s |
-| `cascade_pfails` (`>=0.50`) | **24/30** | **28/30** | **52/60 (86.7%)** | 31 | **$6.21** | **-38.8%** | +5.77 (46.23) | +0.81 (51.19) | `0.0002` / `1.0000` | 280.0 s |
-| `fluency_plus_decision` | **24/30** | **28/30** | **52/60 (86.7%)** | 37 | **$7.51** | **-26.1%** | +4.37 (47.63) | +0.44 (51.56) | `0.0002` / `1.0000` | 282.5 s |
-| `hybrid_default` | **24/30** | **28/30** | 52/60 (86.7%) | 46 | $8.70 | -14.3% | +2.27 (49.73) | -0.13 (52.13) | `0.0002` / `1.0000` | 163.7 s |
-| `system2_only` | 24/30 | 29/30 | 53/60 (88.3%) | 60 | $10.16 | 0.0% | — | — | `<0.0001` / — | 52.2 s |
+| `system1_only` | 14/28 | 16/29 | 30/57 (52.6%) | 0 | $0.00 | -100.0% | — | — | — / `<0.0001` | 277.3 s |
+| `auto_escalate_only` | 22/28 | 23/29 | 45/57 (78.9%) | 18 | $5.37 | -47.1% | +8.37 (36.63) | — | `<0.0001` / `0.0312` | 295.4 s |
+| `pre_route_default` (`>=0.65`) | 20/28 | 20/29 | 40/57 (70.2%) | 26 | $4.36 | -57.1% | +0.42 (39.58) | — | `0.0020` / `0.0010` | 145.2 s |
+| `fluency_only` (`tok_out>4500`) | 23/28 | 27/29 | 50/57 (87.7%) | 32 | $7.66 | -24.6% | +8.21 (41.79) | +2.85 (47.15) | `<0.0001` / `1.0000` | 302.6 s |
+| `cascade_pfails` (`>=0.50`) | 22/28 | 25/29 | 47/57 (82.5%) | 32 | $7.34 | -27.7% | +5.21 (41.79) | -0.15 (47.15) | `<0.0001` / `0.1250` | 302.6 s |
+| `fluency_plus_decision` | 23/28 | 27/29 | 50/57 (87.7%) | 35 | $8.09 | -20.4% | +7.11 (42.90) | +2.38 (47.62) | `<0.0001` / `1.0000` | 304.0 s |
+| `hybrid_default` | 23/28 | 27/29 | 50/57 (87.7%) | 43 | $9.00 | -11.4% | +4.16 (45.84) | +1.15 (48.85) | `<0.0001` / `1.0000` | 162.9 s |
+| `system2_only` | 24/28 | 27/29 | 51/57 (89.5%) | 57 | $10.16 | 0.0% | — | — | `<0.0001` / — | 31.8 s |
 
 ### Named policies — Inkling-2-Mini + Claude Opus 5.5
 
 <p align="center">
-  <img src="../assets/benchmark-pareto-inkling.png" alt="Cost vs. Solve Rate for Inkling-2-Mini + Claude Opus 5.5 on SWE-bench Verified (n = 60)" width="100%" />
+  <img src="../assets/benchmark-pareto-inkling.png" alt="Cost vs. Solve Rate for Inkling-2-Mini + Claude Opus 5.5 on SWE-bench Verified (n = 57)" width="100%" />
 </p>
 
-| Policy (`n = 60` pooled) | Dev (`30`) | Holdout (`30`) | Pooled (`60`) | S2 calls | Total USD (`Opus 5.5`) | Net USD saved | vs `rand_exp` | vs `rand_auto` | McNemar `p` vs S1 / S2 | Mean wall time |
+| Policy (`n = 57` pooled) | Dev (`28`) | Holdout (`29`) | Pooled (`57`) | S2 calls | Total USD (`Opus 5.5`) | Net USD saved | vs `rand_exp` | vs `rand_auto` | McNemar `p` vs S1 / S2 | Mean wall time |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `system1_only` | 14/30 | 22/30 | 36/60 (60.0%) | 0 | $0.00 | -100.0% | — | — | — / `<0.0001` | 143.4 s |
-| `auto_escalate_only` | 18/30 | 24/30 | 42/60 (70.0%) | 6 | $2.02 | -80.1% | +4.30 (37.70) | — | `0.0312` / `0.0010` | 149.4 s |
-| `pre_route_default` (`>=0.65`) | 19/30 | 26/30 | 45/60 (75.0%) | 29 | $4.83 | -52.5% | +0.78 (44.22) | — | `0.0039` / `0.0078` | 97.1 s |
-| `fluency_only` (`tok_out>4500`) | 22/30 | **28/30** | **50/60 (83.3%)** | 27 | **$6.65** | **-34.5%** | **+6.35** (43.65) | **+3.72** (46.28) | `0.0001` / `0.2500` | 176.7 s |
-| `cascade_pfails` (`>=0.50`) | 21/30 | **28/30** | 49/60 (81.7%) | 32 | $6.89 | -32.2% | +3.93 (45.07) | +1.70 (47.30) | `0.0002` / `0.1250` | 179.2 s |
-| `fluency_plus_decision` | **23/30** | **28/30** | **51/60 (85.0%)** | 33 | **$7.44** | **-26.8%** | **+5.65** (45.35) | **+3.50** (47.50) | **`0.0001`** / `0.5000` | 180.7 s |
-| `hybrid_default` | 24/30 | 28/30 | 52/60 (86.7%) | 46 | $8.86 | -12.8% | +2.97 (49.03) | +1.85 (50.15) | `<0.0001` / `1.0000` | 121.0 s |
-| `system2_only` | 24/30 | 29/30 | 53/60 (88.3%) | 60 | $10.16 | 0.0% | — | — | `<0.0001` / — | 52.2 s |
+| `system1_only` | 18/28 | 20/29 | 38/57 (66.7%) | 0 | $0.00 | -100.0% | — | — | — / `0.0002` | 165.1 s |
+| `auto_escalate_only` | 19/28 | 22/29 | 41/57 (71.9%) | 4 | $1.17 | -88.5% | +2.09 (38.91) | — | `0.2500` / `0.0020` | 167.4 s |
+| `pre_route_default` (`>=0.65`) | 22/28 | 22/29 | 44/57 (77.2%) | 26 | $4.36 | -57.1% | +0.07 (43.93) | — | `0.0312` / `0.0156` | 86.3 s |
+| `fluency_only` (`tok_out>4500`) | 22/28 | 26/29 | 48/57 (84.2%) | 25 | $4.84 | -52.4% | +4.30 (43.70) | +3.04 (44.96) | `0.0020` / `0.2500` | 177.2 s |
+| `cascade_pfails` (`>=0.50`) | 23/28 | 24/29 | 47/57 (82.5%) | 30 | $6.93 | -31.8% | +2.16 (44.84) | +1.09 (45.91) | `0.0039` / `0.1250` | 189.5 s |
+| `fluency_plus_decision` | 23/28 | 27/29 | 50/57 (87.7%) | 30 | $5.67 | -44.2% | +5.16 (44.84) | +4.09 (45.91) | `0.0005` / `1.0000` | 184.3 s |
+| `hybrid_default` | 24/28 | 27/29 | 51/57 (89.5%) | 42 | $7.21 | -29.0% | +3.42 (47.58) | +2.83 (48.17) | `0.0002` / `1.0000` | 98.1 s |
+| `system2_only` | 24/28 | 27/29 | 51/57 (89.5%) | 57 | $10.16 | 0.0% | — | — | `0.0002` / — | 31.8 s |
 
-## Decision-model cascade sweep (`n = 60` pooled)
+## Decision-model cascade sweep (`n = 57` pooled)
 
-`escalate_threshold = 0.60` was chosen from the threshold sweep on Inkling-2-Mini and held on Qwen4-35B-A3B-FP8 without retuning. Across both models, `0.60` hits the cost-efficiency sweet spot: **51/60 (`85.0%`) at `$4.70` (`-53.7%` net USD, `10.85` tasks/`$1`, `+7.10` vs random)** on Qwen4, and **49/60 (`81.7%`) at `$5.13` (`-49.5%` net USD, `9.55` tasks/`$1`, `+7.62` vs random)** on Inkling.
+`escalate_threshold = 0.60` was chosen from the threshold sweep of the earlier Inkling-2-Mini run and was not retuned here. On Inkling it gives **45/57 (`78.9%`) at `$2.98` (`-70.6%` net USD, `15.08` tasks/`$1`)**, `+1.92` tasks above escalating the same number of finished attempts at random. On Qwen4 it gives **45/57 (`78.9%`) at `$6.20` (`-38.9%` net USD, `7.25` tasks/`$1`)**, the same solves as `0.80`, which escalates only the unfinished attempts: the 6 finished attempts it sends to Opus 5.5 cost `$0.83` and add no solve.
 
 ### Cascade sweep — Qwen4-35B-A3B-FP8 + Claude Opus 5.5
 
-| `cascade` threshold | Dev (`30`) | Holdout (`30`) | Pooled (`60`) | S2 calls | Total USD (`Opus 5.5`) | Net USD saved | vs `rand_exp` | vs `rand_auto` | McNemar `p` vs S1 / S2 |
+| `cascade` threshold | Dev (`28`) | Holdout (`29`) | Pooled (`57`) | S2 calls | Total USD (`Opus 5.5`) | Net USD saved | vs `rand_exp` | vs `rand_auto` | McNemar `p` vs S1 / S2 |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `0.30` | 24/30 | 29/30 | 53/60 (88.3%) | 48 | $9.08 | -10.6% | +2.80 | +0.75 | `0.0001` / `1.0000` |
-| `0.40` | 24/30 | 28/30 | 52/60 (86.7%) | 39 | $8.04 | -20.9% | +3.90 | +0.31 | `0.0002` / `1.0000` |
-| `0.50` | 24/30 | 28/30 | 52/60 (86.7%) | 31 | $6.21 | -38.8% | +5.77 | +0.81 | `0.0002` / `1.0000` |
-| **`0.60`** | **24/30** | **27/30** | **51/60 (85.0%)** | **21** | **$4.70** | **-53.7%** | **+7.10** | **+0.44** | **`0.0005` / `0.5000`** |
-| `0.70` | 24/30 | 26/30 | 50/60 (83.3%) | 19 | $4.12 | -59.5% | +6.57 | -0.44 | `0.0010` / `0.2500` |
-| `0.80` | 24/30 | 26/30 | 50/60 (83.3%) | 12 | $2.90 | -71.5% | +8.20 | +0.00 | `0.0010` / `0.2500` |
+| `0.30` | 23/28 | 26/29 | 49/57 (86.0%) | 46 | $9.02 | -11.2% | +2.05 | -0.31 | `<0.0001` / `0.5000` |
+| `0.40` | 23/28 | 26/29 | 49/57 (86.0%) | 41 | $8.58 | -15.6% | +3.90 | +0.46 | `<0.0001` / `0.5000` |
+| `0.50` | 22/28 | 25/29 | 47/57 (82.5%) | 32 | $7.34 | -27.7% | +5.21 | -0.15 | `<0.0001` / `0.1250` |
+| **`0.60`** | **22/28** | **23/29** | **45/57 (78.9%)** | **24** | **$6.20** | **-38.9%** | **+6.16** | **-0.92** | **`<0.0001` / `0.0312`** |
+| `0.70` | 22/28 | 23/29 | 45/57 (78.9%) | 21 | $5.82 | -42.7% | +7.26 | -0.46 | `<0.0001` / `0.0312` |
+| `0.80` | 22/28 | 23/29 | 45/57 (78.9%) | 18 | $5.38 | -47.1% | +8.37 | +0.00 | `<0.0001` / `0.0312` |
 
 ### Cascade sweep — Inkling-2-Mini + Claude Opus 5.5
 
-| `cascade` threshold | Dev (`30`) | Holdout (`30`) | Pooled (`60`) | S2 calls | Total USD (`Opus 5.5`) | Net USD saved | vs `rand_exp` | vs `rand_auto` | McNemar `p` vs S1 / S2 |
+| `cascade` threshold | Dev (`28`) | Holdout (`29`) | Pooled (`57`) | S2 calls | Total USD (`Opus 5.5`) | Net USD saved | vs `rand_exp` | vs `rand_auto` | McNemar `p` vs S1 / S2 |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `0.30` | 24/30 | 28/30 | 52/60 (86.7%) | 47 | $8.81 | -13.3% | +2.68 | +1.65 | `<0.0001` / `1.0000` |
-| `0.40` | 22/30 | 28/30 | 50/60 (83.3%) | 37 | $7.72 | -24.0% | +3.52 | +1.69 | `0.0001` / `0.2500` |
-| `0.50` | 21/30 | 28/30 | 49/60 (81.7%) | 32 | $6.89 | -32.2% | +3.93 | +1.70 | `0.0002` / `0.1250` |
-| **`0.60`** | **21/30** | **28/30** | **49/60 (81.7%)** | **19** | **$5.13** | **-49.5%** | **+7.62** | **+4.35** | **`0.0002` / `0.1250`** |
-| `0.70` | 19/30 | 27/30 | 46/60 (76.7%) | 13 | $3.63 | -64.3% | +6.32 | +2.57 | `0.0020` / `0.0156` |
-| `0.80` | 18/30 | 24/30 | 42/60 (70.0%) | 6 | $2.02 | -80.1% | +4.30 | +0.00 | `0.0312` / `0.0010` |
+| `0.30` | 24/28 | 26/29 | 50/57 (87.7%) | 44 | $8.77 | -13.7% | +1.97 | +1.45 | `0.0005` / `1.0000` |
+| `0.40` | 24/28 | 25/29 | 49/57 (86.0%) | 36 | $7.67 | -24.5% | +2.79 | +1.96 | `0.0010` / `0.5000` |
+| `0.50` | 23/28 | 24/29 | 47/57 (82.5%) | 30 | $6.93 | -31.8% | +2.16 | +1.09 | `0.0039` / `0.1250` |
+| **`0.60`** | **21/28** | **24/29** | **45/57 (78.9%)** | **15** | **$2.98** | **-70.6%** | **+3.58** | **+1.92** | **`0.0156` / `0.0312`** |
+| `0.70` | 20/28 | 23/29 | 43/57 (75.4%) | 9 | $1.77 | -82.5% | +2.95 | +1.06 | `0.0625` / `0.0078` |
+| `0.80` | 20/28 | 22/29 | 42/57 (73.7%) | 6 | $1.41 | -86.1% | +2.63 | +0.62 | `0.1250` / `0.0039` |
 
 ## Signal diagnostics (AUROC across Dev, Holdout, Pooled)
 
@@ -152,20 +160,20 @@ Tasks come from the deterministic hash order `task_order` across all SWE-bench V
 </p>
 
 <p align="center">
-  <img src="../assets/benchmark-signals-qwen4-splits.png" alt="First 30 vs. Held-Out 30 Solve Rate for Qwen4-35B-A3B-FP8" width="100%" />
+  <img src="../assets/benchmark-signals-qwen4-splits.png" alt="First Half vs. Held-Out Half Solve Rate for Qwen4-35B-A3B-FP8" width="100%" />
 </p>
 
-| Routing signal | Target | Dev (`30`) | Holdout (`30`) | Pooled (`60`) |
+| Routing signal | Target | Dev (`28`) | Holdout (`29`) | Pooled (`57`) |
 | :--- | :--- | ---: | ---: | ---: |
-| `pre_route.p_system2` (issue only) | S1 fails | 0.498 | 0.669 | 0.578 |
-| `pre_route.p_system2` (issue only) | S2 helps (`S2 & !S1`) | 0.698 | 0.617 | 0.655 |
-| `pre_route.difficulty` (issue only) | S2 helps (`S2 & !S1`) | 0.750 | 0.790 | 0.770 |
-| `system1.tokens_out` | S1 fails | 0.718 | 0.910 | **0.803** |
-| `system1.tokens_out` | S2 helps (`S2 & !S1`) | 0.889 | 0.926 | **0.905** |
-| `post_eval.p_fails` | Submitted S1 fails (`n=48`) | 0.356 | 0.643 | 0.439 |
-| `post_eval.p_fails` | Submitted S2 helps (`n=48`) | — | 0.621 | 0.615 |
-| `post_eval.p_fails` | All S2 helps (`n=60`) | 0.979 | 0.858 | **0.906** |
-| `post_eval.p_system2` | Submitted S1 fails (`n=48`) | 0.289 | 0.750 | 0.444 |
+| `pre_route.p_system2` (issue only) | S1 fails | 0.638 | 0.570 | 0.609 |
+| `pre_route.p_system2` (issue only) | S2 helps (`S2 & !S1`) | 0.736 | 0.462 | 0.603 |
+| `pre_route.difficulty` (issue only) | S2 helps (`S2 & !S1`) | 0.650 | 0.697 | 0.676 |
+| `system1.tokens_out` | S1 fails | 0.811 | 0.918 | **0.874** |
+| `system1.tokens_out` | S2 helps (`S2 & !S1`) | 0.844 | 0.843 | **0.845** |
+| `post_eval.p_fails` | Submitted S1 fails (`n=39`) | 0.386 | 0.578 | 0.444 |
+| `post_eval.p_fails` | Submitted S2 helps (`n=39`) | 0.412 | 0.578 | 0.515 |
+| `post_eval.p_fails` | All S2 helps (`n=57`) | 0.856 | 0.788 | **0.819** |
+| `post_eval.p_system2` | Submitted S1 fails (`n=39`) | 0.321 | 0.547 | 0.441 |
 
 ### Signal AUROC & split replication — Inkling-2-Mini
 
@@ -174,49 +182,100 @@ Tasks come from the deterministic hash order `task_order` across all SWE-bench V
 </p>
 
 <p align="center">
-  <img src="../assets/benchmark-signals-inkling-splits.png" alt="First 30 vs. Held-Out 30 Solve Rate for Inkling-2-Mini" width="100%" />
+  <img src="../assets/benchmark-signals-inkling-splits.png" alt="First Half vs. Held-Out Half Solve Rate for Inkling-2-Mini" width="100%" />
 </p>
 
-| Routing signal | Target | Dev (`30`) | Holdout (`30`) | Pooled (`60`) |
+| Routing signal | Target | Dev (`28`) | Holdout (`29`) | Pooled (`57`) |
 | :--- | :--- | ---: | ---: | ---: |
-| `pre_route.p_system2` (issue only) | S1 fails | 0.460 | 0.634 | 0.538 |
-| `pre_route.p_system2` (issue only) | S2 helps (`S2 & !S1`) | 0.600 | 0.575 | 0.594 |
-| `system1.tokens_out` | S1 fails | 0.755 | 0.750 | **0.752** |
-| `system1.tokens_out` | S2 helps (`S2 & !S1`) | 0.855 | 0.770 | **0.821** |
-| `post_eval.p_fails` | Submitted S1 fails (`n=54`) | 0.619 | 0.750 | **0.630** |
-| `post_eval.p_fails` | Submitted S2 helps (`n=54`) | 0.717 | 0.748 | **0.725** |
-| `post_eval.p_fails` | All S2 helps (`n=60`) | 0.830 | 0.820 | **0.822** |
-| `post_eval.p_system2` | Submitted S1 fails (`n=54`) | 0.458 | 0.724 | 0.533 |
+| `pre_route.p_system2` (issue only) | S1 fails | 0.553 | 0.503 | 0.535 |
+| `pre_route.p_system2` (issue only) | S2 helps (`S2 & !S1`) | 0.689 | 0.360 | 0.526 |
+| `pre_route.difficulty` (issue only) | S2 helps (`S2 & !S1`) | 0.523 | 0.513 | 0.521 |
+| `system1.tokens_out` | S1 fails | 0.633 | 0.867 | **0.733** |
+| `system1.tokens_out` | S2 helps (`S2 & !S1`) | 0.742 | 0.851 | **0.788** |
+| `post_eval.p_fails` | Submitted S1 fails (`n=53`) | 0.586 | 0.558 | 0.583 |
+| `post_eval.p_fails` | Submitted S2 helps (`n=53`) | 0.809 | 0.486 | 0.677 |
+| `post_eval.p_fails` | All S2 helps (`n=57`) | 0.841 | 0.610 | **0.737** |
+| `post_eval.p_system2` | Submitted S1 fails (`n=53`) | 0.377 | 0.625 | 0.478 |
 
-*Why the two local models behave slightly differently above `auto_escalate_only`:* on `Qwen4-35B-A3B-FP8`, incomplete runs (`12/60`, `p_fails = 1.0`) already concentrate `11` of the `14` `s2_only` rescues, so `auto_escalate_only` solves `50/60` at `-71.5%` spend and only `3` `s2_only` rescues remain among the `48` submitted attempts (all `3` on Holdout, `0` on Dev, leaving Dev submitted `S2 helps` AUROC undefined `—`). On `Inkling-2-Mini`, `11` of `17` `s2_only` rescues occurred on submitted patches (`n=54`), where `post_eval.p_fails` (`0.725` AUROC) drives `+7` additional rescues (`42/60 -> 49/60`). In both cases, `escalate_threshold = 0.60` transfers cleanly without retuning.
+`All S2 helps` counts an unfinished attempt as `p_fails = 1.0`, so it measures the unfinished-attempt rule and the score together; the `Submitted` rows measure the score alone.
+
+*Why the two local models behave differently above `auto_escalate_only`:* on `Qwen4-35B-A3B-FP8`, unfinished runs (`18/57`) hold `15` of the `21` `s2_only` rescues, so `auto_escalate_only` already solves `45/57`. The other `6` rescues are among the `39` submitted attempts, where `post_eval.p_fails` ranks failing attempts no better than chance (`0.444` AUROC): `cascade @ 0.60` finds none of them, and the output-token cap finds `5` (`50/57`). On `Inkling-2-Mini`, `10` of the `13` `s2_only` rescues are among the `53` submitted attempts, where `post_eval.p_fails` (`0.677` AUROC for rescues) finds `4` at `0.60` (`41/57 -> 45/57`) and the cap together with the score finds `9` (`50/57`).
 
 ## Honest evaluation: when does this pay off?
 
-1. **Best fit — batch / CI / quota-constrained workloads & top-tier frontier models:** Cutting frontier token spend by 49.5%–53.7% saves **`$42–$182` per 1,000 uncached tasks** (`$17–$74` per 1,000 tasks even at 80% prompt caching) across `$2/$10` to `$8/$40` tiers while adding `$0.10–$0.11 / 1k` in hosted decision overhead (`$0` self-hosted).
-2. **Never exceeds System 2's accuracy ceiling:** Across both 60-task runs, `s1_only = 0` (`39/60` for Qwen4, `36/60` for Inkling, `53/60` for Opus 5.5, union `53/60`). This architecture trades a 2%–8% relative solve-rate margin (`49–52/60` vs `53/60`) for a 26%–54% cost cut.
-3. **Interactive latency penalty if System 1 is slower than the cloud endpoint:** `Inkling-2-Mini` averaged `143.4 s` per task (`169.8 s` cascade mean) and `Qwen4-35B-A3B-FP8` averaged `244.8 s` (`273.2 s` cascade mean) on an NVIDIA DGX Spark vs `52.2 s` for cloud `Claude Opus 5.5`. To win on latency *and* cost in interactive sessions, pair the orchestrator with a fast local coder and enforce a live token/step abort cap.
-4. **Act first, score after:** Across both local models, post-attempt signals (`tokens_out` AUROC `0.821–0.905` and `post_eval.p_fails` AUROC `0.822–0.906` for S2 rescues) consistently beat issue-only pre-routing (`AUROC 0.594–0.655` for S2 rescues, `0.538–0.578` for S1 failure).
+1. **Best fit — batch / CI / quota-constrained workloads & top-tier frontier models:** Cutting frontier token spend by 38.9%–70.6% saves **`$35–$252` per 1,000 uncached tasks** (`$15–$102` per 1,000 tasks at 80% prompt caching) across `$2/$10` to `$8/$40` tiers while adding `$0.09–$0.12 / 1k` in hosted decision overhead (`$0` self-hosted).
+2. **Never exceeds System 2's accuracy ceiling:** Across both 57-task runs, `s1_only = 0` (`30/57` for Qwen4, `38/57` for Inkling, `51/57` for Opus 5.5, union `51/57`). "Solving most" gives up 1 of Opus 5.5's 51 solves for a 20%–44% cost cut; "saving most" gives up 6 for a 39%–71% cut.
+3. **The decision score is the weak part of the gate:** On submitted attempts `Decision-1` ranks failing patches at `0.444` AUROC on Qwen4 and `0.583` on Inkling. Most of the gain over the local model alone comes from the two rules that call no model: escalating unfinished attempts and the output-token cap. On Qwen4 the score added no solves to either rule (`45/57` with or without it at `0.60`; `50/57` with or without it above the cap). On Inkling it added `4` to the first (`41/57 -> 45/57`) and `2` to the second (`48/57 -> 50/57`).
+4. **Interactive latency penalty if System 1 is slower than the cloud endpoint:** `Inkling-2-Mini` averaged `165.1 s` per task (`173.0 s` cascade mean) and `Qwen4-35B-A3B-FP8` averaged `277.3 s` (`297.9 s` cascade mean) on an NVIDIA DGX Spark vs `31.8 s` for cloud `Claude Opus 5.5`. To win on latency *and* cost in interactive sessions, pair the orchestrator with a fast local coder and enforce a live token/step abort cap.
+5. **Act first, decide after:** Across both local models, what is known after the attempt (`tokens_out` AUROC `0.788–0.845`, and `post_eval.p_fails` over all tasks `0.737–0.819`, for S2 rescues) beats issue-only pre-routing (`0.526–0.603` for S2 rescues, `0.535–0.609` for S1 failure).
+6. **Small sample, old tasks:** 57 tasks from one benchmark whose issues are public and predate the models. A difference of one or two tasks between policies is within run-to-run variation: of the 41 tasks whose earlier Qwen4 session made no network lookup, 4 changed result between the earlier run and this one (2 gained, 2 lost).
 
 ## Product integration (`src/s2gate/`)
 
-* **[decision.py](../src/s2gate/backends/decision.py):** Generic post-attempt (`p_fails`) and pre-task (`p_system2`) client supporting local open-weight vLLM-SR (`provider="vllm_systemone"`, `vllm-sr/d3`) and hosted SystemOne (`provider="azure_foundry"`, `decision-1`).
-* **[orchestrator.py](../src/s2gate/orchestrator.py):** `SystemOrchestrator` executes `cascade`, `pre_route`, and `hybrid` policies with incomplete-attempt auto-escalation, System 1 output-token fluency gating (`max_system1_output_tokens`), and telemetry (`orchestrator_route`, `orchestrator_accept_s1`, `orchestrator_escalate`).
-* **[config.py](../src/s2gate/config.py) & [cli.py](../src/s2gate/cli.py):** `OrchestratorConfig` (credential-stripped on untrusted workspaces) and `s2gate route "<task>"`.
+* **[decision.py](../src/s2gate/backends/decision.py):** Post-attempt (`score_attempt`, `p_fails`) and pre-task (`route_task`, `p_system2`) client supporting local open-weight vLLM-SR (`provider="vllm_systemone"`, `vllm-sr/d3`), hosted SystemOne (`provider="azure_foundry"`, `decision-1`; `provider="typesafe"`, `jev-latest`), the Gemini Decisions API (`provider="google"`, `gemini-decision-1`) and the OpenAI Decisions API (`provider="openai"`, `gpt-6-luna`). It cuts the patch to 16,000 characters and the source context to 12,000, as the benchmark did.
+* **[orchestrator.py](../src/s2gate/orchestrator.py):** `SystemOrchestrator` runs the post-attempt gate (`cascade` above): incomplete-attempt auto-escalation, the output-token cap (`max_system1_output_tokens`), the `p_fails` threshold, and telemetry (`orchestrator_accept_s1`, `orchestrator_escalate`).
+* **[diff_context.py](../src/s2gate/diff_context.py):** `build_context_from_git` builds the pre-patch source context the benchmark sent with each attempt.
+* **[config.py](../src/s2gate/config.py) & [cli.py](../src/s2gate/cli.py):** `OrchestratorConfig` (a repository's own file is read only in a trusted workspace) and `s2gate route "<task>"`.
+
+## SWE-bench Pro Python subset (`n = 136`, 3 repos, offline)
+
+To evaluate on newer, multi-file repository tasks without network access, 144 V1-compatible SWE-bench Pro V2 Python tasks were rebuilt natively for ARM on the NVIDIA DGX Spark and checked offline; 136 passed both reference-fix and no-fix checks (`31 ansible__ansible`, `45 internetarchive__openlibrary`, `60 qutebrowser__qutebrowser`; `0` errors after retrying two Inkling request timeouts). Both local models kept `50` steps and `450 s`, while `Claude Opus 5.5` used Pro's `250` steps and `3,000 s` (`$3.00` cap per task), solving `130/136` (`95.6%`) for `$60.79`.
+
+| Repo | Tasks | Qwen4 Local (Sub / Inc) | Inkling Local (Sub / Inc) | Opus 5.5 Alone | Opus USD |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `ansible__ansible` | `31` | `29/31` (`30` / `1`) | `29/31` (`31` / `0`) | `30/31` | `$8.75` |
+| `internetarchive__openlibrary` | `45` | `26/45` (`30` / `15`) | `26/45` (`33` / `12`) | `40/45` | `$28.47` |
+| `qutebrowser__qutebrowser` | `60` | `50/60` (`52` / `8`) | `48/60` (`52` / `8`) | `60/60` | `$23.57` |
+| **Total** | **`136`** | **`105/136`** (`112` / `24`) | **`103/136`** (`116` / `20`) | **`130/136`** | **`$60.79`** |
+
+Because only `7/112` finished Qwen4 attempts and `13/116` finished Inkling attempts failed tests, bootstrap confidence intervals overlap across all four scored models (`228/228` scored, `0` errors). All four providers scale differently around `0.60`, which motivates the per-provider default thresholds in `PROVIDERS` (`0.30` for `vllm-sr/d3`, `0.50` for `gpt-6-luna` and `jev-latest`, `0.60` for `decision-1`):
+
+| Scorer | Qwen4 AUROC (95% CI) | Inkling AUROC (95% CI) | Default `t` | Qwen4 @ `t` (Saved) | Inkling @ `t` (Saved) |
+| :--- | :--- | :--- | ---: | :--- | :--- |
+| `Decision-1` (`azure_foundry`) | `0.688` (`0.40–0.92`) | `0.403` (`0.25–0.58`) | `0.60` | `130/136` · `$41.90` (-31.1%) | `122/136` · `$37.94` (-37.6%) |
+| `GPT-6 Luna` (`openai`) | `0.715` (`0.44–0.94`) | `0.564` (`0.38–0.73`) | `0.50` | `128/136` · `$40.08` (-34.1%) | `125/136` · `$40.20` (-33.9%) |
+| `Jev` (`typesafe`) | `0.707` (`0.45–0.93`) | `0.597` (`0.43–0.76`) | `0.50` | `128/136` · `$39.84` (-34.5%) | `124/136` · `$38.70` (-36.3%) |
+| `vllm-sr/d3` (`vllm_systemone`) | `0.707` (`0.40–0.98`) | `0.583` (`0.43–0.73`) | `0.30` | `128/136` · `$33.87` (-44.3%) | `123/136` · `$32.05` (-47.3%) |
+| Rules: `auto_escalate_only` | – | – | – | `124/136` · `$25.32` (-58.3%) | `119/136` · `$22.23` (-63.4%) |
+| Rules: `tokens_out > 4500` | – | – | – | `128/136` · `$48.92` (-19.5%) | `130/136` · `$45.75` (-24.7%) |
+
+An experiment injecting local execution signals (`tokens_out`, step ratio, tool-error counts, and last test output via `rescore_attempts.py --with-trajectory`) lowered AUROC on all three tested hosted scorers (`Decision-1` Q4 `0.688 -> 0.611`, `Luna` Q4 `0.715 -> 0.697` / Ink `0.546 -> 0.475` on 115, `Jev` Q4 `0.707 -> 0.595` / Ink `0.564 -> 0.465` on 115), so `DecisionClient.score_attempt` retains the frozen prompt and `tokens_out` remains an explicit rule outside the prompt.
+
+* SWE-bench Pro reports & 4-way rescores (`n = 136`): [orchestrator-qwen4-pro136.json](results/orchestrator-qwen4-pro136.json) · [orchestrator-inkling-pro136.json](results/orchestrator-inkling-pro136.json) · [rescore-pro-d3.json](results/rescore-pro-d3.json) · [rescore-pro-luna.json](results/rescore-pro-luna.json) · [rescore-pro-jev.json](results/rescore-pro-jev.json)
 
 ## Reproduce & records
 
-* `Qwen4-35B-A3B-FP8` (`n = 60`, reusing Opus 5.5 & pre-route baselines):
-  * First 30 (`offset=0..29`): [orchestrator-qwen4-verified30.json](results/orchestrator-qwen4-verified30.json)
-  * Held-out 30 (`offset=30..59`): [orchestrator-qwen4-verified30-holdout.json](results/orchestrator-qwen4-verified30-holdout.json)
-  * Pooled (`n = 60`): [orchestrator-qwen4-verified60-pooled.json](results/orchestrator-qwen4-verified60-pooled.json)
-* `Inkling-2-Mini` (`n = 60`):
-  * First 30 (`offset=0..29`): [orchestrator-verified30.json](results/orchestrator-verified30.json)
-  * Held-out 30 (`offset=30..59`): [orchestrator-verified30-holdout.json](results/orchestrator-verified30-holdout.json)
-  * Pooled (`n = 60`): [orchestrator-verified60-pooled.json](results/orchestrator-verified60-pooled.json)
-* Runner, charts & offline unit tests: [benchmark_orchestrator.py](benchmark_orchestrator.py) · [plot_benchmarks.py](plot_benchmarks.py) · [test_orchestrator.py](../tests/test_orchestrator.py) · [test_orchestrator_benchmark.py](../tests/test_orchestrator_benchmark.py)
+The file names keep the slice sizes of the sample (30 and 60); the slices hold 28 and 29 usable tasks.
+
+* `Qwen4-35B-A3B-FP8` (`n = 57`):
+  * First half (`offset=0..29`, 28 tasks): [orchestrator-qwen4-offline30.json](results/orchestrator-qwen4-offline30.json)
+  * Held-out half (`offset=30..59`, 29 tasks): [orchestrator-qwen4-offline30-holdout.json](results/orchestrator-qwen4-offline30-holdout.json)
+  * Pooled (`n = 57`): [orchestrator-qwen4-offline60-pooled.json](results/orchestrator-qwen4-offline60-pooled.json)
+* `Inkling-2-Mini` (`n = 57`, reusing the Opus 5.5 & pre-route baselines of the Qwen4 run):
+  * First half (`offset=0..29`, 28 tasks): [orchestrator-inkling-offline30.json](results/orchestrator-inkling-offline30.json)
+  * Held-out half (`offset=30..59`, 29 tasks): [orchestrator-inkling-offline30-holdout.json](results/orchestrator-inkling-offline30-holdout.json)
+  * Pooled (`n = 57`): [orchestrator-inkling-offline60-pooled.json](results/orchestrator-inkling-offline60-pooled.json)
+* `vllm-sr/d3` on the finished attempts of both runs: [rescore-d3-attempts.json](results/rescore-d3-attempts.json)
+* `gpt-6-luna` on the same attempts: [rescore-luna-attempts.json](results/rescore-luna-attempts.json)
+* Earlier run with network access in the agent sandboxes (`n = 60`, figures superseded, kept for the record): [orchestrator-qwen4-verified30.json](results/orchestrator-qwen4-verified30.json) · [orchestrator-qwen4-verified30-holdout.json](results/orchestrator-qwen4-verified30-holdout.json) · [orchestrator-qwen4-verified60-pooled.json](results/orchestrator-qwen4-verified60-pooled.json) · [orchestrator-verified30.json](results/orchestrator-verified30.json) · [orchestrator-verified30-holdout.json](results/orchestrator-verified30-holdout.json) · [orchestrator-verified60-pooled.json](results/orchestrator-verified60-pooled.json)
+* Runner, task images, charts & offline unit tests: [benchmark_orchestrator.py](benchmark_orchestrator.py) · [arm_images.py](arm_images.py) · [rescore_attempts.py](rescore_attempts.py) · [plot_benchmarks.py](plot_benchmarks.py) · [test_orchestrator.py](../tests/test_orchestrator.py) · [test_orchestrator_benchmark.py](../tests/test_orchestrator_benchmark.py)
 
 ```bash
-uv run --frozen pytest -q tests/test_orchestrator.py tests/test_orchestrator_benchmark.py
+uv run --extra dev pytest -q tests/test_orchestrator.py tests/test_orchestrator_benchmark.py
 uv run --with matplotlib python evals/plot_benchmarks.py
-uv run python evals/benchmark_orchestrator.py --pool evals/results/orchestrator-qwen4-verified30.json evals/results/orchestrator-qwen4-verified30-holdout.json --output evals/results/orchestrator-qwen4-verified60-pooled.json
+uv run python evals/benchmark_orchestrator.py --pool evals/results/orchestrator-qwen4-offline30.json evals/results/orchestrator-qwen4-offline30-holdout.json --output evals/results/orchestrator-qwen4-offline60-pooled.json
+```
+
+The run itself, on the ARM machine that serves the local model (`<tasks>` lists the 60 sampled task ids, `<task-repo>` is a checkout of the official task recipes):
+
+```bash
+# 1. Build and check the task images; writes arm-images/usable-tasks.txt
+python evals/arm_images.py --dataset verified.parquet --task-repo <task-repo> --tasks <tasks> --out arm-images --workers 5 --retry-failed
+
+# 2. One slice (offset 0, then 30), agents without network
+python evals/benchmark_orchestrator.py --dataset verified.parquet --offset 0 --limit 30 \
+  --s1-base http://127.0.0.1:8011/v1 --s1-model openai/qwen4-35b-a3b --s1-reasoning-effort low \
+  --s1-steps 50 --s1-wall-time 450 --jobs 3 \
+  --container-cli docker --image-arch arm64 --only-tasks arm-images/usable-tasks.txt \
+  --max-usd 7.5 --output out/orchestrator-qwen4-offline30.json
 ```

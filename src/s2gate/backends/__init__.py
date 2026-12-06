@@ -1,17 +1,23 @@
-"""Decision backend exports for System 1 <-> System 2 orchestration."""
+"""Decision backend exports."""
 
 from __future__ import annotations
 
 from s2gate.backends.decision import (
-    AttemptEvaluation,
+    PROVIDERS,
+    AttemptScore,
     BackendError,
     DecisionClient,
+    DecisionProvider,
     DecisionRouteResult,
+    ProviderSpec,
 )
 
 __all__ = [
-    "AttemptEvaluation",
+    "PROVIDERS",
+    "AttemptScore",
     "BackendError",
     "DecisionClient",
+    "DecisionProvider",
     "DecisionRouteResult",
+    "ProviderSpec",
 ]

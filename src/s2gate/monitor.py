@@ -19,7 +19,8 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
-from s2gate import __version__
+from s2gate._version import __version__
+from s2gate.orchestrator import AgentAttempt, rule_escalation
 
 
 def _supports_utf8(console: Console | None = None) -> bool:
@@ -75,7 +76,7 @@ class LogEntry:
 
     index: int
     ts_short: str
-    route: Literal["s1", "s1_to_s2", "direct_s2"]
+    route: Literal["s1", "s1_to_s2"]
     p_fails: float | None
     tokens_out: int
     cloud_usd: float
@@ -89,7 +90,6 @@ class MonitorState:
 
     source_label: str = ""
     mode: Literal["LIVE", "REPLAY"] = "LIVE"
-    policy: str = "cascade"
     escalate_threshold: float = 0.60
     max_system1_output_tokens: int = 0
     s1_label: str = "Local model ($0.00)"
@@ -108,7 +108,6 @@ class MonitorState:
     tasks_total: int = 0
     s1_kept: int = 0
     escalated: int = 0
-    direct_s2: int = 0
     cloud_usd: float = 0.0
     decision_usd: float = 0.0
     baseline_s2_usd: float | None = None
@@ -117,10 +116,14 @@ class MonitorState:
     log: list[LogEntry] = field(default_factory=list)
     tick: int = 0
     _pending_legacy: dict[str, Any] | None = field(default=None, repr=False)
+    _running: set[str] = field(default_factory=set, repr=False)
 
-    def _sync_policy_fields(self, payload: dict[str, Any]) -> None:
-        if payload.get("policy"):
-            self.policy = str(payload["policy"])
+    @property
+    def running(self) -> int:
+        """Tasks that have started and not finished, among the events that carry a task id."""
+        return len(self._running)
+
+    def _sync_settings(self, payload: dict[str, Any]) -> None:
         if payload.get("escalate_threshold") is not None:
             self.escalate_threshold = float(payload["escalate_threshold"])
         if payload.get("max_system1_output_tokens") is not None:
@@ -128,10 +131,10 @@ class MonitorState:
 
     def _commit_completed(self, ts_short: str, payload: dict[str, Any]) -> None:
         selected = str(payload.get("selected_system") or "system1")
-        direct_s2 = bool(payload.get("direct_s2"))
         p_fails = _opt_float(payload.get("p_fails"))
         p_system2 = _opt_float(payload.get("p_system2"))
-        tokens_out = int(payload.get("tokens_out") or self.last_tokens_out)
+        # A task's own count, even when it is 0; the last one seen only for events without it.
+        tokens_out = int(payload["tokens_out"] if "tokens_out" in payload else self.last_tokens_out)
         s2_usd = float(payload.get("s2_usd") or 0.0)
         dec_usd = float(payload.get("decision_usd") or 0.0)
         base_usd = _opt_float(payload.get("baseline_s2_usd"))
@@ -142,11 +145,7 @@ class MonitorState:
         if selected == "system1":
             self.s1_kept += 1
             self.phase = "accepted"
-            route: Literal["s1", "s1_to_s2", "direct_s2"] = "s1"
-        elif direct_s2:
-            self.direct_s2 += 1
-            self.phase = "escalated"
-            route = "direct_s2"
+            route: Literal["s1", "s1_to_s2"] = "s1"
         else:
             self.escalated += 1
             self.phase = "escalated"
@@ -185,7 +184,12 @@ class MonitorState:
         )
 
     def flush_pending(self) -> None:
-        """Commit any trailing legacy decision event that had no `orchestrator_task_done`."""
+        """Commit a trailing decision event that never got its `orchestrator_task_done`.
+
+        Only events without a task id are held this way (logs written by 0.5.0). An event with
+        a task id is counted when its `orchestrator_task_done` arrives, and not before, so two
+        tasks that run at the same time are each counted once.
+        """
         if self._pending_legacy is None:
             return
         ev = self._pending_legacy
@@ -198,7 +202,6 @@ class MonitorState:
                 **payload,
                 "selected_system": "system1",
                 "escalated": False,
-                "direct_s2": False,
                 "s2_usd": 0.0,
                 "reason": payload.get("reason") or ev.get("summary") or "accepted System 1",
             }
@@ -208,19 +211,8 @@ class MonitorState:
                 **payload,
                 "selected_system": "system2",
                 "escalated": True,
-                "direct_s2": False,
                 "s2_usd": float(payload.get("s2_usd") or 0.0),
                 "reason": payload.get("reason") or ev.get("summary") or "escalated to System 2",
-            }
-            self._commit_completed(ts_short, merged)
-        elif ev_type == "orchestrator_route" and payload.get("direct_s2"):
-            merged = {
-                **payload,
-                "selected_system": "system2",
-                "escalated": False,
-                "direct_s2": True,
-                "s2_usd": float(payload.get("s2_usd") or 0.0),
-                "reason": payload.get("reason") or ev.get("summary") or "pre_route direct to System 2",
             }
             self._commit_completed(ts_short, merged)
 
@@ -229,11 +221,15 @@ class MonitorState:
         ev_type = str(event.get("event_type") or "")
         payload = event.get("payload") or {}
         ts_short = _format_ts(str(event.get("ts") or ""))
+        task_id = str(event.get("task_id") or "")
         self.tick += 1
-        self._sync_policy_fields(payload)
+        self._sync_settings(payload)
 
         if ev_type == "orchestrator_s1_start":
-            self.flush_pending()
+            if task_id:
+                self._running.add(task_id)
+            else:
+                self.flush_pending()
             self.phase = "s1_working"
             if payload.get("goal"):
                 self.active_goal = str(payload["goal"])
@@ -252,20 +248,6 @@ class MonitorState:
             self.last_reason = "Decision model scoring attempt..."
             return
 
-        if ev_type == "orchestrator_route":
-            self.last_p_system2 = _opt_float(payload.get("p_system2"))
-            if payload.get("goal"):
-                self.active_goal = str(payload["goal"])
-            if payload.get("direct_s2"):
-                self.flush_pending()
-                self.phase = "s2_working"
-                self.last_reason = str(event.get("summary") or "Pre-routed directly to System 2")
-                self._pending_legacy = event
-            else:
-                self.phase = "s1_working"
-                self.last_reason = str(event.get("summary") or "Pre-routed to System 1")
-            return
-
         if ev_type == "orchestrator_accept_s1":
             self.phase = "accepted"
             self.last_p_fails = _opt_float(payload.get("p_fails"))
@@ -275,7 +257,8 @@ class MonitorState:
                 self.last_tokens_out = int(payload["tokens_out"])
             if payload.get("goal"):
                 self.active_goal = str(payload["goal"])
-            self._pending_legacy = event
+            if not task_id:
+                self._pending_legacy = event
             return
 
         if ev_type == "orchestrator_escalate":
@@ -289,7 +272,8 @@ class MonitorState:
                 self.last_exit_status = str(payload["exit_status"])
             if payload.get("goal"):
                 self.active_goal = str(payload["goal"])
-            self._pending_legacy = event
+            if not task_id:
+                self._pending_legacy = event
             return
 
         if ev_type == "orchestrator_s2_start":
@@ -301,7 +285,10 @@ class MonitorState:
             return
 
         if ev_type == "orchestrator_task_done":
-            self._pending_legacy = None
+            if task_id:
+                self._running.discard(task_id)
+            else:
+                self._pending_legacy = None
             self._commit_completed(ts_short, payload)
 
 
@@ -329,13 +316,19 @@ def load_replay_events(
         s2_secs = float(s2.get("seconds") or 0.0)
         patch_chars = int(s1.get("patch_chars") or 0)
 
-        incomplete = patch_chars == 0 or exit_status != "Submitted"
-        over_budget = max_tokens > 0 and tokens_out > max_tokens
-        if incomplete:
+        # The benchmark's agent (mini-swe-agent) reports a finished run as "Submitted".
+        attempt = AgentAttempt(
+            diff="x" if patch_chars > 0 else "",
+            completed=exit_status == "Submitted",
+            exit_status=exit_status,
+            tokens_out=tokens_out,
+        )
+        rule = rule_escalation(attempt, max_system1_output_tokens=max_tokens)
+        if rule is not None and rule[0] == "unfinished":
             p_fails = 1.0
             reason = f"auto-escalate: System 1 {exit_status} (patch_chars={patch_chars})"
             dec_in = 0
-        elif over_budget:
+        elif rule is not None:
             p_fails = 1.0
             reason = f"auto-escalate: output tokens ({tokens_out}) > cap ({max_tokens})"
             dec_in = 0
@@ -346,7 +339,7 @@ def load_replay_events(
             reason = f"p_fails={p_fails:.2f} {cmp_op} {threshold:.2f} (p_s2={p_s2_val:.2f})"
             dec_in = int(((post.get("usage") or {}).get("input_tokens")) or 0)
 
-        should_escalate = incomplete or over_budget or p_fails >= threshold
+        should_escalate = rule is not None or p_fails >= threshold
         decision_usd = (dec_in * 0.042) / 1_000_000.0
         baseline_usd = float(s2.get("usd") or 0.0)
         s2_usd = baseline_usd if should_escalate else 0.0
@@ -355,7 +348,6 @@ def load_replay_events(
 
         common = {
             "goal": task_id,
-            "policy": "cascade",
             "escalate_threshold": threshold,
             "max_system1_output_tokens": max_tokens,
         }
@@ -440,7 +432,6 @@ def load_replay_events(
                     **common,
                     "selected_system": "system2" if should_escalate else "system1",
                     "escalated": should_escalate,
-                    "direct_s2": False,
                     "p_fails": p_fails,
                     "p_system2": float(post.get("p_system2") or p_fails),
                     "tokens_out": tokens_out,
@@ -503,7 +494,7 @@ def _chamber_art(
         nodes_on = ["*", "o", "+", ".", "o"]
         nodes_off = "."
 
-    lines: list[Text] = []
+    lines: list[Align] = []
     for row in range(3):
         line = Text()
         if active:
@@ -534,7 +525,7 @@ def _chamber_art(
 
 
 def render_monitor(state: MonitorState, *, max_rows: int = 12, utf8: bool | None = None) -> Group:
-    """Render a Corpus Callosum-style s2gate dashboard as a Rich Group."""
+    """Render the s2gate dashboard as a Rich Group."""
     use_utf8 = _supports_utf8() if utf8 is None else utf8
     dot = "\u25cf" if use_utf8 else "*"
     arrow = "\u2192" if use_utf8 else "->"
@@ -545,8 +536,6 @@ def render_monitor(state: MonitorState, *, max_rows: int = 12, utf8: bool | None
     header = Text()
     header.append(f"s2gate v{__version__}", style="bold cyan")
     header.append("  |  ", style="dim")
-    header.append(f"policy={state.policy}", style="white")
-    header.append("  |  ", style="dim")
     header.append(f"cutoff={state.escalate_threshold:.2f}", style="white")
     header.append("  |  ", style="dim")
     header.append(f"cap={cap_str}", style="white")
@@ -555,7 +544,8 @@ def render_monitor(state: MonitorState, *, max_rows: int = 12, utf8: bool | None
         total = state.expected_total or state.tasks_total
         header.append(f"{dot} REPLAY ({state.tasks_total}/{total})", style="bold magenta")
     else:
-        header.append(f"{dot} LIVE", style="bold green")
+        also_running = f" ({state.running} running)" if state.running > 1 else ""
+        header.append(f"{dot} LIVE{also_running}", style="bold green")
 
     header_panel = Panel(
         Align.center(header),
@@ -702,12 +692,11 @@ def render_monitor(state: MonitorState, *, max_rows: int = 12, utf8: bool | None
     )
 
     local_pct = (state.s1_kept / state.tasks_total * 100.0) if state.tasks_total else 0.0
-    esc_count = state.escalated + state.direct_s2
     total_spend = state.cloud_usd + state.decision_usd
     econ_txt = Text()
     econ_txt.append(f"Tasks: {state.tasks_total}", style="bold white")
     econ_txt.append(f"  |  Kept local: {state.s1_kept} ({local_pct:.0f}%)", style="green")
-    econ_txt.append(f"\nEscalated: {esc_count}", style="yellow")
+    econ_txt.append(f"\nEscalated: {state.escalated}", style="yellow")
     econ_txt.append(f"  |  Cloud spent: ${total_spend:.2f}", style="cyan")
     if state.baseline_s2_usd is not None and state.baseline_s2_usd > 0:
         saved_usd = state.baseline_s2_usd - total_spend
@@ -752,8 +741,6 @@ def render_monitor(state: MonitorState, *, max_rows: int = 12, utf8: bool | None
         for entry in recent:
             if entry.route == "s1":
                 route_txt = Text(f"S1 {check}", style="bold green")
-            elif entry.route == "direct_s2":
-                route_txt = Text(f"{arrow} S2", style="bold magenta")
             else:
                 route_txt = Text(f"S1 {arrow} S2", style="bold cyan")
             task_txt = Text(entry.task, style="white")

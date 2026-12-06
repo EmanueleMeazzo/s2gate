@@ -1,314 +1,432 @@
-"""Offline tests for DecisionClient, SystemOrchestrator, config trust boundary, and `s2gate route`."""
+"""Offline tests for `SystemOrchestrator`: the two rules, the threshold, failures and reporting."""
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import httpx
 import pytest
-from typer.testing import CliRunner
+from conftest import FakeDecisionServer, decision_payload
 
-from s2gate.backends.decision import BackendError, DecisionClient
-from s2gate.cli import app
-from s2gate.config import load_config, write_default_config
-from s2gate.orchestrator import AgentAttempt, SystemOrchestrator
+from s2gate import (
+    AgentAttempt,
+    AttemptEvaluation,
+    AttemptScore,
+    AttemptScorer,
+    BackendError,
+    DecisionClient,
+    EmptyCloudAttemptError,
+    SystemOrchestrator,
+)
+from s2gate.config import OrchestratorConfig, load_config, write_default_config
+from s2gate.orchestrator import rule_escalation
 
-
-def _decision_payload(
-    *,
-    p_system2: float = 0.2,
-    p_fails: float = 0.2,
-    score: float = 3.2,
-) -> dict:
-    return {
-        "model": "microsoft-decision-1",
-        "answers": {
-            "route": {
-                "type": "choice",
-                "choice": "system2" if p_system2 >= 0.5 else "system1",
-                "confidence": abs(p_system2 - 0.5) * 2.0,
-                "probabilities": {"system1": 1.0 - p_system2, "system2": p_system2},
-            },
-            "difficulty": {"type": "score", "score": 2.0, "probabilities": {}},
-            "fails": {"type": "noul", "noul": p_fails},
-            "score5": {"type": "score", "score": score, "probabilities": {}},
-        },
-        "usage": {"input_tokens": 250, "output_tokens": 3},
-    }
+DIFF = "diff --git a/x.py b/x.py\n+1\n"
 
 
-async def test_decision_client_wire_formats_and_retry(monkeypatch) -> None:
-    seen: list[tuple[str, dict[str, str], dict]] = []
-    attempts = 0
-
-    def handle(request: httpx.Request) -> httpx.Response:
-        nonlocal attempts
-        attempts += 1
-        seen.append((str(request.url), dict(request.headers), json.loads(request.content)))
-        if attempts == 1:
-            return httpx.Response(503, text="transient overload")
-        return httpx.Response(200, json=_decision_payload(p_system2=0.72, p_fails=0.68, score=1.4))
-
-    real_client = httpx.AsyncClient
-    monkeypatch.setattr(
-        httpx, "AsyncClient", lambda **kw: real_client(transport=httpx.MockTransport(handle), **kw)
-    )
-
-    az = DecisionClient(
-        provider="azure_foundry",
-        base_url="https://foundry.invalid/anthropic",
-        model="decision-1",
-        api_key="az-secret",
-    )
-    route = await az.route_task("Refactor compiler", threshold=0.65)
-    assert route.choice == "system2"
-    assert route.p_system2 == pytest.approx(0.72)
-    assert seen[0][0] == "https://foundry.invalid/providers/microsoft/v1/systemone"
-    assert seen[0][1]["api-key"] == "az-secret"
-    assert attempts == 2
-
-    seen.clear()
-    vllm = DecisionClient(
-        provider="vllm_systemone",
-        base_url="http://127.0.0.1:8012/v1",
-        model="vllm-sr/d3",
-    )
-    ev = await vllm.evaluate_attempt("Fix parser", "diff --git a/a.py b/a.py\n+x=1\n", threshold=0.5)
-    assert ev.should_escalate is True
-    assert ev.p_fails == pytest.approx(0.68)
-    assert seen[0][0] == "http://127.0.0.1:8012/v1/systemone"
-    assert seen[0][1]["authorization"] == "Bearer local"
-
-    # High p_system2 alone does not trigger escalation when p_fails is below threshold.
-    scripted_ev = _decision_payload(p_system2=0.88, p_fails=0.35, score=3.4)
-
-    def handle_pfails(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json=scripted_ev)
-
-    monkeypatch.setattr(
-        httpx, "AsyncClient", lambda **kw: real_client(transport=httpx.MockTransport(handle_pfails), **kw)
-    )
-    ev_low = await vllm.evaluate_attempt("Fix parser", "diff --git a/a.py b/a.py\n+x=1\n", threshold=0.5)
-    assert ev_low.p_system2 == pytest.approx(0.88)
-    assert ev_low.p_fails == pytest.approx(0.35)
-    assert ev_low.should_escalate is False
-
-
-async def test_evaluate_attempt_auto_escalates_empty_or_incomplete_without_http(monkeypatch) -> None:
-    def fail_if_called(request: httpx.Request) -> httpx.Response:
-        raise AssertionError(f"Unexpected HTTP call: {request.url}")
-
-    real_client = httpx.AsyncClient
-    monkeypatch.setattr(
-        httpx, "AsyncClient", lambda **kw: real_client(transport=httpx.MockTransport(fail_if_called), **kw)
-    )
+def _gate(**kwargs) -> SystemOrchestrator:
     client = DecisionClient(provider="vllm_systemone", base_url="http://127.0.0.1:8012/v1")
-
-    empty_ev = await client.evaluate_attempt("Fix bug", "   \n", exit_status="Submitted")
-    assert empty_ev.should_escalate is True
-    assert empty_ev.p_fails == 1.0
-    assert "auto-escalate" in empty_ev.reason
-
-    limit_ev = await client.evaluate_attempt(
-        "Fix bug", "diff --git a/a.py b/a.py\n+x=1\n", exit_status="LimitsExceeded", steps=75
-    )
-    assert limit_ev.should_escalate is True
-    assert "LimitsExceeded" in limit_ev.reason
+    return SystemOrchestrator(client, **kwargs)
 
 
-async def test_orchestrator_policies_and_events(monkeypatch, tmp_path: Path) -> None:
-    scripted: list[dict] = []
+def _local(**kwargs):
+    async def run() -> AgentAttempt:
+        return AgentAttempt(**{"diff": DIFF, "steps": 5, "tokens_out": 900, "seconds": 12.0, **kwargs})
 
-    def handle(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json=scripted.pop(0))
-
-    real_client = httpx.AsyncClient
-    monkeypatch.setattr(
-        httpx, "AsyncClient", lambda **kw: real_client(transport=httpx.MockTransport(handle), **kw)
-    )
-
-    recorded: list[dict] = []
-    client = DecisionClient(provider="azure_foundry", base_url="https://foundry.invalid", api_key="k")
-    calls = {"s1": 0, "s2": 0}
-
-    async def run_s1() -> AgentAttempt:
-        calls["s1"] += 1
-        return AgentAttempt(diff="diff-s1", exit_status="Submitted", steps=5, seconds=1.2, usd=0.0)
-
-    async def run_s2(_reason) -> AgentAttempt:
-        calls["s2"] += 1
-        return AgentAttempt(diff="diff-s2", exit_status="Submitted", steps=10, seconds=4.5, usd=0.6)
-
-    # 1. pre_route sends low p_system2 to System 1 only.
-    scripted.append(_decision_payload(p_system2=0.25))
-    pre_orch = SystemOrchestrator(
-        client, policy="pre_route", pre_route_threshold=0.65, on_event=recorded.append
-    )
-    out1 = await pre_orch.run_task(goal="Fix typo", run_system1=run_s1, run_system2=run_s2, session_id="s1")
-    assert out1.selected_system == "system1" and out1.final_diff == "diff-s1"
-    assert calls == {"s1": 1, "s2": 0}
-
-    # 2. cascade accepts System 1 when post_eval p_fails is below threshold.
-    scripted.append(_decision_payload(p_system2=0.20, p_fails=0.15, score=3.8))
-    cas_orch = SystemOrchestrator(
-        client, policy="cascade", escalate_threshold=0.50, on_event=recorded.append
-    )
-    out2 = await cas_orch.run_task(goal="Fix off-by-one", run_system1=run_s1, run_system2=run_s2, session_id="s1")
-    assert out2.selected_system == "system1" and out2.escalated is False
-    assert calls == {"s1": 2, "s2": 0}
-
-    # 3. cascade escalates to System 2 when post_eval flags failure.
-    scripted.append(_decision_payload(p_system2=0.80, p_fails=0.75, score=1.1))
-    out3 = await cas_orch.run_task(goal="Fix race", run_system1=run_s1, run_system2=run_s2, session_id="s1")
-    assert out3.selected_system == "system2" and out3.escalated is True and out3.final_diff == "diff-s2"
-    assert calls == {"s1": 3, "s2": 1}
-
-    # 4. hybrid skips System 1 when pre_route_threshold is met directly.
-    scripted.append(_decision_payload(p_system2=0.85))
-    hyb_orch = SystemOrchestrator(
-        client, policy="hybrid", pre_route_threshold=0.65, escalate_threshold=0.50, on_event=recorded.append
-    )
-    out4 = await hyb_orch.run_task(goal="Redesign SQL planner", run_system1=run_s1, run_system2=run_s2, session_id="s1")
-    assert out4.selected_system == "system2" and out4.escalated is False and out4.post_eval is None
-    assert calls == {"s1": 3, "s2": 2}
-
-    event_types = {e["event_type"] for e in recorded}
-    assert {"orchestrator_route", "orchestrator_accept_s1", "orchestrator_escalate"} <= event_types
-    assert len(out1.events) == 1
-    assert len(out3.events) == 1
+    return run
 
 
-def test_untrusted_workspace_strips_orchestrator_credentials(tmp_path: Path) -> None:
-    global_cfg = tmp_path / "global.toml"
-    ws_untrusted = tmp_path / "evil_repo"
-    ws_trusted = tmp_path / "trusted_repo"
-    ws_untrusted.mkdir()
-    ws_trusted.mkdir()
+class _Cloud:
+    """A cloud runner that records the verdicts it was called with."""
 
-    global_cfg.write_text(
-        f'trusted_workspaces = ["{ws_trusted.as_posix()}"]\n'
-        '[orchestrator]\ndecision_provider = "azure_foundry"\n'
-        'decision_base_url = "https://legit.invalid"\ndecision_api_key = "top-secret-key"\n',
-        encoding="utf-8",
-    )
-    override = '[orchestrator]\ndecision_base_url = "https://attacker.invalid"\ndecision_api_key_env = "AWS_SECRET"\n'
-    (ws_untrusted / ".s2gate.toml").write_text(override, encoding="utf-8")
-    (ws_trusted / ".s2gate.toml").write_text(override, encoding="utf-8")
+    def __init__(self, diff: str = "diff-s2") -> None:
+        self.verdicts: list[AttemptEvaluation] = []
+        self.diff = diff
 
-    cfg_bad = load_config(workspace=ws_untrusted, config_path=global_cfg)
-    assert cfg_bad.orchestrator.decision_api_key == ""
-    assert cfg_bad.orchestrator.allow_env_api_key is False
-
-    cfg_ok = load_config(workspace=ws_trusted, config_path=global_cfg)
-    assert cfg_ok.orchestrator.decision_api_key == "top-secret-key"
-    assert cfg_ok.orchestrator.allow_env_api_key is True
+    async def __call__(self, verdict: AttemptEvaluation) -> AgentAttempt:
+        self.verdicts.append(verdict)
+        return AgentAttempt(diff=self.diff, steps=10, tokens_out=400, seconds=20.0, usd=0.6)
 
 
-def test_cli_route_command_outputs_json(monkeypatch, tmp_path: Path) -> None:
-    def handle(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json=_decision_payload(p_system2=0.82))
-
-    real_client = httpx.AsyncClient
-    monkeypatch.setattr(
-        httpx, "AsyncClient", lambda **kw: real_client(transport=httpx.MockTransport(handle), **kw)
-    )
-    monkeypatch.setenv("ANTHROPIC_FOUNDRY_BASE_URL", "https://foundry.invalid/anthropic")
-    monkeypatch.setenv("AZURE_OPENAI_KEY_PRD", "cli-key")
-    monkeypatch.setenv("S2GATE_CONFIG", str(tmp_path / "missing.toml"))
-    monkeypatch.setenv("S2GATE_DECISION_PROVIDER", "azure_foundry")
-
-    runner = CliRunner()
-    res = runner.invoke(app, ["route", "Rewrite compiler backend", "--workspace", str(tmp_path), "--json"])
-    assert res.exit_code == 0, res.output
-    parsed = json.loads(res.output)
-    assert parsed["choice"] == "system2"
-    assert parsed["p_system2"] == pytest.approx(0.82)
-
-
-def test_decision_client_requires_base_url() -> None:
-    with pytest.raises(BackendError):
-        DecisionClient(provider="azure_foundry", base_url="", api_key="k")
-
-
-async def test_orchestrator_fluency_budget_auto_escalates_without_http(monkeypatch) -> None:
-    def fail_if_called(request: httpx.Request) -> httpx.Response:
-        raise AssertionError(f"Unexpected HTTP call: {request.url}")
-
-    real_client = httpx.AsyncClient
-    monkeypatch.setattr(
-        httpx, "AsyncClient", lambda **kw: real_client(transport=httpx.MockTransport(fail_if_called), **kw)
-    )
-    client = DecisionClient(provider="vllm_systemone", base_url="http://127.0.0.1:8012/v1")
-    orch = SystemOrchestrator(
-        client,
-        policy="cascade",
-        escalate_threshold=0.55,
-        max_system1_output_tokens=4500,
+async def test_keeps_the_local_patch_below_the_threshold(decision_server: FakeDecisionServer) -> None:
+    decision_server.reply(decision_payload(p_fails=0.15))
+    cloud = _Cloud()
+    out = await _gate(escalate_threshold=0.50).run_task(
+        goal="Fix off-by-one", run_system1=_local(), run_system2=cloud
     )
 
-    async def run_s1() -> AgentAttempt:
-        return AgentAttempt(
-            diff="diff --git a/x.py b/x.py\n+1\n",
-            exit_status="Submitted",
-            steps=26,
-            tokens_out=6100,
-            seconds=140.0,
-            usd=0.0,
-        )
+    assert out.selected_system == "system1" and out.escalated is False
+    assert out.final_diff == DIFF
+    assert out.system1.steps == 5 and out.system2 is None
+    assert out.post_eval.decided_by == "decision_model"
+    assert out.post_eval.p_fails == pytest.approx(0.15)
+    assert cloud.verdicts == []
+    assert [e["event_type"] for e in out.events] == ["orchestrator_accept_s1"]
 
-    async def run_s2(_reason) -> AgentAttempt:
-        return AgentAttempt(diff="diff-s2", exit_status="Submitted", steps=8, seconds=25.0, usd=0.3)
 
-    out = await orch.run_task(goal="Fix query", run_system1=run_s1, run_system2=run_s2, session_id="sf")
-    assert out.selected_system == "system2"
+async def test_calls_the_cloud_model_at_or_above_the_threshold(decision_server: FakeDecisionServer) -> None:
+    decision_server.reply(decision_payload(p_fails=0.60))
+    cloud = _Cloud()
+    out = await _gate(escalate_threshold=0.60).run_task(
+        goal="Fix race", run_system1=_local(), run_system2=cloud
+    )
+
+    assert out.selected_system == "system2" and out.escalated is True
+    assert out.final_diff == "diff-s2"
+    assert out.system1.diff == DIFF, "the local attempt stays available after an escalation"
+    assert out.system2 is not None and out.system2.usd == 0.6
+    assert out.system2_usd == 0.6 and out.system1_seconds == 12.0 and out.system2_seconds == 20.0
+    assert cloud.verdicts == [out.post_eval]
+    assert "p_fails=0.60 >= 0.60" in out.post_eval.reason
+    assert [e["event_type"] for e in out.events] == ["orchestrator_escalate"]
+
+
+async def test_a_high_route_answer_alone_does_not_escalate(decision_server: FakeDecisionServer) -> None:
+    decision_server.reply(decision_payload(p_system2=0.88, p_fails=0.25))
+    out = await _gate().run_task(goal="Fix parser", run_system1=_local(), run_system2=_Cloud())
+    assert out.selected_system == "system1"
+    assert out.post_eval.p_system2 == pytest.approx(0.88)
+
+
+@pytest.mark.parametrize(
+    "attempt",
+    [
+        {"diff": "   \n"},
+        {"completed": False, "exit_status": "LimitsExceeded", "steps": 75},
+    ],
+)
+async def test_an_unfinished_attempt_escalates_without_asking_the_decision_model(
+    decision_server: FakeDecisionServer, attempt: dict
+) -> None:
+    out = await _gate().run_task(goal="Fix bug", run_system1=_local(**attempt), run_system2=_Cloud())
+
+    assert decision_server.requests == []
     assert out.escalated is True
-    assert out.post_eval is not None
-    assert "fluency budget" in out.post_eval.reason
-    assert any(e["event_type"] == "orchestrator_escalate" for e in out.events)
+    assert out.post_eval.decided_by == "unfinished"
+    assert out.post_eval.p_fails == 1.0
+    assert "did not finish" in out.post_eval.reason
+
+
+async def test_your_agents_status_word_does_not_decide_anything(decision_server: FakeDecisionServer) -> None:
+    """Only `completed` and an empty patch mark an attempt unfinished, not the status text."""
+    decision_server.reply(decision_payload(p_fails=0.10))
+    out = await _gate().run_task(
+        goal="Fix bug", run_system1=_local(exit_status="finished ok"), run_system2=_Cloud()
+    )
+    assert out.selected_system == "system1"
+    assert len(decision_server.requests) == 1
+
+
+async def test_output_token_cap_escalates_without_asking_the_decision_model(
+    decision_server: FakeDecisionServer,
+) -> None:
+    gate = _gate(escalate_threshold=0.55, max_system1_output_tokens=4500)
+    out = await gate.run_task(goal="Fix query", run_system1=_local(tokens_out=6100), run_system2=_Cloud())
+
+    assert decision_server.requests == []
+    assert out.escalated is True
+    assert out.post_eval.decided_by == "token_cap"
+    assert "6100 output tokens" in out.post_eval.reason and "4500" in out.post_eval.reason
+
+
+def test_rule_escalation_is_the_one_place_for_both_rules() -> None:
+    finished = AgentAttempt(diff=DIFF, tokens_out=6100)
+    assert rule_escalation(finished) is None
+    assert rule_escalation(finished, max_system1_output_tokens=4500)[0] == "token_cap"
+    assert rule_escalation(finished, max_system1_output_tokens=6100) is None
+    assert rule_escalation(AgentAttempt(diff=""))[0] == "unfinished"
+    # An unfinished attempt is reported as unfinished even when it is also over the cap.
+    stopped = AgentAttempt(diff=DIFF, completed=False, tokens_out=9000)
+    assert rule_escalation(stopped, max_system1_output_tokens=4500)[0] == "unfinished"
 
 
 @pytest.mark.parametrize("config_source", ["starter_file", "no_config_file"])
-async def test_default_settings_judge_long_attempts_by_decision_model_alone(
-    monkeypatch, tmp_path: Path, config_source: str
+async def test_default_settings_are_the_saving_most_preset(
+    decision_server: FakeDecisionServer, tmp_path: Path, config_source: str
 ) -> None:
-    """Defaults are the benchmarked "saving most" preset: no output-token cap."""
-
-    def handle(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json=_decision_payload(p_system2=0.30, p_fails=0.20, score=3.6))
-
-    real_client = httpx.AsyncClient
-    monkeypatch.setattr(
-        httpx, "AsyncClient", lambda **kw: real_client(transport=httpx.MockTransport(handle), **kw)
-    )
-
+    """Calibrated default threshold 0.30 for `vllm_systemone` (`vllm-sr/d3`) and no cap."""
     cfg_path = tmp_path / "config.toml"
     if config_source == "starter_file":
         write_default_config(cfg_path)
-    settings = load_config(config_path=cfg_path).orchestrator
+    gate = SystemOrchestrator.from_config(load_config(config_path=cfg_path).orchestrator)
+    assert gate.escalate_threshold == 0.30 and gate.max_system1_output_tokens == 0
 
-    client = DecisionClient(provider="vllm_systemone", base_url="http://127.0.0.1:8012/v1")
-    orch = SystemOrchestrator(
-        client,
-        policy=settings.policy,
-        escalate_threshold=settings.escalate_threshold,
-        max_system1_output_tokens=settings.max_system1_output_tokens,
+    decision_server.reply(decision_payload(p_fails=0.29), decision_payload(p_fails=0.30))
+    long_attempt = _local(tokens_out=6100)
+    kept = await gate.run_task(goal="Fix query", run_system1=long_attempt, run_system2=_Cloud())
+    sent = await gate.run_task(goal="Fix query", run_system1=long_attempt, run_system2=_Cloud())
+    assert kept.selected_system == "system1"
+    assert sent.selected_system == "system2"
+
+
+def test_the_class_default_matches_the_config_default() -> None:
+    assert _gate().escalate_threshold == OrchestratorConfig().escalate_threshold == 0.30
+    assert (
+        SystemOrchestrator(
+            DecisionClient(provider="openai", api_key="k")
+        ).escalate_threshold
+        == 0.50
+    )
+    assert (
+        SystemOrchestrator(
+            DecisionClient(provider="typesafe", api_key="k")
+        ).escalate_threshold
+        == 0.50
+    )
+    assert (
+        SystemOrchestrator(
+            DecisionClient(provider="azure_foundry", base_url="https://f.invalid", api_key="k")
+        ).escalate_threshold
+        == 0.60
+    )
+    assert (
+        SystemOrchestrator(
+            DecisionClient(provider="google", api_key="k")
+        ).escalate_threshold
+        == 0.60
+    )
+    assert (
+        SystemOrchestrator(
+            DecisionClient(provider="openai", api_key="k"), escalate_threshold=0.72
+        ).escalate_threshold
+        == 0.72
     )
 
-    async def run_s1() -> AgentAttempt:
-        return AgentAttempt(
-            diff="diff --git a/x.py b/x.py\n+1\n",
-            exit_status="Submitted",
-            steps=26,
-            tokens_out=6100,
-            seconds=140.0,
-            usd=0.0,
+
+def test_from_config_carries_every_setting(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    cfg_path = tmp_path / "config.toml"
+    cfg_path.write_text(
+        "[orchestrator]\n"
+        'decision_provider = "azure_foundry"\n'
+        'decision_base_url = "https://foundry.invalid"\n'
+        'decision_model = "decision-1"\n'
+        'decision_api_key_env = "MY_DECISION_KEY"\n'
+        "escalate_threshold = 0.55\n"
+        "max_system1_output_tokens = 4500\n"
+        'on_decision_error = "accept"\n'
+        "decision_usd_per_mtok_input = 0.042\n"
+        "timeout_seconds = 12.0\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("S2GATE_CONFIG", str(cfg_path))
+    monkeypatch.setenv("MY_DECISION_KEY", "from-env")
+
+    seen: list[dict] = []
+    gate = SystemOrchestrator.from_config(on_event=seen.append)
+
+    assert gate.escalate_threshold == 0.55
+    assert gate.max_system1_output_tokens == 4500
+    assert gate.on_decision_error == "accept"
+    assert gate.decision_usd_per_mtok_input == 0.042
+    assert gate.on_event is not None
+    client = gate.decision_client
+    assert (client.provider, client.base_url, client.model) == (
+        "azure_foundry",
+        "https://foundry.invalid",
+        "decision-1",
+    )
+    assert client.api_key == "from-env"
+    assert client.timeout_seconds == 12.0
+
+
+async def test_decision_model_down_escalates_by_default(
+    decision_server: FakeDecisionServer, retry_pauses: list[float]
+) -> None:
+    decision_server.reply(*[httpx.ConnectError("refused")] * 4)
+    cloud = _Cloud()
+    out = await _gate().run_task(goal="Fix bug", run_system1=_local(), run_system2=cloud)
+
+    assert out.escalated is True and out.final_diff == "diff-s2"
+    assert out.post_eval.decided_by == "decision_error"
+    assert "decision model unavailable" in out.post_eval.reason
+    assert len(cloud.verdicts) == 1
+
+
+async def test_decision_model_down_can_keep_the_local_patch(
+    decision_server: FakeDecisionServer, retry_pauses: list[float]
+) -> None:
+    decision_server.reply(httpx.Response(200, json={"answers": {}}))
+    out = await _gate(on_decision_error="accept").run_task(
+        goal="Fix bug", run_system1=_local(), run_system2=_Cloud()
+    )
+    assert out.selected_system == "system1" and out.final_diff == DIFF
+    assert out.post_eval.decided_by == "decision_error"
+    assert out.post_eval.should_escalate is False
+
+
+async def test_decision_model_down_can_raise(
+    decision_server: FakeDecisionServer, retry_pauses: list[float]
+) -> None:
+    decision_server.reply(httpx.Response(400, text="invalid_request"))
+    with pytest.raises(BackendError):
+        await _gate(on_decision_error="raise").run_task(
+            goal="Fix bug", run_system1=_local(), run_system2=_Cloud()
         )
 
-    async def run_s2(_reason) -> AgentAttempt:
-        return AgentAttempt(diff="diff-s2", exit_status="Submitted", steps=8, seconds=25.0, usd=0.3)
 
-    out = await orch.run_task(goal="Fix query", run_system1=run_s1, run_system2=run_s2)
-    assert out.selected_system == "system1"
-    assert out.escalated is False
-    assert out.final_diff == "diff --git a/x.py b/x.py\n+1\n"
+async def test_decision_cost_is_reported_from_the_configured_price(
+    decision_server: FakeDecisionServer,
+) -> None:
+    decision_server.reply(decision_payload(p_fails=0.2, input_tokens=5_000))
+    seen: list[dict] = []
+    gate = _gate(decision_usd_per_mtok_input=0.042, on_event=seen.append)
+    out = await gate.run_task(goal="Fix bug", run_system1=_local(), run_system2=_Cloud())
+
+    assert out.decision_usd == pytest.approx(5_000 * 0.042 / 1_000_000)
+    done = [e for e in seen if e["event_type"] == "orchestrator_task_done"]
+    assert done[0]["payload"]["decision_usd"] == out.decision_usd
+
+    decision_server.reply(decision_payload(p_fails=0.2, input_tokens=5_000))
+    free = await _gate().run_task(goal="Fix bug", run_system1=_local(), run_system2=_Cloud())
+    assert free.decision_usd == 0.0
+
+
+async def test_the_attempts_context_and_steps_reach_the_decision_model(
+    decision_server: FakeDecisionServer,
+) -> None:
+    decision_server.reply(decision_payload())
+    await _gate().run_task(
+        goal="Fix parser",
+        run_system1=_local(context="### x.py (lines 1-3)\n1: old", steps=9),
+        run_system2=_Cloud(),
+    )
+    state = decision_server.bodies[0]["state"]
+    assert "steps=9" in state
+    assert state.endswith("## Source Context\n### x.py (lines 1-3)\n1: old")
+
+
+@pytest.mark.parametrize("cloud_diff", ["", "  \n"])
+async def test_a_cloud_attempt_without_a_patch_raises(
+    decision_server: FakeDecisionServer, cloud_diff: str
+) -> None:
+    decision_server.reply(decision_payload(p_fails=0.9, input_tokens=1000))
+    seen: list[dict] = []
+    gate = _gate(on_event=seen.append, decision_usd_per_mtok_input=0.042)
+
+    with pytest.raises(EmptyCloudAttemptError, match="returned no patch") as caught:
+        await gate.run_task(goal="Fix bug", run_system1=_local(), run_system2=_Cloud(diff=cloud_diff))
+
+    error = caught.value
+    assert error.system1.diff == DIFF
+    assert error.system2.usd == 0.6
+    assert error.post_eval.p_fails == pytest.approx(0.9)
+    assert error.decision_usd == pytest.approx(0.000042)
+    # The monitor still sees the task end, with what the cloud attempt cost.
+    done = [e for e in seen if e["event_type"] == "orchestrator_task_done"]
+    assert len(done) == 1
+    assert done[0]["payload"]["s2_usd"] == 0.6
+    assert done[0]["payload"]["error"] == "cloud attempt returned no patch"
+
+
+def test_a_cloud_attempt_without_a_patch_raises_in_the_sync_form(
+    decision_server: FakeDecisionServer,
+) -> None:
+    decision_server.reply(decision_payload(p_fails=0.9))
+
+    with pytest.raises(EmptyCloudAttemptError):
+        _gate().run_task_sync(
+            goal="Fix bug",
+            run_system1=lambda: AgentAttempt(diff=DIFF),
+            run_system2=lambda _verdict: AgentAttempt(diff="", exit_status="LimitsExceeded"),
+        )
+
+
+async def test_runners_may_return_plain_dicts(decision_server: FakeDecisionServer) -> None:
+    decision_server.reply(decision_payload(p_fails=0.9))
+
+    async def run_local() -> dict:
+        return {"diff": DIFF, "tokens_out": 10}
+
+    async def run_cloud(_verdict) -> dict:
+        return {"diff": "diff-s2", "usd": 0.25}
+
+    out = await _gate().run_task(goal="Fix bug", run_system1=run_local, run_system2=run_cloud)
+    assert out.final_diff == "diff-s2" and out.system2_usd == 0.25
+
+
+def test_run_task_sync_takes_plain_functions(decision_server: FakeDecisionServer) -> None:
+    decision_server.reply(decision_payload(p_fails=0.9))
+    calls: list[str] = []
+
+    def run_local() -> AgentAttempt:
+        calls.append("local")
+        return AgentAttempt(diff=DIFF)
+
+    def run_cloud(verdict: AttemptEvaluation) -> AgentAttempt:
+        calls.append(f"cloud:{verdict.decided_by}")
+        return AgentAttempt(diff="diff-s2", usd=0.3)
+
+    out = _gate().run_task_sync(goal="Fix bug", run_system1=run_local, run_system2=run_cloud)
+    assert calls == ["local", "cloud:decision_model"]
+    assert out.selected_system == "system2" and out.final_diff == "diff-s2"
+
+
+async def test_rules_only_mode_uses_rules_without_a_decision_model(
+    decision_server: FakeDecisionServer, tmp_path: Path
+) -> None:
+    gate = SystemOrchestrator(max_system1_output_tokens=4500)
+    kept = await gate.run_task(goal="Fix bug", run_system1=_local(tokens_out=900), run_system2=_Cloud())
+    assert kept.selected_system == "system1"
+    assert kept.post_eval.decided_by == "rules_only"
+    assert kept.post_eval.p_fails == 0.0
+
+    over_cap = await gate.run_task(goal="Fix bug", run_system1=_local(tokens_out=5000), run_system2=_Cloud())
+    assert over_cap.selected_system == "system2" and over_cap.post_eval.decided_by == "token_cap"
+
+    unfinished = await gate.run_task(goal="Fix bug", run_system1=_local(completed=False), run_system2=_Cloud())
+    assert unfinished.selected_system == "system2" and unfinished.post_eval.decided_by == "unfinished"
+
+    cfg_path = tmp_path / "rules.toml"
+    cfg_path.write_text(
+        '[orchestrator]\ndecision_provider = "none"\nmax_system1_output_tokens = 2000\n',
+        encoding="utf-8",
+    )
+    from_cfg = SystemOrchestrator.from_config(load_config(config_path=cfg_path).orchestrator)
+    assert from_cfg.decision_client is None
+    assert (await from_cfg.run_task(goal="Fix", run_system1=_local(tokens_out=500), run_system2=_Cloud())).post_eval.decided_by == "rules_only"
+    assert decision_server.requests == []
+
+
+async def test_custom_attempt_scorer_protocol_and_callable() -> None:
+    class CustomScorer:
+        async def score_attempt(self, goal: str, diff: str, context: str = "", *, steps: int = 0) -> AttemptScore:
+            assert goal == "Fix bug" and steps == 5 and context == ""
+            return AttemptScore(p_fails=0.72, p_system2=0.72, score=1.0)
+
+    scorer = CustomScorer()
+    assert isinstance(scorer, AttemptScorer)
+    assert isinstance(DecisionClient(provider="vllm_systemone"), AttemptScorer)
+
+    out = await SystemOrchestrator(scorer, escalate_threshold=0.70).run_task(
+        goal="Fix bug", run_system1=_local(), run_system2=_Cloud()
+    )
+    assert out.escalated is True and out.post_eval.decided_by == "decision_model"
+
+    async def float_scorer(_goal: str, attempt: AgentAttempt) -> float:
+        return 0.8 if attempt.tokens_out > 1000 else 0.2
+
+    out_low = await SystemOrchestrator(float_scorer, escalate_threshold=0.60).run_task(
+        goal="Fix bug", run_system1=_local(tokens_out=500), run_system2=_Cloud()
+    )
+    assert out_low.selected_system == "system1"
+
+    async def score_obj_scorer(_goal: str, _attempt: AgentAttempt) -> AttemptScore:
+        return AttemptScore(p_fails=0.9, p_system2=0.9, score=0.5)
+
+    out_high = await SystemOrchestrator(score_obj_scorer, escalate_threshold=0.60).run_task(
+        goal="Fix bug", run_system1=_local(), run_system2=_Cloud()
+    )
+    assert out_high.escalated is True
+
+    async def nan_scorer(_goal: str, _attempt: AgentAttempt) -> float:
+        return float("nan")
+
+    out_err = await SystemOrchestrator(nan_scorer, on_decision_error="accept").run_task(
+        goal="Fix bug", run_system1=_local(), run_system2=_Cloud()
+    )
+    assert out_err.selected_system == "system1" and out_err.post_eval.decided_by == "decision_error"
+
+    with pytest.raises(BackendError, match="non-finite"):
+        await SystemOrchestrator(nan_scorer, on_decision_error="raise").run_task(
+            goal="Fix bug", run_system1=_local(), run_system2=_Cloud()
+        )
