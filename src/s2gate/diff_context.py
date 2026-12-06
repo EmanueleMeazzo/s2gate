@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import re
+import subprocess
 from collections.abc import Callable
+from pathlib import Path
 
 _HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
@@ -97,3 +99,41 @@ def build_context_from_sources(
             sections.append(block)
             total_chars += len(block) + 2
     return "\n\n".join(sections)
+
+
+def build_context_from_git(
+    diff_text: str,
+    repo_dir: str | Path,
+    *,
+    rev: str = "HEAD",
+    context_lines: int = 60,
+    max_context_chars: int = 40_000,
+) -> str:
+    """Build the source context for a patch from a git checkout.
+
+    Reads each changed file as it is at `rev` (the commit the agent started from, so the
+    agent's uncommitted edits are left out) and returns the lines around every hunk. This is
+    the context the benchmark gave the decision model; pass the result as
+    `AgentAttempt(context=...)`. Files that do not exist at `rev` are skipped.
+    """
+    root = Path(repo_dir)
+
+    def read_original(rel_path: str) -> str | None:
+        try:
+            res = subprocess.run(
+                ["git", "show", f"{rev}:{rel_path}"],
+                cwd=root,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=60,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return res.stdout if res.returncode == 0 else None
+
+    return build_context_from_sources(
+        diff_text, read_original, context_lines=context_lines, max_context_chars=max_context_chars
+    )

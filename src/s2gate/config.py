@@ -7,10 +7,16 @@ import tomllib
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
+
+from s2gate.backends.decision import PROVIDERS, DecisionProvider
 
 DEFAULT_HOME = Path.home() / ".s2gate"
 DEFAULT_CONFIG_PATH = DEFAULT_HOME / "config.toml"
+
+
+DEFAULT_PROVIDER: DecisionProvider = "vllm_systemone"
+ConfigProvider = Literal["none", "azure_foundry", "vllm_systemone", "typesafe", "google", "openai"]
 
 
 def global_config_path() -> Path:
@@ -18,27 +24,55 @@ def global_config_path() -> Path:
 
 
 class OrchestratorConfig(BaseModel):
-    """Settings for System 1 (fast/local) -> Decision Model -> System 2 (frontier) routing."""
+    """Settings for the gate: which decision model to ask and when to call the cloud model."""
 
-    enabled: bool = False
-    policy: Literal["pre_route", "cascade", "hybrid"] = "cascade"
-    decision_provider: Literal["azure_foundry", "vllm_systemone"] = "vllm_systemone"
-    decision_base_url: str = ""
-    decision_model: str = "vllm-sr/d3"
-    decision_api_key_env: str = "AZURE_OPENAI_KEY_PRD"
-    decision_api_key: str = ""
-    allow_env_api_key: bool = Field(
-        default=True,
-        description="Automatically set to False when an untrusted workspace overrides decision endpoint or key env",
+    decision_provider: ConfigProvider = DEFAULT_PROVIDER
+    decision_base_url: str = Field(
+        default="", description="Empty means the provider's usual endpoint, where it has one"
     )
-    pre_route_threshold: float = Field(default=0.65, ge=0.0, le=1.0)
-    escalate_threshold: float = Field(default=0.60, ge=0.0, le=1.0)
+    decision_model: str = Field(default="", description="Empty means the provider's usual model")
+    decision_api_key_env: str = "S2GATE_DECISION_API_KEY"
+    decision_api_key: str = ""
+    escalate_threshold: float = Field(
+        default=PROVIDERS[DEFAULT_PROVIDER].default_threshold, ge=0.0, le=1.0
+    )
     max_system1_output_tokens: int = Field(default=0, ge=0, le=200000)
+    on_decision_error: Literal["escalate", "accept", "raise"] = Field(
+        default="escalate",
+        description="What the gate does with a finished local attempt when the decision model cannot be reached",
+    )
+    decision_usd_per_mtok_input: float = Field(
+        default=0.0,
+        ge=0.0,
+        description="Price of the decision model per million input tokens, used to report decision_usd",
+    )
+    pre_route_threshold: float = Field(
+        default=0.65, ge=0.0, le=1.0, description="Cutoff used by `s2gate route` only"
+    )
     timeout_seconds: float = Field(default=30.0, ge=2.0, le=120.0)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _apply_provider_defaults(cls, data: Any) -> Any:
+        if not isinstance(data, dict) or data.get("escalate_threshold") is not None:
+            return data
+        provider = str(data.get("decision_provider") or DEFAULT_PROVIDER).strip().lower()
+        if provider in PROVIDERS:
+            return {**data, "escalate_threshold": PROVIDERS[provider].default_threshold}
+        return data
+
+    @model_validator(mode="after")
+    def _use_the_providers_model(self) -> OrchestratorConfig:
+        if self.decision_provider == "none":
+            self.decision_model = ""
+            return self
+        if not self.decision_model.strip():
+            self.decision_model = PROVIDERS[self.decision_provider].default_model
+        return self
 
 
 class S2GateConfig(BaseModel):
-    """Top-level configuration loaded from ~/.s2gate/config.toml and trusted workspaces."""
+    """Settings from `~/.s2gate/config.toml`, and from the `.s2gate.toml` of a trusted workspace."""
 
     trusted_workspaces: list[str] = Field(default_factory=list)
     orchestrator: OrchestratorConfig = Field(default_factory=OrchestratorConfig)
@@ -66,45 +100,19 @@ def _is_workspace_trusted(workspace: Path | None, global_data: dict[str, Any]) -
     return False
 
 
-def _enforce_workspace_trust_boundary(
-    global_data: dict[str, Any],
-    local_data: dict[str, Any],
-    workspace: Path | None,
-) -> dict[str, Any]:
-    """Prevent untrusted workspace configs from hijacking endpoints or leaking host API keys."""
-    trusted = _is_workspace_trusted(workspace, global_data)
-    sanitized_local = dict(local_data)
-    if not trusted:
-        sanitized_local.pop("trusted_workspaces", None)
+def ignored_workspace_config(workspace: Path | None, config_path: Path | None = None) -> Path | None:
+    """The workspace's `.s2gate.toml` when it exists and `load_config` does not read it.
 
-    merged = _deep_merge(global_data, sanitized_local)
-    local_orch = sanitized_local.get("orchestrator")
-    if isinstance(local_orch, dict) and not trusted:
-        global_orch = (
-            global_data.get("orchestrator")
-            if isinstance(global_data.get("orchestrator"), dict)
-            else {}
-        )
-        merged_orch = merged.get("orchestrator")
-        if isinstance(merged_orch, dict):
-            url_changed = "decision_base_url" in local_orch and (
-                str(local_orch.get("decision_base_url") or "").rstrip("/")
-                != str(global_orch.get("decision_base_url") or "").rstrip("/")
-            )
-            prov_changed = "decision_provider" in local_orch and (
-                str(local_orch.get("decision_provider") or "").lower()
-                != str(global_orch.get("decision_provider") or "").lower()
-            )
-            key_env_changed = "decision_api_key_env" in local_orch and (
-                local_orch.get("decision_api_key_env") != global_orch.get("decision_api_key_env")
-            )
-            if url_changed or key_env_changed:
-                if "decision_api_key" not in local_orch:
-                    merged_orch["decision_api_key"] = ""
-                merged_orch["allow_env_api_key"] = False
-            elif prov_changed and "decision_api_key" not in local_orch:
-                merged_orch["decision_api_key"] = ""
-    return merged
+    That is the case when the workspace is not listed under `trusted_workspaces` in the
+    user's own config. Returns None when there is no such file or when it is read.
+    """
+    if workspace is None:
+        return None
+    local_path = workspace / ".s2gate.toml"
+    if not local_path.is_file():
+        return None
+    global_data = _load_toml(config_path or global_config_path())
+    return None if _is_workspace_trusted(workspace, global_data) else local_path
 
 
 def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
@@ -125,29 +133,45 @@ def _load_toml(path: Path) -> dict[str, Any]:
 
 
 def resolve_decision_endpoint(orch: OrchestratorConfig) -> tuple[str, str]:
-    """Resolve effective `(base_url, api_key)` from config and ambient environment."""
-    base_url = orch.decision_base_url.strip()
-    if not base_url and orch.decision_provider == "azure_foundry":
-        anth_base = os.environ.get("ANTHROPIC_FOUNDRY_BASE_URL", "").strip().rstrip("/")
-        base_url = anth_base.removesuffix("/anthropic")
-    elif not base_url and orch.decision_provider == "vllm_systemone":
-        base_url = "http://127.0.0.1:8012/v1"
+    """Resolve effective `(base_url, api_key)` from config and ambient environment.
+
+    The key is `decision_api_key`, else the variable named by `decision_api_key_env`, else
+    the provider's own variable (`TYPESAFE_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY`).
+    Returns `("", "")` when `decision_provider` is `"none"` (rules-only mode).
+    """
+    if orch.decision_provider == "none":
+        return "", ""
+    spec = PROVIDERS[orch.decision_provider]
+    base_url = orch.decision_base_url.strip() or spec.default_base_url
 
     api_key = orch.decision_api_key
-    if not api_key and orch.allow_env_api_key and orch.decision_api_key_env:
-        api_key = os.environ.get(orch.decision_api_key_env, "")
+    if not api_key:
+        for variable in (orch.decision_api_key_env, spec.key_env):
+            api_key = os.environ.get(variable, "") if variable else ""
+            if api_key:
+                break
     return base_url, api_key
 
 
 def load_config(
     workspace: Path | None = None, config_path: Path | None = None
 ) -> S2GateConfig:
-    """Load global ~/.s2gate/config.toml merged with workspace .s2gate.toml and env vars."""
+    """Load `~/.s2gate/config.toml`, the workspace's `.s2gate.toml` if trusted, and the environment.
+
+    A workspace file is read only when the workspace is listed under `trusted_workspaces` in
+    the user's own config; in any other workspace it is ignored, because a cloned repository
+    could otherwise change where the key goes and when the cloud model is called. The list
+    itself comes from the user's own config only. `ignored_workspace_config` says whether a
+    file was left out.
+    """
     global_path = config_path or global_config_path()
     global_data = _load_toml(global_path)
-    local_data = _load_toml(workspace / ".s2gate.toml") if workspace is not None else {}
+    local_data: dict[str, Any] = {}
+    if workspace is not None and _is_workspace_trusted(workspace, global_data):
+        local_data = _load_toml(workspace / ".s2gate.toml")
+        local_data.pop("trusted_workspaces", None)
 
-    data = _enforce_workspace_trust_boundary(global_data, local_data, workspace)
+    data = _deep_merge(global_data, local_data)
     orch_env: dict[str, Any] = {}
     if provider := os.environ.get("S2GATE_DECISION_PROVIDER"):
         orch_env["decision_provider"] = provider.strip().lower()
@@ -155,37 +179,71 @@ def load_config(
         orch_env["decision_model"] = model.strip()
     if base_url := os.environ.get("S2GATE_DECISION_BASE_URL"):
         orch_env["decision_base_url"] = base_url.strip()
-    if policy := os.environ.get("S2GATE_ORCHESTRATOR_POLICY"):
-        orch_env["policy"] = policy.strip().lower()
     if orch_env:
         data = _deep_merge(data, {"orchestrator": orch_env})
+    _reject_removed_policy(data)
     return S2GateConfig.model_validate(data)
 
 
+def _reject_removed_policy(data: dict[str, Any]) -> None:
+    """Fail loudly on a config that asks for a policy the package no longer has.
+
+    Version 0.5.0 also shipped `pre_route` and `hybrid`. Settings files written by it carry
+    `policy = "cascade"`, which is still what the gate does, so that value is accepted.
+    """
+    orch = data.get("orchestrator")
+    configured = orch.get("policy") if isinstance(orch, dict) else None
+    requested = os.environ.get("S2GATE_ORCHESTRATOR_POLICY") or configured
+    if requested is None or str(requested).strip().lower() == "cascade":
+        return
+    raise ValueError(
+        f"policy {requested!r} is no longer part of s2gate: the gate always tries the local "
+        "model first and scores the finished attempt. Remove the `policy` setting "
+        "(or S2GATE_ORCHESTRATOR_POLICY)."
+    )
+
+
 def write_default_config(path: Path = DEFAULT_CONFIG_PATH, overwrite: bool = False) -> Path:
-    """Write a documented starter orchestrator config.toml."""
+    """Write a documented starter config.toml."""
     path = path.expanduser()
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists() and not overwrite:
         return path
-    template = """# s2gate orchestrator configuration
+    template = """# s2gate configuration
+
+# Repositories whose own .s2gate.toml is read. A file in any other repository is ignored.
+# trusted_workspaces = ["/path/to/repository"]
 
 [orchestrator]
-enabled = true
-policy = "cascade"                    # cascade | hybrid | pre_route
-decision_provider = "vllm_systemone"  # or "azure_foundry"
+decision_provider = "vllm_systemone"  # or "azure_foundry", "typesafe", "google", "openai", "none" (rules-only)
 decision_base_url = "http://127.0.0.1:8012/v1"
 decision_model = "vllm-sr/d3"         # or "decision-1" on Azure AI Foundry
+# decision_api_key_env = "S2GATE_DECISION_API_KEY"  # environment variable that holds the key
 
-# "Saving most" preset: escalate when the predicted failure probability is 0.60 or higher.
-escalate_threshold = 0.60
+# Hosted providers that need no URL. Leave decision_base_url and decision_model out to use
+# the provider's usual endpoint and model (set decision_provider = "none" for rules-only mode):
+# decision_provider = "typesafe"      # Jev (jev-latest); key in TYPESAFE_API_KEY
+# decision_provider = "google"        # Gemini Decision 1; key in GEMINI_API_KEY
+# decision_provider = "openai"        # GPT-6 Luna; key in OPENAI_API_KEY
+# Calibrated "saving most" defaults when escalate_threshold is left out:
+# 0.30 for vllm-sr/d3, 0.50 for gpt-6-luna / jev-latest, 0.60 for decision-1.
+
+# "Saving most" preset: escalate when the predicted failure probability reaches the threshold.
+escalate_threshold = 0.30
 max_system1_output_tokens = 0         # 0 = no output-token cap
 
 # "Solving most" preset: also escalate attempts longer than 4,500 output tokens.
-# escalate_threshold = 0.55
+# escalate_threshold = 0.30           # or 0.55 for Decision-1
 # max_system1_output_tokens = 4500
 
-pre_route_threshold = 0.65            # used by pre_route and hybrid only
+# When the decision model cannot be reached: "escalate" sends the task to the cloud model,
+# "accept" keeps the local patch, "raise" stops with an error.
+on_decision_error = "escalate"
+
+# Price of the decision model per million input tokens, for the reported decision cost.
+# decision_usd_per_mtok_input = 0.042  # Decision-1 on Azure AI Foundry
+
+pre_route_threshold = 0.65            # cutoff for `s2gate route` only
 """
     path.write_text(template, encoding="utf-8")
     return path
