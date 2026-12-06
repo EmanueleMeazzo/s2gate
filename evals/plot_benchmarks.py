@@ -180,11 +180,16 @@ def plot_pareto_single(
     policies = summary["policies"]
     sweep = summary["pareto_sweep"]
 
+    n_tasks = summary["tasks"]
     s1_resolved = summary["system1_only"]["resolved"]
-    s1_rate = summary["system1_only"]["resolve_rate"] * 100.0
+    s1_rate = 100.0 * s1_resolved / n_tasks
     s2_usd = summary["system2_only"]["usd"]
     s2_resolved = summary["system2_only"]["resolved"]
-    s2_rate = summary["system2_only"]["resolve_rate"] * 100.0
+    s2_rate = 100.0 * s2_resolved / n_tasks
+
+    def _pct(row: dict[str, Any]) -> float:
+        # The saved resolve_rate is rounded to four places, which can tip a label over (78.95 -> 79.0).
+        return 100.0 * row["resolved"] / n_tasks
 
     cascade_pts = sorted(sweep["cascade"], key=lambda r: r["total_usd_est"])
     pre_pts = sorted(sweep["pre_route"], key=lambda r: r["total_usd_est"])
@@ -200,8 +205,9 @@ def plot_pareto_single(
     _add_header(
         fig,
         f"Cost vs. Solve Rate \u2014 {model_label} + Claude Opus 5.5",
-        f"60 SWE-bench Verified tasks  \u00b7  Free local {model_label} \u2192 Decision-1 \u2192 Claude Opus 5.5  \u00b7  "
-        f"{cas06_net_saved:.1f}% saved at {cas_06['resolved']}/60",
+        f"{n_tasks} SWE-bench Verified tasks, agents without network  \u00b7  "
+        f"Local {model_label} \u2192 Decision-1 \u2192 Claude Opus 5.5  \u00b7  "
+        f"{cas06_net_saved:.1f}% saved at {cas_06['resolved']}/{n_tasks}",
         left=0.08,
         title_size=16.5,
         subtitle_size=10.5,
@@ -210,12 +216,14 @@ def plot_pareto_single(
     )
 
     ax.set_xlim(-0.40, 11.20)
-    ax.set_ylim(55.5, 97.5)
+    lowest = min([s1_rate] + [r["resolve_rate"] * 100.0 for r in cascade_pts + pre_pts])
+    first_tick = int(5 * np.floor(lowest / 5.0))
+    ax.set_ylim(first_tick - 4.5, 97.5)
     ax.set_xticks(range(0, 11, 2))
     ax.set_xticklabels([f"${x}" for x in range(0, 11, 2)])
-    ax.set_yticks(range(60, 96, 5))
-    ax.set_yticklabels([f"{y}%" for y in range(60, 96, 5)])
-    ax.set_xlabel("Total Cloud Spend for 60 Tasks (USD)", fontsize=11.5, labelpad=8)
+    ax.set_yticks(range(first_tick, 96, 5))
+    ax.set_yticklabels([f"{y}%" for y in range(first_tick, 96, 5)])
+    ax.set_xlabel(f"Total Cloud Spend for {n_tasks} Tasks (USD)", fontsize=11.5, labelpad=8)
     ax.set_ylabel("Solve Rate (%)", fontsize=11.5, labelpad=8)
 
     rand_x = np.array([0.0, s2_usd])
@@ -359,7 +367,7 @@ def plot_pareto_single(
         ax,
         (0.0, s1_rate),
         cfg.s1_xytext,
-        f"Local Model Alone\n{s1_resolved}/60 ({s1_rate:.1f}%) \u00b7 $0.00",
+        f"Local Model Alone\n{s1_resolved}/{n_tasks} ({s1_rate:.1f}%) \u00b7 $0.00",
         edge=TEXT_MUTED,
         ha="left",
         va="center",
@@ -369,9 +377,8 @@ def plot_pareto_single(
         (cas_06["total_usd_est"], cas_06["resolve_rate"] * 100.0),
         cfg.cas06_xytext,
         "s2gate, Saving Most\n"
-        f"{cas_06['resolved']}/60 ({cas_06['resolve_rate']*100:.1f}%) \u00b7 "
-        f"${cas_06['total_usd_est']:.2f} ({cas06_net_saved:.1f}% saved)\n"
-        f"+{cas_06['delta_vs_random']:.1f} tasks vs random",
+        f"{cas_06['resolved']}/{n_tasks} ({_pct(cas_06):.1f}%) \u00b7 "
+        f"${cas_06['total_usd_est']:.2f} ({cas06_net_saved:.1f}% saved)",
         edge=GOLD,
         ha="left",
         va="center",
@@ -382,7 +389,7 @@ def plot_pareto_single(
         (flu_only["total_usd_est"], flu_only["resolve_rate"] * 100.0),
         cfg.flu_only_xytext,
         "Token Cap Only (benchmark)\n"
-        f"{flu_only['resolved']}/60 ({flu_only['resolve_rate']*100:.1f}%) \u00b7 "
+        f"{flu_only['resolved']}/{n_tasks} ({_pct(flu_only):.1f}%) \u00b7 "
         f"${flu_only['total_usd_est']:.2f} ({flu_only_saved:.1f}% saved)",
         edge=EMERALD,
         ha="center",
@@ -395,7 +402,7 @@ def plot_pareto_single(
         (flu_dec["total_usd_est"], flu_dec["resolve_rate"] * 100.0),
         cfg.flu_dec_xytext,
         "s2gate, Solving Most\n"
-        f"{flu_dec['resolved']}/60 ({flu_dec['resolve_rate']*100:.1f}%) \u00b7 "
+        f"{flu_dec['resolved']}/{n_tasks} ({_pct(flu_dec):.1f}%) \u00b7 "
         f"${flu_dec['total_usd_est']:.2f} ({flu_dec_saved:.1f}% saved)",
         edge=SKY,
         ha="center",
@@ -407,7 +414,7 @@ def plot_pareto_single(
         (s2_usd, s2_rate),
         cfg.s2_xytext,
         "Claude Opus 5.5 Alone\n"
-        f"{s2_resolved}/60 ({s2_rate:.1f}%) \u00b7 ${s2_usd:.2f}",
+        f"{s2_resolved}/{n_tasks} ({s2_rate:.1f}%) \u00b7 ${s2_usd:.2f}",
         edge=VIOLET,
         ha="center",
         va="center",
@@ -418,7 +425,7 @@ def plot_pareto_single(
         (pre_def["total_usd_est"], pre_def["resolve_rate"] * 100.0),
         cfg.pre_xytext,
         "Judging Task Text Only\n"
-        f"{pre_def['resolved']}/60 ({pre_def['resolve_rate']*100:.1f}%) \u00b7 "
+        f"{pre_def['resolved']}/{n_tasks} ({_pct(pre_def):.1f}%) \u00b7 "
         f"${pre_def['total_usd_est']:.2f} (+{pre_def['delta_vs_random']:.1f} vs rand)",
         edge=ROSE,
         ha="center",
@@ -481,26 +488,27 @@ def plot_savings_single(
     i_base_in, i_base_out, i_cas_in, i_cas_out, i_dec_in, i_esc = _extract_cascade_tokens(inkling_pooled)
 
     assert (i_base_in, i_base_out, i_cas_in, i_cas_out, i_esc, i_dec_in) == (
-        2_072_454,
-        93_464,
-        1_052_533,
-        45_700,
-        19,
-        155_775,
+        2_081_898,
+        91_635,
+        595_489,
+        29_800,
+        15,
+        158_556,
     )
     assert (q_base_in, q_base_out, q_cas_in, q_cas_out, q_esc, q_dec_in) == (
-        2_072_454,
-        93_464,
-        951_339,
-        44_464,
-        21,
-        145_593,
+        2_081_898,
+        91_635,
+        1_285_287,
+        52_909,
+        24,
+        118_242,
     )
 
     n_tasks = len(qwen_pooled["items"])
     scale = 1000.0 / n_tasks
     q_dec_1k = (q_dec_in * 0.042 / 1_000_000.0) * scale
     i_dec_1k = (i_dec_in * 0.042 / 1_000_000.0) * scale
+    dec_range = f"${min(q_dec_1k, i_dec_1k):.2f}\u2013${max(q_dec_1k, i_dec_1k):.2f}"
     in_factor = 0.28 if cached else 1.0  # 20% uncached + 80% cached reads at 10% of list price
 
     rows: list[tuple[str, float, float, float, float, float, float, float]] = []
@@ -533,9 +541,9 @@ def plot_savings_single(
         else "Projected Cloud Spend per 1,000 Tasks \u2014 Uncached List Pricing"
     )
     mode_sub = (
-        "Scaled from 60 SWE-bench Verified tasks ('saving most' preset  \u00b7  "
+        f"Scaled from {n_tasks} SWE-bench Verified tasks ('saving most' preset  \u00b7  "
         + ("80% cached input at 10% read rate" if cached else "Dec 2026 uncached list prices")
-        + "  \u00b7  incl. $0.10\u2013$0.11 / 1k for Decision-1)"
+        + f"  \u00b7  incl. {dec_range} / 1k for Decision-1)"
     )
     _add_header(
         fig,
@@ -663,7 +671,7 @@ def plot_savings_single(
 
     footnote = (
         "* Claude Opus 5.5 measured; other tiers projected from the same token counts. "
-        "Decision-1 adds $0.10\u2013$0.11 per 1,000 tasks ($0 self-hosted)."
+        f"Decision-1 adds {dec_range} per 1,000 tasks ($0 self-hosted)."
     )
     if cached:
         footnote += (
@@ -687,21 +695,26 @@ def plot_savings_single(
 def plot_auroc_single(
     pooled: dict[str, Any],
     model_label: str,
-    n_submitted: int,
     out_path: Path,
 ) -> None:
     """Plot a full-width single-panel routing-signal AUROC chart."""
     diag = pooled["summary"]["diagnostics"]
+    n_tasks = pooled["summary"]["tasks"]
+    n_submitted = pooled["summary"]["system1_only"]["submitted"]
     bars = [
-        ("Post-Attempt p_fails\n(All Tasks, n = 60)", diag["post_eval_p_fails_auroc_all_s2_helps"], GOLD),
-        ("Local Output Tokens\n(tokens_out, n = 60)", diag["s1_tokens_out_auroc_s2_helps"], EMERALD),
+        (f"Post-Attempt p_fails\n(All Tasks, n = {n_tasks})", diag["post_eval_p_fails_auroc_all_s2_helps"], GOLD),
+        (f"Local Output Tokens\n(tokens_out, n = {n_tasks})", diag["s1_tokens_out_auroc_s2_helps"], EMERALD),
         (
             f"Post-Attempt p_fails\n(Submitted, n = {n_submitted})",
             diag["post_eval_p_fails_auroc_submitted_s2_helps"],
             CYAN,
         ),
-        ("Pre-Route p_system2\n(Issue Only, n = 60)", diag["pre_route_p_system2_auroc_s2_helps"], ROSE),
-        ("Pre-Route Difficulty\n(Issue Only, n = 60)", diag["pre_route_difficulty_auroc_s2_helps"], ROSE_DEEP),
+        (f"Pre-Route p_system2\n(Issue Only, n = {n_tasks})", diag["pre_route_p_system2_auroc_s2_helps"], ROSE),
+        (
+            f"Pre-Route Difficulty\n(Issue Only, n = {n_tasks})",
+            diag["pre_route_difficulty_auroc_s2_helps"],
+            ROSE_DEEP,
+        ),
     ]
     y_pos = np.array([4.35, 3.35, 2.35, 0.95, 0.0])
     labels = [b[0] for b in bars]
@@ -714,7 +727,7 @@ def plot_auroc_single(
     _add_header(
         fig,
         f"Routing Signal Predictive Power (AUROC) \u2014 {model_label}",
-        f"60 SWE-bench Verified tasks ({n_submitted}/60 submitted)  \u00b7  "
+        f"{n_tasks} SWE-bench Verified tasks ({n_submitted}/{n_tasks} submitted)  \u00b7  "
         "Predicting when Claude Opus 5.5 rescues a failed local attempt",
         left=0.04,
         title_size=15.5,
@@ -789,7 +802,7 @@ def plot_splits_single(
     model_label: str,
     out_path: Path,
 ) -> None:
-    """Plot a full-width single-panel First 30 vs. Held-Out 30 solve-rate chart."""
+    """Plot a full-width single-panel first-half vs. held-out-half solve-rate chart."""
 
     def _split_rates(split_summary: dict[str, Any]) -> list[float]:
         pol = split_summary["policies"]
@@ -807,6 +820,8 @@ def plot_splits_single(
 
     dev_rates = _split_rates(dev["summary"])
     hold_rates = _split_rates(holdout["summary"])
+    n_dev = dev["summary"]["tasks"]
+    n_hold = holdout["summary"]["tasks"]
     policy_labels = [
         "Local\nOnly",
         "Pre-Route\n@ 0.65",
@@ -823,8 +838,9 @@ def plot_splits_single(
     fig.subplots_adjust(left=0.09, right=0.97, top=0.79, bottom=0.145)
     _add_header(
         fig,
-        f"First 30 vs. Held-Out 30 Solve Rate \u2014 {model_label}",
-        "SWE-bench Verified (n = 60)  \u00b7  First 30 tasks (0..29) vs. 30 held-out tasks (30..59)",
+        f"First Half vs. Held-Out Half Solve Rate \u2014 {model_label}",
+        f"SWE-bench Verified (n = {n_dev + n_hold})  \u00b7  "
+        f"{n_dev} tasks from the first 30 (0..29) vs. {n_hold} from the 30 held-out (30..59)",
         left=0.04,
         title_size=15.5,
         subtitle_size=10.2,
@@ -839,7 +855,7 @@ def plot_splits_single(
         color=SKY,
         edgecolor=BG_CANVAS,
         linewidth=0.85,
-        label="First 30 Tasks (0..29)",
+        label=f"First Half ({n_dev} Tasks)",
         zorder=4,
     )
     b2 = ax.bar(
@@ -849,7 +865,7 @@ def plot_splits_single(
         color=EMERALD,
         edgecolor=BG_CANVAS,
         linewidth=0.85,
-        label="Held-Out 30 Tasks (30..59)",
+        label=f"Held-Out Half ({n_hold} Tasks)",
         zorder=4,
     )
 
@@ -891,41 +907,41 @@ def main() -> None:
     """Generate all 8 single-panel benchmark PNG charts into `assets/`."""
     _configure_theme()
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-    qwen_pooled = _load_json("orchestrator-qwen4-verified60-pooled.json")
-    qwen_dev = _load_json("orchestrator-qwen4-verified30.json")
-    qwen_holdout = _load_json("orchestrator-qwen4-verified30-holdout.json")
-    inkling_pooled = _load_json("orchestrator-verified60-pooled.json")
-    inkling_dev = _load_json("orchestrator-verified30.json")
-    inkling_holdout = _load_json("orchestrator-verified30-holdout.json")
+    qwen_pooled = _load_json("orchestrator-qwen4-offline60-pooled.json")
+    qwen_dev = _load_json("orchestrator-qwen4-offline30.json")
+    qwen_holdout = _load_json("orchestrator-qwen4-offline30-holdout.json")
+    inkling_pooled = _load_json("orchestrator-inkling-offline60-pooled.json")
+    inkling_dev = _load_json("orchestrator-inkling-offline30.json")
+    inkling_holdout = _load_json("orchestrator-inkling-offline30-holdout.json")
 
     qwen_pareto_cfg = ParetoCallouts(
-        s1_xytext=(0.50, 59.5),
+        s1_xytext=(0.75, 48.6),
         cas06_xytext=(0.15, 92.2),
         flu_only_xytext=(5.15, 93.8),
         flu_dec_xytext=(9.00, 93.8),
         s2_xytext=(9.15, 74.0),
         pre_xytext=(6.25, 64.0),
-        rand_label_pos=(1.55, 68.3, 14.5),
+        rand_label_pos=(2.35, 60.4, 18.3),
         thresh_offsets={
             0.8: (-8, 12, "right"),
             0.7: (-6, -15, "right"),
             0.5: (-8, 12, "right"),
-            0.4: (6, -12, "left"),
+            0.4: (12, 14, "center"),
             0.3: (8, 12, "left"),
         },
     )
     inkling_pareto_cfg = ParetoCallouts(
-        s1_xytext=(0.50, 58.3),
+        s1_xytext=(0.75, 63.2),
         cas06_xytext=(0.15, 85.2),
         flu_only_xytext=(4.65, 93.8),
         flu_dec_xytext=(8.85, 93.8),
         s2_xytext=(9.15, 74.0),
         pre_xytext=(6.35, 64.0),
-        rand_label_pos=(2.10, 64.6, 17.5),
+        rand_label_pos=(2.75, 70.6, 16.0),
         thresh_offsets={
             0.8: (-8, 12, "right"),
             0.7: (-10, 12, "right"),
-            0.5: (8, -16, "left"),
+            0.5: (-6, 13, "right"),
             0.4: (8, -16, "left"),
             0.3: (8, 12, "left"),
         },
@@ -958,13 +974,11 @@ def main() -> None:
     plot_auroc_single(
         qwen_pooled,
         "Qwen4-35B-A3B-FP8",
-        48,
         ASSETS_DIR / "benchmark-signals-qwen4-auroc.png",
     )
     plot_auroc_single(
         inkling_pooled,
         "Inkling-2-Mini",
-        54,
         ASSETS_DIR / "benchmark-signals-inkling-auroc.png",
     )
     plot_splits_single(

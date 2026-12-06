@@ -1,0 +1,1423 @@
+{
+  "decision_model": "vllm-sr/d3",
+  "provider": "vllm_systemone",
+  "summary": {
+    "all": {
+      "attempts": 92,
+      "scored": 92,
+      "failing": 24,
+      "auroc_p_fails": 0.6685,
+      "auroc_recorded_p_fails": 0.5251
+    },
+    "orchestrator-qwen4-offline30.json": {
+      "attempts": 19,
+      "scored": 19,
+      "failing": 5,
+      "auroc_p_fails": 0.4571,
+      "auroc_recorded_p_fails": 0.3857
+    },
+    "orchestrator-qwen4-offline30-holdout.json": {
+      "attempts": 20,
+      "scored": 20,
+      "failing": 4,
+      "auroc_p_fails": 0.7344,
+      "auroc_recorded_p_fails": 0.5781
+    },
+    "orchestrator-inkling-offline30.json": {
+      "attempts": 27,
+      "scored": 27,
+      "failing": 9,
+      "auroc_p_fails": 0.6914,
+      "auroc_recorded_p_fails": 0.5864
+    },
+    "orchestrator-inkling-offline30-holdout.json": {
+      "attempts": 26,
+      "scored": 26,
+      "failing": 6,
+      "auroc_p_fails": 0.7333,
+      "auroc_recorded_p_fails": 0.5583
+    }
+  },
+  "items": [
+    {
+      "report": "orchestrator-qwen4-offline30.json",
+      "task": "sympy__sympy-16792",
+      "resolved": true,
+      "steps": 21,
+      "recorded_p_fails": 0.40733902988987564,
+      "p_fails": 0.07783549940680462,
+      "p_system2": 0.2682882856057747,
+      "score": 3.4148237570375066,
+      "usage": {
+        "input_tokens": 14853,
+        "output_tokens": 0
+      },
+      "seconds": 25.246
+    },
+    {
+      "report": "orchestrator-qwen4-offline30.json",
+      "task": "sphinx-doc__sphinx-9230",
+      "resolved": true,
+      "steps": 17,
+      "recorded_p_fails": 0.4073388191218172,
+      "p_fails": 0.22572548510675702,
+      "p_system2": 0.25846049180149155,
+      "score": 3.3780778451184887,
+      "usage": {
+        "input_tokens": 6483,
+        "output_tokens": 0
+      },
+      "seconds": 25.223
+    },
+    {
+      "report": "orchestrator-qwen4-offline30.json",
+      "task": "django__django-13794",
+      "resolved": false,
+      "steps": 18,
+      "recorded_p_fails": 0.26894543302453805,
+      "p_fails": 0.15171838033946458,
+      "p_system2": 0.2889010656806005,
+      "score": 3.413892358468335,
+      "usage": {
+        "input_tokens": 7914,
+        "output_tokens": 0
+      },
+      "seconds": 25.226
+    },
+    {
+      "report": "orchestrator-qwen4-offline30.json",
+      "task": "astropy__astropy-13236",
+      "resolved": true,
+      "steps": 24,
+      "recorded_p_fails": 0.754917538095385,
+      "p_fails": 0.7127352382659204,
+      "p_system2": 0.44518725011660776,
+      "score": 3.186453588181984,
+      "usage": {
+        "input_tokens": 15039,
+        "output_tokens": 0
+      },
+      "seconds": 28.608
+    },
+    {
+      "report": "orchestrator-qwen4-offline30.json",
+      "task": "django__django-14170",
+      "resolved": false,
+      "steps": 18,
+      "recorded_p_fails": 0.29421840295589685,
+      "p_fails": 0.15367229640446117,
+      "p_system2": 0.13277261470000828,
+      "score": 3.59320498050771,
+      "usage": {
+        "input_tokens": 7803,
+        "output_tokens": 0
+      },
+      "seconds": 15.43
+    },
+    {
+      "report": "orchestrator-qwen4-offline30.json",
+      "task": "sphinx-doc__sphinx-7910",
+      "resolved": true,
+      "steps": 16,
+      "recorded_p_fails": 0.5000042232820013,
+      "p_fails": 0.19250406906540304,
+      "p_system2": 0.479385623985816,
+      "score": 2.7690890347440513,
+      "usage": {
+        "input_tokens": 5919,
+        "output_tokens": 0
+      },
+      "seconds": 15.427
+    },
+    {
+      "report": "orchestrator-qwen4-offline30.json",
+      "task": "django__django-10999",
+      "resolved": false,
+      "steps": 9,
+      "recorded_p_fails": 0.20181545510010934,
+      "p_fails": 0.026142067104556677,
+      "p_system2": 0.043515912295084065,
+      "score": 3.7945685530691,
+      "usage": {
+        "input_tokens": 5805,
+        "output_tokens": 0
+      },
+      "seconds": 15.424
+    },
+    {
+      "report": "orchestrator-qwen4-offline30.json",
+      "task": "django__django-11119",
+      "resolved": true,
+      "steps": 13,
+      "recorded_p_fails": 0.2227030019512156,
+      "p_fails": 0.06033255968571873,
+      "p_system2": 0.1386866273623612,
+      "score": 3.6499998511660396,
+      "usage": {
+        "input_tokens": 4110,
+        "output_tokens": 0
+      },
+      "seconds": 14.69
+    },
+    {
+      "report": "orchestrator-qwen4-offline30.json",
+      "task": "django__django-16255",
+      "resolved": true,
+      "steps": 14,
+      "recorded_p_fails": 0.13296594801828007,
+      "p_fails": 0.01503200717963537,
+      "p_system2": 0.07703064409635302,
+      "score": 3.75813061076064,
+      "usage": {
+        "input_tokens": 6747,
+        "output_tokens": 0
+      },
+      "seconds": 21.693
+    },
+    {
+      "report": "orchestrator-qwen4-offline30.json",
+      "task": "sympy__sympy-18189",
+      "resolved": true,
+      "steps": 15,
+      "recorded_p_fails": 0.6513578563961351,
+      "p_fails": 0.03225475844706933,
+      "p_system2": 0.04699402804528201,
+      "score": 3.717869117480729,
+      "usage": {
+        "input_tokens": 7515,
+        "output_tokens": 0
+      },
+      "seconds": 21.687
+    },
+    {
+      "report": "orchestrator-qwen4-offline30.json",
+      "task": "scikit-learn__scikit-learn-26194",
+      "resolved": false,
+      "steps": 19,
+      "recorded_p_fails": 0.46879501814171265,
+      "p_fails": 0.5976624668791455,
+      "p_system2": 0.6927359765625211,
+      "score": 3.095680120286704,
+      "usage": {
+        "input_tokens": 16470,
+        "output_tokens": 0
+      },
+      "seconds": 21.682
+    },
+    {
+      "report": "orchestrator-qwen4-offline30.json",
+      "task": "django__django-15368",
+      "resolved": true,
+      "steps": 22,
+      "recorded_p_fails": 0.18242766154844933,
+      "p_fails": 0.24213754493002798,
+      "p_system2": 0.5587276930059588,
+      "score": 3.2561110371072015,
+      "usage": {
+        "input_tokens": 7554,
+        "output_tokens": 0
+      },
+      "seconds": 23.898
+    },
+    {
+      "report": "orchestrator-qwen4-offline30.json",
+      "task": "sympy__sympy-15809",
+      "resolved": true,
+      "steps": 11,
+      "recorded_p_fails": 0.731060815143251,
+      "p_fails": 0.5403781868341606,
+      "p_system2": 0.1779584255072672,
+      "score": 3.4372625251060738,
+      "usage": {
+        "input_tokens": 14391,
+        "output_tokens": 0
+      },
+      "seconds": 24.818
+    },
+    {
+      "report": "orchestrator-qwen4-offline30.json",
+      "task": "astropy__astropy-14182",
+      "resolved": true,
+      "steps": 17,
+      "recorded_p_fails": 0.7310609180971542,
+      "p_fails": 0.5331240211472171,
+      "p_system2": 0.6438481830098373,
+      "score": 2.899120116942605,
+      "usage": {
+        "input_tokens": 5157,
+        "output_tokens": 0
+      },
+      "seconds": 24.816
+    },
+    {
+      "report": "orchestrator-qwen4-offline30.json",
+      "task": "django__django-11490",
+      "resolved": true,
+      "steps": 31,
+      "recorded_p_fails": 0.5926705331689036,
+      "p_fails": 0.25160531989851415,
+      "p_system2": 0.3672787017553345,
+      "score": 3.139678226270402,
+      "usage": {
+        "input_tokens": 12423,
+        "output_tokens": 0
+      },
+      "seconds": 24.814
+    },
+    {
+      "report": "orchestrator-qwen4-offline30.json",
+      "task": "django__django-16502",
+      "resolved": false,
+      "steps": 21,
+      "recorded_p_fails": 0.5000047915638826,
+      "p_fails": 0.12169645739008579,
+      "p_system2": 0.20827468258992327,
+      "score": 3.5406863681846534,
+      "usage": {
+        "input_tokens": 7641,
+        "output_tokens": 0
+      },
+      "seconds": 24.848
+    },
+    {
+      "report": "orchestrator-qwen4-offline30.json",
+      "task": "django__django-9296",
+      "resolved": true,
+      "steps": 6,
+      "recorded_p_fails": 0.2689455754824174,
+      "p_fails": 0.07280674029428395,
+      "p_system2": 0.09398207897692959,
+      "score": 3.6223927246009384,
+      "usage": {
+        "input_tokens": 5634,
+        "output_tokens": 0
+      },
+      "seconds": 17.84
+    },
+    {
+      "report": "orchestrator-qwen4-offline30.json",
+      "task": "django__django-13109",
+      "resolved": true,
+      "steps": 14,
+      "recorded_p_fails": 0.4687950346192338,
+      "p_fails": 0.46928178534937176,
+      "p_system2": 0.32383537573844307,
+      "score": 3.579553252029762,
+      "usage": {
+        "input_tokens": 7164,
+        "output_tokens": 0
+      },
+      "seconds": 17.842
+    },
+    {
+      "report": "orchestrator-qwen4-offline30.json",
+      "task": "django__django-15277",
+      "resolved": true,
+      "steps": 15,
+      "recorded_p_fails": 0.22270286363394212,
+      "p_fails": 0.037748508129673584,
+      "p_system2": 0.015053993945200501,
+      "score": 3.8340371652712615,
+      "usage": {
+        "input_tokens": 8268,
+        "output_tokens": 0
+      },
+      "seconds": 17.839
+    },
+    {
+      "report": "orchestrator-qwen4-offline30-holdout.json",
+      "task": "astropy__astropy-8707",
+      "resolved": true,
+      "steps": 17,
+      "recorded_p_fails": 0.32082568781699455,
+      "p_fails": 0.038600454281091066,
+      "p_system2": 0.08071720965667631,
+      "score": 3.6007627038580097,
+      "usage": {
+        "input_tokens": 11940,
+        "output_tokens": 0
+      },
+      "seconds": 20.562
+    },
+    {
+      "report": "orchestrator-qwen4-offline30-holdout.json",
+      "task": "sphinx-doc__sphinx-7590",
+      "resolved": false,
+      "steps": 29,
+      "recorded_p_fails": 0.5312137601974828,
+      "p_fails": 0.286001149789298,
+      "p_system2": 0.26883062108554406,
+      "score": 3.288730678178725,
+      "usage": {
+        "input_tokens": 14445,
+        "output_tokens": 0
+      },
+      "seconds": 23.961
+    },
+    {
+      "report": "orchestrator-qwen4-offline30-holdout.json",
+      "task": "pytest-dev__pytest-8399",
+      "resolved": true,
+      "steps": 12,
+      "recorded_p_fails": 0.40733876788411166,
+      "p_fails": 0.22511104070557764,
+      "p_system2": 0.1494755989113925,
+      "score": 3.518576844371491,
+      "usage": {
+        "input_tokens": 6312,
+        "output_tokens": 0
+      },
+      "seconds": 23.955
+    },
+    {
+      "report": "orchestrator-qwen4-offline30-holdout.json",
+      "task": "django__django-16333",
+      "resolved": true,
+      "steps": 15,
+      "recorded_p_fails": 0.3208249603653527,
+      "p_fails": 0.025258997028600412,
+      "p_system2": 0.07704902080220169,
+      "score": 3.6535368142772073,
+      "usage": {
+        "input_tokens": 5574,
+        "output_tokens": 0
+      },
+      "seconds": 23.962
+    },
+    {
+      "report": "orchestrator-qwen4-offline30-holdout.json",
+      "task": "django__django-14752",
+      "resolved": true,
+      "steps": 10,
+      "recorded_p_fails": 0.16451852581281698,
+      "p_fails": 0.014045403489710853,
+      "p_system2": 0.047585105908934555,
+      "score": 3.693331276767532,
+      "usage": {
+        "input_tokens": 6630,
+        "output_tokens": 0
+      },
+      "seconds": 20.538
+    },
+    {
+      "report": "orchestrator-qwen4-offline30-holdout.json",
+      "task": "sympy__sympy-20590",
+      "resolved": true,
+      "steps": 17,
+      "recorded_p_fails": 0.40733857979052623,
+      "p_fails": 0.1273365938472855,
+      "p_system2": 0.15070014342982543,
+      "score": 3.5582550266667923,
+      "usage": {
+        "input_tokens": 3693,
+        "output_tokens": 0
+      },
+      "seconds": 18.294
+    },
+    {
+      "report": "orchestrator-qwen4-offline30-holdout.json",
+      "task": "astropy__astropy-14508",
+      "resolved": true,
+      "steps": 15,
+      "recorded_p_fails": 0.5312138361149819,
+      "p_fails": 0.4429522667465788,
+      "p_system2": 0.5251521773062495,
+      "score": 3.032690314917247,
+      "usage": {
+        "input_tokens": 8208,
+        "output_tokens": 0
+      },
+      "seconds": 18.3
+    },
+    {
+      "report": "orchestrator-qwen4-offline30-holdout.json",
+      "task": "sympy__sympy-19783",
+      "resolved": true,
+      "steps": 19,
+      "recorded_p_fails": 0.5000051303706217,
+      "p_fails": 0.14932992321019384,
+      "p_system2": 0.2363914062272962,
+      "score": 3.4737657651013842,
+      "usage": {
+        "input_tokens": 10983,
+        "output_tokens": 0
+      },
+      "seconds": 18.288
+    },
+    {
+      "report": "orchestrator-qwen4-offline30-holdout.json",
+      "task": "django__django-14238",
+      "resolved": true,
+      "steps": 14,
+      "recorded_p_fails": 0.4073379670581448,
+      "p_fails": 0.07043473776368805,
+      "p_system2": 0.11536383475492794,
+      "score": 3.6583136409297534,
+      "usage": {
+        "input_tokens": 6690,
+        "output_tokens": 0
+      },
+      "seconds": 18.358
+    },
+    {
+      "report": "orchestrator-qwen4-offline30-holdout.json",
+      "task": "django__django-13925",
+      "resolved": true,
+      "steps": 20,
+      "recorded_p_fails": 0.6513579083160658,
+      "p_fails": 0.1585486877698585,
+      "p_system2": 0.24181288230465045,
+      "score": 3.486707858018863,
+      "usage": {
+        "input_tokens": 8772,
+        "output_tokens": 0
+      },
+      "seconds": 18.815
+    },
+    {
+      "report": "orchestrator-qwen4-offline30-holdout.json",
+      "task": "django__django-15467",
+      "resolved": true,
+      "steps": 13,
+      "recorded_p_fails": 0.34865029770548206,
+      "p_fails": 0.04402868384795029,
+      "p_system2": 0.09269876674942518,
+      "score": 3.6040438654394773,
+      "usage": {
+        "input_tokens": 6570,
+        "output_tokens": 0
+      },
+      "seconds": 18.809
+    },
+    {
+      "report": "orchestrator-qwen4-offline30-holdout.json",
+      "task": "django__django-16100",
+      "resolved": true,
+      "steps": 13,
+      "recorded_p_fails": 0.40733742767498143,
+      "p_fails": 0.10587576991498317,
+      "p_system2": 0.19938973730728635,
+      "score": 3.457046511863406,
+      "usage": {
+        "input_tokens": 8274,
+        "output_tokens": 0
+      },
+      "seconds": 18.803
+    },
+    {
+      "report": "orchestrator-qwen4-offline30-holdout.json",
+      "task": "django__django-16256",
+      "resolved": false,
+      "steps": 33,
+      "recorded_p_fails": 0.4378285131997678,
+      "p_fails": 0.0772671350681166,
+      "p_system2": 0.09175805407887974,
+      "score": 3.6144229718081027,
+      "usage": {
+        "input_tokens": 15129,
+        "output_tokens": 0
+      },
+      "seconds": 24.105
+    },
+    {
+      "report": "orchestrator-qwen4-offline30-holdout.json",
+      "task": "django__django-14534",
+      "resolved": false,
+      "steps": 18,
+      "recorded_p_fails": 0.245087668258431,
+      "p_fails": 0.1804272688567711,
+      "p_system2": 0.22963760348215778,
+      "score": 3.4750873979768855,
+      "usage": {
+        "input_tokens": 4638,
+        "output_tokens": 0
+      },
+      "seconds": 25.169
+    },
+    {
+      "report": "orchestrator-qwen4-offline30-holdout.json",
+      "task": "astropy__astropy-14309",
+      "resolved": true,
+      "steps": 13,
+      "recorded_p_fails": 0.2227035625084116,
+      "p_fails": 0.025576334827850322,
+      "p_system2": 0.046472058821139244,
+      "score": 3.7482560644572915,
+      "usage": {
+        "input_tokens": 14142,
+        "output_tokens": 0
+      },
+      "seconds": 25.166
+    },
+    {
+      "report": "orchestrator-qwen4-offline30-holdout.json",
+      "task": "django__django-16642",
+      "resolved": false,
+      "steps": 19,
+      "recorded_p_fails": 0.5000049154210283,
+      "p_fails": 0.09830733620629332,
+      "p_system2": 0.10743198959491572,
+      "score": 3.500899849014453,
+      "usage": {
+        "input_tokens": 6288,
+        "output_tokens": 0
+      },
+      "seconds": 25.163
+    },
+    {
+      "report": "orchestrator-qwen4-offline30-holdout.json",
+      "task": "django__django-11451",
+      "resolved": true,
+      "steps": 15,
+      "recorded_p_fails": 0.5312136568151093,
+      "p_fails": 0.13283675681079574,
+      "p_system2": 0.11027478661924016,
+      "score": 3.6793199162419548,
+      "usage": {
+        "input_tokens": 12120,
+        "output_tokens": 0
+      },
+      "seconds": 23.367
+    },
+    {
+      "report": "orchestrator-qwen4-offline30-holdout.json",
+      "task": "astropy__astropy-14539",
+      "resolved": true,
+      "steps": 17,
+      "recorded_p_fails": 0.6513578036439192,
+      "p_fails": 0.05802375861626232,
+      "p_system2": 0.15145382453275316,
+      "score": 3.5214940891292903,
+      "usage": {
+        "input_tokens": 8322,
+        "output_tokens": 0
+      },
+      "seconds": 20.512
+    },
+    {
+      "report": "orchestrator-qwen4-offline30-holdout.json",
+      "task": "django__django-16429",
+      "resolved": true,
+      "steps": 8,
+      "recorded_p_fails": 0.37754544369229087,
+      "p_fails": 0.031020933057376743,
+      "p_system2": 0.07871842600272196,
+      "score": 3.728414881774251,
+      "usage": {
+        "input_tokens": 5907,
+        "output_tokens": 0
+      },
+      "seconds": 20.509
+    },
+    {
+      "report": "orchestrator-qwen4-offline30-holdout.json",
+      "task": "django__django-11880",
+      "resolved": true,
+      "steps": 11,
+      "recorded_p_fails": 0.3775461192705728,
+      "p_fails": 0.023337441109464292,
+      "p_system2": 0.07339184390229317,
+      "score": 3.622161395061598,
+      "usage": {
+        "input_tokens": 6459,
+        "output_tokens": 0
+      },
+      "seconds": 20.506
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "sympy__sympy-16792",
+      "resolved": true,
+      "steps": 29,
+      "recorded_p_fails": 0.3775457503398782,
+      "p_fails": 0.07709481050904211,
+      "p_system2": 0.27327314964329136,
+      "score": 3.375344944866712,
+      "usage": {
+        "input_tokens": 14448,
+        "output_tokens": 0
+      },
+      "seconds": 21.948
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "sphinx-doc__sphinx-9230",
+      "resolved": true,
+      "steps": 21,
+      "recorded_p_fails": 0.40733913071725275,
+      "p_fails": 0.23142554572216914,
+      "p_system2": 0.2646127076255184,
+      "score": 3.381586357711847,
+      "usage": {
+        "input_tokens": 6483,
+        "output_tokens": 0
+      },
+      "seconds": 21.561
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "sympy__sympy-22456",
+      "resolved": true,
+      "steps": 16,
+      "recorded_p_fails": 0.5312134570830518,
+      "p_fails": 0.2614553927025064,
+      "p_system2": 0.5046709609140484,
+      "score": 2.787734831040491,
+      "usage": {
+        "input_tokens": 5643,
+        "output_tokens": 0
+      },
+      "seconds": 21.561
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "django__django-13794",
+      "resolved": false,
+      "steps": 25,
+      "recorded_p_fails": 0.8175758835396048,
+      "p_fails": 0.7226551003162456,
+      "p_system2": 0.8666416664401014,
+      "score": 2.2832758608943386,
+      "usage": {
+        "input_tokens": 7989,
+        "output_tokens": 0
+      },
+      "seconds": 21.558
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "astropy__astropy-13236",
+      "resolved": false,
+      "steps": 13,
+      "recorded_p_fails": 0.43782803725130925,
+      "p_fails": 0.6463017390935397,
+      "p_system2": 0.3646169207340429,
+      "score": 2.773943558583373,
+      "usage": {
+        "input_tokens": 8211,
+        "output_tokens": 0
+      },
+      "seconds": 17.688
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "django__django-14170",
+      "resolved": false,
+      "steps": 23,
+      "recorded_p_fails": 0.09535038893945347,
+      "p_fails": 0.2841150970711288,
+      "p_system2": 0.36004153675275224,
+      "score": 3.29298204933,
+      "usage": {
+        "input_tokens": 7122,
+        "output_tokens": 0
+      },
+      "seconds": 17.134
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "sphinx-doc__sphinx-7910",
+      "resolved": true,
+      "steps": 16,
+      "recorded_p_fails": 0.3486495437776173,
+      "p_fails": 0.04667757569460829,
+      "p_system2": 0.1193516948119132,
+      "score": 3.395468564220727,
+      "usage": {
+        "input_tokens": 6327,
+        "output_tokens": 0
+      },
+      "seconds": 17.13
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "django__django-10999",
+      "resolved": false,
+      "steps": 11,
+      "recorded_p_fails": 0.18242776693257928,
+      "p_fails": 0.02270851685592535,
+      "p_system2": 0.04612826710526604,
+      "score": 3.8020745011848818,
+      "usage": {
+        "input_tokens": 5808,
+        "output_tokens": 0
+      },
+      "seconds": 17.127
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "django__django-11119",
+      "resolved": true,
+      "steps": 12,
+      "recorded_p_fails": 0.22270295041741642,
+      "p_fails": 0.06129600562478312,
+      "p_system2": 0.14057607650198167,
+      "score": 3.6348905137198897,
+      "usage": {
+        "input_tokens": 4110,
+        "output_tokens": 0
+      },
+      "seconds": 14.489
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "sympy__sympy-16597",
+      "resolved": false,
+      "steps": 19,
+      "recorded_p_fails": 0.5926707202487344,
+      "p_fails": 0.11415213619832162,
+      "p_system2": 0.1505000737089178,
+      "score": 3.5655372790498374,
+      "usage": {
+        "input_tokens": 5694,
+        "output_tokens": 0
+      },
+      "seconds": 14.89
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "django__django-16255",
+      "resolved": true,
+      "steps": 6,
+      "recorded_p_fails": 0.13296579984458148,
+      "p_fails": 0.015817129410445573,
+      "p_system2": 0.07590138035785074,
+      "score": 3.7612653025461618,
+      "usage": {
+        "input_tokens": 6744,
+        "output_tokens": 0
+      },
+      "seconds": 14.886
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "sympy__sympy-18189",
+      "resolved": true,
+      "steps": 12,
+      "recorded_p_fails": 0.6513582715973929,
+      "p_fails": 0.03270352981869863,
+      "p_system2": 0.04753685103500589,
+      "score": 3.717909466100784,
+      "usage": {
+        "input_tokens": 7515,
+        "output_tokens": 0
+      },
+      "seconds": 14.882
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "scikit-learn__scikit-learn-26194",
+      "resolved": false,
+      "steps": 14,
+      "recorded_p_fails": 0.5926702615295403,
+      "p_fails": 0.6275774956288367,
+      "p_system2": 0.6058040541988453,
+      "score": 3.195645203235982,
+      "usage": {
+        "input_tokens": 11064,
+        "output_tokens": 0
+      },
+      "seconds": 19.179
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "django__django-15368",
+      "resolved": true,
+      "steps": 13,
+      "recorded_p_fails": 0.24508859383891374,
+      "p_fails": 0.13362043355767328,
+      "p_system2": 0.170864791586144,
+      "score": 3.621748311147172,
+      "usage": {
+        "input_tokens": 11055,
+        "output_tokens": 0
+      },
+      "seconds": 24.371
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "django__django-14349",
+      "resolved": true,
+      "steps": 10,
+      "recorded_p_fails": 0.14804866644442805,
+      "p_fails": 0.05233377517119683,
+      "p_system2": 0.07354615359159929,
+      "score": 3.6404712413533273,
+      "usage": {
+        "input_tokens": 8985,
+        "output_tokens": 0
+      },
+      "seconds": 24.367
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "django__django-13964",
+      "resolved": true,
+      "steps": 45,
+      "recorded_p_fails": 0.5621802499744782,
+      "p_fails": 0.30237478748599905,
+      "p_system2": 0.36365637656715094,
+      "score": 3.237782844789104,
+      "usage": {
+        "input_tokens": 8100,
+        "output_tokens": 0
+      },
+      "seconds": 24.376
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "sympy__sympy-15809",
+      "resolved": true,
+      "steps": 9,
+      "recorded_p_fails": 0.5621793743455407,
+      "p_fails": 0.5631794888210175,
+      "p_system2": 0.34221959095108034,
+      "score": 3.300863458463009,
+      "usage": {
+        "input_tokens": 6003,
+        "output_tokens": 0
+      },
+      "seconds": 21.239
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "astropy__astropy-14182",
+      "resolved": false,
+      "steps": 12,
+      "recorded_p_fails": 0.6513580583548852,
+      "p_fails": 0.30381369161366845,
+      "p_system2": 0.4989957822951029,
+      "score": 3.140300800256318,
+      "usage": {
+        "input_tokens": 4815,
+        "output_tokens": 0
+      },
+      "seconds": 16.188
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "django__django-13112",
+      "resolved": true,
+      "steps": 38,
+      "recorded_p_fails": 0.7057880708970284,
+      "p_fails": 0.1582250270403015,
+      "p_system2": 0.2616073459076979,
+      "score": 3.339178868089636,
+      "usage": {
+        "input_tokens": 7785,
+        "output_tokens": 0
+      },
+      "seconds": 16.189
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "django__django-11490",
+      "resolved": true,
+      "steps": 26,
+      "recorded_p_fails": 0.5926699932922551,
+      "p_fails": 0.0857018810061401,
+      "p_system2": 0.14283588819968882,
+      "score": 3.536836338208213,
+      "usage": {
+        "input_tokens": 7542,
+        "output_tokens": 0
+      },
+      "seconds": 16.188
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "django__django-16502",
+      "resolved": false,
+      "steps": 27,
+      "recorded_p_fails": 0.26894591885653324,
+      "p_fails": 0.06604089520587997,
+      "p_system2": 0.13309908952581168,
+      "score": 3.6384170161782983,
+      "usage": {
+        "input_tokens": 10743,
+        "output_tokens": 0
+      },
+      "seconds": 19.09
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "django__django-9296",
+      "resolved": true,
+      "steps": 18,
+      "recorded_p_fails": 0.18242833180718776,
+      "p_fails": 0.07683586785904113,
+      "p_system2": 0.10600241006001515,
+      "score": 3.631781958897229,
+      "usage": {
+        "input_tokens": 5643,
+        "output_tokens": 0
+      },
+      "seconds": 19.667
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "django__django-13109",
+      "resolved": true,
+      "steps": 14,
+      "recorded_p_fails": 0.3775460937983258,
+      "p_fails": 0.46928178534937176,
+      "p_system2": 0.32383537573844307,
+      "score": 3.579553252029762,
+      "usage": {
+        "input_tokens": 7164,
+        "output_tokens": 0
+      },
+      "seconds": 19.667
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "django__django-15277",
+      "resolved": true,
+      "steps": 12,
+      "recorded_p_fails": 0.20181624715153573,
+      "p_fails": 0.03886783549700718,
+      "p_system2": 0.015028477551331628,
+      "score": 3.83085482678264,
+      "usage": {
+        "input_tokens": 8268,
+        "output_tokens": 0
+      },
+      "seconds": 19.667
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "scikit-learn__scikit-learn-25102",
+      "resolved": false,
+      "steps": 29,
+      "recorded_p_fails": 0.5621799026917571,
+      "p_fails": 0.249235007752668,
+      "p_system2": 0.2695540613908159,
+      "score": 3.508486083210486,
+      "usage": {
+        "input_tokens": 22308,
+        "output_tokens": 0
+      },
+      "seconds": 27.184
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "django__django-12754",
+      "resolved": true,
+      "steps": 37,
+      "recorded_p_fails": 0.6513577170832457,
+      "p_fails": 0.14006345049126184,
+      "p_system2": 0.1976915025791379,
+      "score": 3.3580734894368613,
+      "usage": {
+        "input_tokens": 6876,
+        "output_tokens": 0
+      },
+      "seconds": 28.793
+    },
+    {
+      "report": "orchestrator-inkling-offline30.json",
+      "task": "pytest-dev__pytest-6197",
+      "resolved": true,
+      "steps": 34,
+      "recorded_p_fails": 0.5312145138877853,
+      "p_fails": 0.3729743392715962,
+      "p_system2": 0.6025257776111163,
+      "score": 3.203506043584094,
+      "usage": {
+        "input_tokens": 12972,
+        "output_tokens": 0
+      },
+      "seconds": 28.793
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "django__django-11477",
+      "resolved": false,
+      "steps": 26,
+      "recorded_p_fails": 0.16451806957107695,
+      "p_fails": 0.0670283110438622,
+      "p_system2": 0.2470302322725327,
+      "score": 3.418243432226178,
+      "usage": {
+        "input_tokens": 3741,
+        "output_tokens": 0
+      },
+      "seconds": 28.788
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "astropy__astropy-8707",
+      "resolved": true,
+      "steps": 17,
+      "recorded_p_fails": 0.5312150327862581,
+      "p_fails": 0.030331276432174568,
+      "p_system2": 0.05183679448761548,
+      "score": 3.64234486074283,
+      "usage": {
+        "input_tokens": 12069,
+        "output_tokens": 0
+      },
+      "seconds": 22.372
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "sphinx-doc__sphinx-7590",
+      "resolved": false,
+      "steps": 34,
+      "recorded_p_fails": 0.6791821378810725,
+      "p_fails": 0.1964120876739701,
+      "p_system2": 0.2878100375507711,
+      "score": 3.318641417405028,
+      "usage": {
+        "input_tokens": 13239,
+        "output_tokens": 0
+      },
+      "seconds": 27.994
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "pytest-dev__pytest-8399",
+      "resolved": true,
+      "steps": 15,
+      "recorded_p_fails": 0.37754616156760196,
+      "p_fails": 0.22834045206725118,
+      "p_system2": 0.07316789030981262,
+      "score": 3.7329119880840667,
+      "usage": {
+        "input_tokens": 13533,
+        "output_tokens": 0
+      },
+      "seconds": 27.988
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "django__django-16333",
+      "resolved": true,
+      "steps": 16,
+      "recorded_p_fails": 0.377545225096384,
+      "p_fails": 0.02502588137047372,
+      "p_system2": 0.07468886858852992,
+      "score": 3.656238273953491,
+      "usage": {
+        "input_tokens": 5574,
+        "output_tokens": 0
+      },
+      "seconds": 27.995
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "django__django-14752",
+      "resolved": true,
+      "steps": 12,
+      "recorded_p_fails": 0.1824274109615471,
+      "p_fails": 0.014934706062793799,
+      "p_system2": 0.0681644348410728,
+      "score": 3.698676976179266,
+      "usage": {
+        "input_tokens": 6606,
+        "output_tokens": 0
+      },
+      "seconds": 24.351
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "sympy__sympy-20590",
+      "resolved": true,
+      "steps": 17,
+      "recorded_p_fails": 0.5000041788487382,
+      "p_fails": 0.1273365938472855,
+      "p_system2": 0.15070014342982543,
+      "score": 3.5582550266667923,
+      "usage": {
+        "input_tokens": 3693,
+        "output_tokens": 0
+      },
+      "seconds": 15.736
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "django__django-16901",
+      "resolved": true,
+      "steps": 23,
+      "recorded_p_fails": 0.8175758100134769,
+      "p_fails": 0.30422736085992347,
+      "p_system2": 0.18354345481949244,
+      "score": 3.61496113779603,
+      "usage": {
+        "input_tokens": 7221,
+        "output_tokens": 0
+      },
+      "seconds": 15.738
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "astropy__astropy-14508",
+      "resolved": true,
+      "steps": 17,
+      "recorded_p_fails": 0.5000041810512682,
+      "p_fails": 0.25903776454770355,
+      "p_system2": 0.38871886284103135,
+      "score": 3.2520877964594863,
+      "usage": {
+        "input_tokens": 7941,
+        "output_tokens": 0
+      },
+      "seconds": 15.72
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "sympy__sympy-19783",
+      "resolved": true,
+      "steps": 23,
+      "recorded_p_fails": 0.622462813480283,
+      "p_fails": 0.14700842490242652,
+      "p_system2": 0.29100919953266097,
+      "score": 3.3825273599241186,
+      "usage": {
+        "input_tokens": 8502,
+        "output_tokens": 0
+      },
+      "seconds": 17.005
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "django__django-14238",
+      "resolved": true,
+      "steps": 17,
+      "recorded_p_fails": 0.4687951324981863,
+      "p_fails": 0.042423970022709076,
+      "p_system2": 0.07584567887355692,
+      "score": 3.7054085259711647,
+      "usage": {
+        "input_tokens": 6672,
+        "output_tokens": 0
+      },
+      "seconds": 20.979
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "django__django-13925",
+      "resolved": true,
+      "steps": 26,
+      "recorded_p_fails": 0.5000047180818317,
+      "p_fails": 0.08614530157293353,
+      "p_system2": 0.14035845622075854,
+      "score": 3.5105963979516925,
+      "usage": {
+        "input_tokens": 8796,
+        "output_tokens": 0
+      },
+      "seconds": 20.973
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "sympy__sympy-18698",
+      "resolved": false,
+      "steps": 48,
+      "recorded_p_fails": 0.46879456960222654,
+      "p_fails": 0.5621581917243832,
+      "p_system2": 0.5778034182270598,
+      "score": 2.7253080797679883,
+      "usage": {
+        "input_tokens": 9594,
+        "output_tokens": 0
+      },
+      "seconds": 20.979
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "pylint-dev__pylint-4661",
+      "resolved": false,
+      "steps": 19,
+      "recorded_p_fails": 0.6513579714355491,
+      "p_fails": 0.14632605612562147,
+      "p_system2": 0.07802669516621538,
+      "score": 3.5832224925822107,
+      "usage": {
+        "input_tokens": 13899,
+        "output_tokens": 0
+      },
+      "seconds": 24.337
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "django__django-15467",
+      "resolved": true,
+      "steps": 13,
+      "recorded_p_fails": 0.4378278503056836,
+      "p_fails": 0.06784438601338767,
+      "p_system2": 0.1440113691710048,
+      "score": 3.56772500833308,
+      "usage": {
+        "input_tokens": 6591,
+        "output_tokens": 0
+      },
+      "seconds": 22.259
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "sympy__sympy-13551",
+      "resolved": true,
+      "steps": 21,
+      "recorded_p_fails": 0.7549171108592589,
+      "p_fails": 0.5857700661996814,
+      "p_system2": 0.5220734556127888,
+      "score": 3.0024893951867644,
+      "usage": {
+        "input_tokens": 6990,
+        "output_tokens": 0
+      },
+      "seconds": 22.253
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "django__django-16100",
+      "resolved": true,
+      "steps": 20,
+      "recorded_p_fails": 0.40733765332847466,
+      "p_fails": 0.12587490751907943,
+      "p_system2": 0.25335428246014846,
+      "score": 3.4418025562563774,
+      "usage": {
+        "input_tokens": 8256,
+        "output_tokens": 0
+      },
+      "seconds": 22.248
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "django__django-14534",
+      "resolved": false,
+      "steps": 33,
+      "recorded_p_fails": 0.34864898893193613,
+      "p_fails": 0.3513506201485901,
+      "p_system2": 0.3241557916269919,
+      "score": 3.3429621413009714,
+      "usage": {
+        "input_tokens": 4578,
+        "output_tokens": 0
+      },
+      "seconds": 16.461
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "astropy__astropy-14309",
+      "resolved": true,
+      "steps": 10,
+      "recorded_p_fails": 0.24508855037213997,
+      "p_fails": 0.026599600990558758,
+      "p_system2": 0.04200840297464425,
+      "score": 3.7680874207420936,
+      "usage": {
+        "input_tokens": 17898,
+        "output_tokens": 0
+      },
+      "seconds": 20.851
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "django__django-16642",
+      "resolved": false,
+      "steps": 16,
+      "recorded_p_fails": 0.7773017922659434,
+      "p_fails": 0.19843782860271691,
+      "p_system2": 0.2592545494736588,
+      "score": 3.312625640789449,
+      "usage": {
+        "input_tokens": 5937,
+        "output_tokens": 0
+      },
+      "seconds": 20.845
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "django__django-13449",
+      "resolved": true,
+      "steps": 28,
+      "recorded_p_fails": 0.37754499692344584,
+      "p_fails": 0.3627114675402484,
+      "p_system2": 0.6955939571777019,
+      "score": 2.9622142855484244,
+      "usage": {
+        "input_tokens": 14538,
+        "output_tokens": 0
+      },
+      "seconds": 30.825
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "django__django-11451",
+      "resolved": true,
+      "steps": 11,
+      "recorded_p_fails": 0.5312137086886604,
+      "p_fails": 0.11620692126118959,
+      "p_system2": 0.07959617956880825,
+      "score": 3.680541552132189,
+      "usage": {
+        "input_tokens": 6183,
+        "output_tokens": 0
+      },
+      "seconds": 27.838
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "astropy__astropy-14539",
+      "resolved": true,
+      "steps": 22,
+      "recorded_p_fails": 0.5621798482012259,
+      "p_fails": 0.14646310644913765,
+      "p_system2": 0.3803796842414615,
+      "score": 3.3169264681807666,
+      "usage": {
+        "input_tokens": 12249,
+        "output_tokens": 0
+      },
+      "seconds": 21.245
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "django__django-16429",
+      "resolved": true,
+      "steps": 6,
+      "recorded_p_fails": 0.3486492471385513,
+      "p_fails": 0.03102517592811908,
+      "p_system2": 0.0821989602272973,
+      "score": 3.7222647718294217,
+      "usage": {
+        "input_tokens": 5907,
+        "output_tokens": 0
+      },
+      "seconds": 21.239
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "django__django-11880",
+      "resolved": true,
+      "steps": 15,
+      "recorded_p_fails": 0.29421894942481114,
+      "p_fails": 0.02118012534905068,
+      "p_system2": 0.06569720784536945,
+      "score": 3.6909730972853,
+      "usage": {
+        "input_tokens": 6450,
+        "output_tokens": 0
+      },
+      "seconds": 21.525
+    },
+    {
+      "report": "orchestrator-inkling-offline30-holdout.json",
+      "task": "django__django-15525",
+      "resolved": true,
+      "steps": 31,
+      "recorded_p_fails": 0.5000038052888484,
+      "p_fails": 0.055583609554209455,
+      "p_system2": 0.1250871943187589,
+      "score": 3.4199041687684515,
+      "usage": {
+        "input_tokens": 10173,
+        "output_tokens": 0
+      },
+      "seconds": 21.519
+    }
+  ]
+}
