@@ -67,7 +67,7 @@ jobs:
           EXPECTED_VERSION: ${{ needs.meta.outputs.version }}
         run: |
           set -euo pipefail
-          uv sync --extra dev
+          uv sync --locked --extra dev
           uv run python -c "
           import s2gate, os, tomllib
           from pathlib import Path
@@ -78,11 +78,12 @@ jobs:
           print(f'Verified release version {expected}')
           "
 
-      - name: Run Ruff and pytest checks
+      - name: Run Ruff, mypy, and pytest checks
         shell: bash
         run: |
           set -euo pipefail
           uv run ruff check src tests evals
+          uv run mypy
           uv run pytest -v
 
       - name: Build Python wheel & slim sdist
@@ -90,6 +91,13 @@ jobs:
         run: |
           set -euo pipefail
           uv build --out-dir dist
+          uv run python -c "
+          import glob, zipfile
+          wheels = glob.glob('dist/*.whl')
+          assert wheels, 'no wheel built'
+          with zipfile.ZipFile(wheels[0]) as zf:
+              assert 's2gate/py.typed' in zf.namelist(), 'py.typed missing from wheel'
+          "
           mkdir -p release-assets
           cp dist/*.whl dist/*.tar.gz release-assets/
 
