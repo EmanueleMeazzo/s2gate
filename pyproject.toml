@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "s2gate"
-version = "0.5.0"
+version = "0.6.0"
 description = "System 1 -> Decision Model -> System 2 coding orchestrator that cuts frontier API spend by routing easy tasks locally."
 readme = "README.md"
 requires-python = ">=3.11"
