@@ -243,6 +243,33 @@ An experiment injecting local execution signals (`tokens_out`, step ratio, tool-
 
 * SWE-bench Pro reports & 4-way rescores (`n = 136`): [orchestrator-qwen4-pro136.json](results/orchestrator-qwen4-pro136.json) · [orchestrator-inkling-pro136.json](results/orchestrator-inkling-pro136.json) · [rescore-pro-d3.json](results/rescore-pro-d3.json) · [rescore-pro-luna.json](results/rescore-pro-luna.json) · [rescore-pro-jev.json](results/rescore-pro-jev.json)
 
+### Live mid-run abort replay ($0 trajectory simulation, `n = 136`)
+
+Replaying per-turn timestamps and token counts across all `272` saved SWE-bench Pro trajectories (`0` missing sessions via [analyze_abort.py](analyze_abort.py)) measures how much local GPU time `System1Guard` / `TokenCapProxy` saves when aborting mid-run instead of letting over-budget runs finish:
+
+| Rule | Qwen4 Solved / Cloud USD (Saved) | Qwen4 Local Time (Saved) | Inkling Solved / Cloud USD (Saved) | Inkling Local Time (Saved) |
+| :--- | ---: | ---: | ---: | ---: |
+| Baseline (no abort, `auto_escalate_only`) | `124/136` · `$25.32` (58.3%) | `549.8 min` (–) | `119/136` · `$22.23` (63.4%) | `479.1 min` (–) |
+| Live abort `max_output_tokens = 4500` | `128/136` · `$48.92` (19.5%) | `366.9 min` (**-33.3%**) | `130/136` · `$45.75` (24.7%) | `311.2 min` (**-35.0%**) |
+| Live abort `max_output_tokens = 6000` | `128/136` · `$42.29` (30.4%) | `430.6 min` (-21.7%) | `127/136` · `$42.60` (29.9%) | `367.9 min` (-23.2%) |
+| Live abort `max_seconds = 180` | `128/136` · `$47.88` (21.2%) | `329.7 min` (**-40.0%**) | `127/136` · `$40.33` (33.7%) | `316.2 min` (**-34.0%**) |
+| Live abort `max_seconds = 240` | `128/136` · `$40.54` (33.3%) | `398.4 min` (**-27.5%**) | `122/136` · `$33.30` (45.2%) | `366.2 min` (-23.6%) |
+| Live abort `max_steps = 20` | `127/136` · `$41.75` (31.3%) | `477.7 min` (-13.1%) | `126/136` · `$38.08` (37.4%) | `390.6 min` (-18.5%) |
+
+Full token, wall-clock, and step sweeps: [abort-pro136.json](results/abort-pro136.json).
+
+### Decision-model optimization strategies (`Jev` and `vllm-sr/d3`)
+
+Four ways to extract more accuracy and savings from the decision model were benchmarked across SWE-bench Verified and SWE-bench Pro ([decision-opt-summary.json](results/decision-opt-summary.json), [experiment_decision.py](experiment_decision.py)):
+
+| Experiment | Outcome | Hosted `jev-latest` | Self-hosted `vllm-sr/d3` | Action in `s2gate` |
+| :--- | :--- | :--- | :--- | :--- |
+| Frozen `score5` / `blend` / `hybrid` (`risk_mode`) | **Shipped** (`$0` extra calls) | `score5_risk` reaches `0.691` AUROC on Ver Inkling vs `0.638` `p_fails` | On `inkling-pro136` (`95%` recall, `127/130`), `score5` saves **34.4%** (`$39.89`) vs `23.1%` (`$46.76`) `p_fails` | `risk_mode`, `compute_risk`, `calibrate --risk-mode auto` |
+| Per-file overflow scoring (`split_large_diffs`) | **Shipped** (opt-in) | Pro truncated `score5` `0.409 -> 0.600` (`mean`); Ver `p_fails` `0.677 -> 0.754` | Pro truncated `score5` `0.538 -> 0.622` (`mean`); Ver `0.692` ties single-call | `DecisionClient.score_attempt_by_file`, `split_large_diffs` |
+| Swap-debiased pairwise `A vs B` (`compare_attempts`) | **Shipped** | Swap consistency `71.0%–75.0%`; `9/14` (`64.3%`) on 1-pass/1-fail Pro vs `6/14` `p_fails`; Ver `both_bad` AUROC `0.660` vs `0.500` | Swap consistency `81.8%–92.9%`; `9/14` (`64.3%`) on 1-pass/1-fail Pro vs `7/14` `p_fails`; Ver `neither` AUROC `0.753` vs `0.659` | `DecisionClient.compare_attempts`, `retry_threshold`, `retry_on_failure` |
+| Mid-run step-10 progress (`check_progress`) | **Shipped (hosted-recommended)** | Pro (`n=219`) `progress_risk` **`0.734` AUROC**, `will_fail` `0.703` vs `0.457` step-10 tokens | Weak on `d3` (`n=166`): `will_fail` `0.588`, `progress_risk` `0.510` | `DecisionClient.score_progress`, `System1Guard.check_progress` |
+| Replace frozen prompt with 6-question audit | **Rejected** | Mixed (`noisy_or` `0.607`/`0.665` on Ver, lower on Pro `0.683`/`0.586`) | Sharp drop (`quality` `0.414–0.515` vs `0.583–0.707` frozen) | `DecisionClient.score_attempt` prompt kept 100% frozen |
+
 ## Reproduce & records
 
 The file names keep the slice sizes of the sample (30 and 60); the slices hold 28 and 29 usable tasks.

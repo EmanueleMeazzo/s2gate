@@ -1,0 +1,273 @@
+{
+  "schema_version": "1.0",
+  "description": "Empirical comparison of decision-model optimization strategies across SWE-bench Verified and SWE-bench Pro saved System 1 attempts and trajectories.",
+  "providers": {
+    "jev": {
+      "provider": "typesafe",
+      "model": "jev-latest",
+      "usage": {
+        "input_tokens": 4500649,
+        "output_tokens": 97589,
+        "est_usd_at_0_042_per_mtok": 0.189027
+      },
+      "exp1_decomposed_audit_vs_frozen": {
+        "verified_qwen4": {
+          "n": 39,
+          "fail": 9,
+          "frozen_p_fails_auroc": 0.581,
+          "frozen_score5_risk_auroc": 0.596,
+          "tokens_out_auroc": 0.7,
+          "decomposed_quality_auroc": 0.574,
+          "decomposed_noisy_or_auroc": 0.607,
+          "decomposed_combined_auroc": 0.585
+        },
+        "verified_inkling": {
+          "n": 53,
+          "fail": 15,
+          "frozen_p_fails_auroc": 0.638,
+          "frozen_score5_risk_auroc": 0.691,
+          "tokens_out_auroc": 0.668,
+          "decomposed_quality_auroc": 0.675,
+          "decomposed_incomplete_fix_auroc": 0.709,
+          "decomposed_noisy_or_auroc": 0.665,
+          "decomposed_combined_auroc": 0.658
+        },
+        "pro_qwen4": {
+          "n": 112,
+          "fail": 7,
+          "frozen_p_fails_auroc": 0.707,
+          "frozen_score5_risk_auroc": 0.65,
+          "tokens_out_auroc": 0.582,
+          "decomposed_quality_auroc": 0.658,
+          "decomposed_fails_auroc": 0.727,
+          "decomposed_noisy_or_auroc": 0.683,
+          "decomposed_combined_auroc": 0.672
+        },
+        "pro_inkling": {
+          "n": 116,
+          "fail": 13,
+          "frozen_p_fails_auroc": 0.597,
+          "frozen_score5_risk_auroc": 0.577,
+          "tokens_out_auroc": 0.705,
+          "decomposed_quality_auroc": 0.54,
+          "decomposed_bug_auroc": 0.62,
+          "decomposed_noisy_or_auroc": 0.586,
+          "decomposed_combined_auroc": 0.565
+        }
+      },
+      "exp2_per_file_untruncated": {
+        "verified_subset": {
+          "n": 18,
+          "fail": 5,
+          "single_call_p_fails_auroc": 0.677,
+          "single_call_score5_risk_auroc": 0.631,
+          "per_file_fails_max_auroc": 0.746,
+          "per_file_fails_mean_auroc": 0.754,
+          "per_file_score5_max_auroc": 0.6,
+          "per_file_score5_mean_auroc": 0.631
+        },
+        "pro_subset": {
+          "n": 112,
+          "fail": 8,
+          "single_call_p_fails_auroc": 0.413,
+          "single_call_score5_risk_auroc": 0.409,
+          "per_file_fails_max_auroc": 0.424,
+          "per_file_fails_mean_auroc": 0.413,
+          "per_file_score5_max_auroc": 0.459,
+          "per_file_score5_mean_auroc": 0.6
+        }
+      },
+      "exp3_pairwise_dual_local": {
+        "verified": {
+          "pairs": 28,
+          "order_consistent": 21,
+          "order_consistency_rate": 0.75,
+          "one_pass_one_fail_n": 2,
+          "one_pass_one_fail_pairwise_correct": 1,
+          "both_fail_n": 7,
+          "escalation_both_bad_auroc": 0.66,
+          "escalation_min_pointwise_p_fails_auroc": 0.5
+        },
+        "pro": {
+          "pairs": 107,
+          "order_consistent": 76,
+          "order_consistency_rate": 0.7103,
+          "one_pass_one_fail_n": 14,
+          "one_pass_one_fail_pairwise_correct": 9,
+          "one_pass_one_fail_pointwise_p_fails_correct": 6,
+          "one_pass_one_fail_pointwise_score5_correct": 5
+        }
+      },
+      "exp4_step10_semantic_progress": {
+        "pro_all": {
+          "n": 219,
+          "s1_fail": 54,
+          "unfinished": 38,
+          "will_fail_auroc": 0.703,
+          "progress_risk_auroc": 0.734,
+          "tok_at_10_auroc": 0.457,
+          "sec_at_10_auroc": 0.51,
+          "err_at_10_auroc": 0.41,
+          "sem_plus_tok_auroc": 0.605
+        },
+        "pro_qwen4": {
+          "n": 107,
+          "s1_fail": 24,
+          "will_fail_auroc": 0.726,
+          "progress_risk_auroc": 0.72,
+          "tok_at_10_auroc": 0.618
+        },
+        "pro_inkling": {
+          "n": 112,
+          "s1_fail": 30,
+          "will_fail_auroc": 0.692,
+          "progress_risk_auroc": 0.74,
+          "tok_at_10_auroc": 0.346
+        }
+      }
+    },
+    "vllm_sr_d3": {
+      "provider": "vllm_systemone",
+      "model": "vllm-sr/d3",
+      "usage": {
+        "input_tokens": 7634937,
+        "output_tokens": 0,
+        "api_usd": 0.0
+      },
+      "exp1_decomposed_audit_vs_frozen": {
+        "verified_qwen4": {
+          "n": 39,
+          "fail": 9,
+          "frozen_p_fails_auroc": 0.6,
+          "frozen_score5_risk_auroc": 0.57,
+          "decomposed_quality_auroc": 0.515,
+          "decomposed_noisy_or_auroc": 0.548,
+          "decomposed_combined_auroc": 0.548
+        },
+        "verified_inkling": {
+          "n": 53,
+          "fail": 15,
+          "frozen_p_fails_auroc": 0.707,
+          "frozen_score5_risk_auroc": 0.705,
+          "decomposed_quality_auroc": 0.426,
+          "decomposed_noisy_or_auroc": 0.625,
+          "decomposed_combined_auroc": 0.519
+        },
+        "pro_inkling": {
+          "n": 116,
+          "fail": 13,
+          "frozen_p_fails_auroc": 0.583,
+          "frozen_score5_risk_auroc": 0.671,
+          "decomposed_quality_auroc": 0.414,
+          "decomposed_noisy_or_auroc": 0.654,
+          "decomposed_combined_auroc": 0.606
+        }
+      },
+      "exp2_per_file_untruncated": {
+        "verified_subset": {
+          "n": 18,
+          "fail": 5,
+          "single_call_p_fails_auroc": 0.692,
+          "single_call_score5_risk_auroc": 0.631,
+          "per_file_fails_max_auroc": 0.692,
+          "per_file_fails_mean_auroc": 0.631,
+          "per_file_score5_max_auroc": 0.492,
+          "per_file_score5_mean_auroc": 0.554
+        },
+        "pro_subset": {
+          "n": 54,
+          "fail": 6,
+          "single_call_p_fails_auroc": 0.392,
+          "single_call_score5_risk_auroc": 0.538,
+          "per_file_fails_max_auroc": 0.33,
+          "per_file_fails_mean_auroc": 0.497,
+          "per_file_score5_max_auroc": 0.5,
+          "per_file_score5_mean_auroc": 0.622
+        }
+      },
+      "exp3_pairwise_dual_local": {
+        "verified": {
+          "pairs": 22,
+          "order_consistent": 18,
+          "order_consistency_rate": 0.8182,
+          "both_fail_n": 5,
+          "escalation_neither_auroc": 0.753,
+          "escalation_min_pointwise_p_fails_auroc": 0.659,
+          "escalation_min_pointwise_score5_auroc": 0.671
+        },
+        "pro": {
+          "pairs": 14,
+          "order_consistent": 13,
+          "order_consistency_rate": 0.9286,
+          "one_pass_one_fail_n": 14,
+          "one_pass_one_fail_pairwise_correct": 9,
+          "one_pass_one_fail_pointwise_p_fails_correct": 7,
+          "one_pass_one_fail_pointwise_score5_correct": 6
+        }
+      },
+      "exp4_step10_semantic_progress": {
+        "pro_all": {
+          "n": 166,
+          "s1_fail": 54,
+          "unfinished": 38,
+          "will_fail_auroc": 0.588,
+          "progress_risk_auroc": 0.51,
+          "tok_at_10_auroc": 0.47,
+          "sec_at_10_auroc": 0.533,
+          "err_at_10_auroc": 0.456
+        },
+        "pro_qwen4": {
+          "n": 54,
+          "s1_fail": 24,
+          "will_fail_auroc": 0.639,
+          "progress_risk_auroc": 0.342,
+          "tok_at_10_auroc": 0.624
+        },
+        "pro_inkling": {
+          "n": 112,
+          "s1_fail": 30,
+          "will_fail_auroc": 0.513,
+          "progress_risk_auroc": 0.582,
+          "tok_at_10_auroc": 0.346
+        }
+      }
+    }
+  },
+  "calibration_checks_d3": {
+    "orchestrator_inkling_pro136": {
+      "tasks": 136,
+      "target_recall": 0.95,
+      "selected_risk_mode": "score5",
+      "p_fails": { "threshold": 0.15, "escalated": 82, "solved": 127, "cloud_usd": 46.76, "saved_pct": 23.1 },
+      "score5": { "threshold": 0.1, "escalated": 71, "solved": 127, "cloud_usd": 39.89, "saved_pct": 34.4 },
+      "blend": { "threshold": 0.1, "escalated": 106, "solved": 130, "cloud_usd": 53.97, "saved_pct": 11.2 },
+      "hybrid": { "threshold": 0.3, "escalated": 65, "solved": 126, "cloud_usd": 41.55, "saved_pct": 31.6 }
+    },
+    "orchestrator_qwen4_pro136": {
+      "tasks": 136,
+      "target_recall": 0.95,
+      "selected_risk_mode": "p_fails",
+      "p_fails": { "threshold": 0.9, "escalated": 25, "solved": 125, "cloud_usd": 25.9574, "saved_pct": 57.3 },
+      "score5": { "threshold": 0.9, "escalated": 26, "solved": 126, "cloud_usd": 27.2485, "saved_pct": 55.17 }
+    },
+    "orchestrator_inkling_offline30_holdout": {
+      "tasks": 29,
+      "target_recall": 0.95,
+      "selected_risk_mode": "p_fails",
+      "p_fails": { "threshold": 0.15, "escalated": 12, "solved": 26, "cloud_usd": 2.63, "saved_pct": 42.0 },
+      "score5": { "threshold": 0.15, "escalated": 12, "solved": 26, "cloud_usd": 2.67, "saved_pct": 41.1 }
+    }
+  },
+  "conclusions": {
+    "shipped_wins": [
+      "score5 and blend risk modes alongside p_fails and hybrid (tokens_out) at zero extra decision-model API cost",
+      "per-file untruncated overflow scoring (DecisionClient.score_attempt_by_file and split_large_diffs) for multi-file diffs past truncation budgets",
+      "swap-debiased A/B vs B/A pairwise comparison (DecisionClient.compare_attempts) plus 3-zone retry_threshold and retry_on_failure",
+      "mid-run trajectory semantic progress guard (DecisionClient.score_progress and System1Guard.check_progress), strongest on hosted Jev (0.734 AUROC vs 0.457 step-10 tokens)"
+    ],
+    "rejected_or_caveated": [
+      "replacing frozen score_attempt with a 6-question decomposed audit hurt vllm-sr/d3 noticeably (quality AUROC dropped to 0.414-0.515 vs 0.583-0.707 frozen), so score_attempt prompt stays frozen",
+      "mid-run step-10 progress signal is opt-in rather than default because vllm-sr/d3 achieved only 0.510-0.588 AUROC vs 0.703-0.734 on Jev"
+    ]
+  }
+}

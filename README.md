@@ -23,16 +23,17 @@ The rest of this page says "local model" and "cloud model".
 
 ## How it works
 
-1. The local model attempts the task. This adds nothing to the cloud bill.
-2. A small decision model reads the task and the patch and predicts whether the patch will fail the project's tests.
-3. A patch it trusts is accepted. Any other patch, and any attempt the local model did not finish, goes to the cloud model.
+1. The local model attempts the task while an optional live guard tracks output tokens, wall-clock time, steps, and repeated actions, aborting runaway attempts early instead of waiting until they finish.
+2. Cheap `$0` gates run first: incomplete attempts and cap violations escalate automatically, and optional local verification commands (`pytest`, `ruff`, `mypy`) fail fast with stderr captured for System 2.
+3. For patches that pass checks (or when no checks are configured), a small decision model (or rules-only mode) decides whether to keep the local patch or escalate to System 2 with diagnostics.
 
 ```mermaid
 flowchart LR
-    T["Coding task"] --> L["Local model attempts it"]
-    L --> F{"Attempt finished?"}
-    F -->|"No"| C["Cloud model"]
-    F -->|"Yes"| D{"Decision model: likely to fail?"}
+    T["Coding task"] --> L["Local model + live guard (tokens / time / steps)"]
+    L -->|"Aborted or unfinished"| C["Cloud model (+ handoff summary)"]
+    L -->|"Submitted"| V{"Local checks pass? (optional)"}
+    V -->|"No"| C
+    V -->|"Yes"| D{"Decision model: likely to fail?"}
     D -->|"No"| A["Accept the local patch"]
     D -->|"Yes"| C
 ```
@@ -226,7 +227,83 @@ asyncio.run(main())
   <img src="https://raw.githubusercontent.com/EmanueleMeazzo/s2gate/main/assets/monitor.gif" alt="s2gate monitor terminal view showing System 1, decision gate, and System 2 routing" width="100%" />
 </p>
 
-**Repository configs.** A repository can carry its own `.s2gate.toml`. It is read only when you have listed the repository under `trusted_workspaces` in your own config (`trusted_workspaces = ["/path/to/repository"]`, above the `[orchestrator]` table). In any other repository the file is ignored, so a repository you cloned cannot change where your key goes or when the cloud model is called; `s2gate doctor` says when a file was left out. The `s2gate` commands look for the file in the current folder; in Python it is looked for only when you call `load_config(workspace=...)`.
+## Execution-backed checks & live abort
+
+Because decision models judging static diffs average `0.56–0.72` AUROC on finished patches, `s2gate` puts `$0` deterministic execution and mid-run budget enforcement in front of the decision call:
+
+### 1. Local verification gate (`CommandVerifier`)
+
+Run tests, linters, or typecheckers (`verify_commands = ["pytest -q", "ruff check ."]`) before querying the decision model. Any failing check escalates immediately with `decided_by = "check_failed"` and packs exact stdout/stderr into `verdict.handoff_summary()` for System 2. Set `on_checks_pass = "accept"` to keep green patches without a decision call, or leave `"continue"` (the default) to catch under-tested patches at the decision gate.
+
+```python
+from s2gate import CommandVerifier, DecisionClient, SystemOrchestrator
+
+verifier = CommandVerifier.for_git_patch(repo_dir, ["pytest -q", "ruff check ."])
+gate = SystemOrchestrator(
+    DecisionClient(provider="vllm_systemone"),
+    verifier=verifier,
+    on_checks_pass="continue",  # or "accept" to trust passing checks directly
+)
+```
+
+### 2. Live mid-run abort & `TokenCapProxy`
+
+Waiting for a local model to generate `8,000+` tokens before escalating wastes GPU time. On the 136 SWE-bench Pro Python trajectories, replaying `System1Guard` mid-run (`evals/analyze_abort.py`, `0` missing sessions) cuts total local GPU runtime substantially while keeping solve rates intact:
+
+| Abort rule (replayed on Pro `n = 136`) | Qwen4 Solved / Cloud USD (Saved) | Qwen4 GPU time saved | Inkling Solved / Cloud USD (Saved) | Inkling GPU time saved |
+| :--- | ---: | ---: | ---: | ---: |
+| Baseline (wait to finish, unfinished only) | `124/136` · `$25.32` (58.3%) | `549.8 min` (`0%`) | `119/136` · `$22.23` (63.4%) | `479.1 min` (`0%`) |
+| **Live abort `max_output_tokens = 4500`** | **`128/136` · `$48.92` (19.5%)** | **`366.9 min` (`-33.3%`)** | **`130/136` · `$45.75` (24.7%)** | **`311.2 min` (`-35.0%`)** |
+| **Live abort `max_seconds = 180`** | **`128/136` · `$47.88` (21.2%)** | **`329.7 min` (`-40.0%`)** | **`127/136` · `$40.33` (33.7%)** | **`316.2 min` (`-34.0%`)** |
+| **Live abort `max_seconds = 240`** | **`128/136` · `$40.54` (33.3%)** | **`398.4 min` (`-27.5%`)** | `122/136` · `$33.30` (45.2%) | `366.2 min` (`-23.6%`) |
+
+Use `System1Guard` directly inside `async def run_local(guard)` (or wrap any OpenAI-compatible agent loop with `TokenCapProxy(upstream_base_url, guard=guard)` / `s2gate run --s1-upstream` to meter streaming & non-streaming `/chat/completions`, `/completions`, and `/responses` calls and terminate runaway turns with a non-retryable HTTP `400`).
+
+### 3. CLI runner, gate check & calibration
+
+```bash
+# Score an existing patch (working tree or diff file) with checks + gate (exits 0=accept, 2=escalate)
+s2gate judge --goal "Fix off-by-one bug" --verify "pytest -q" --verify "ruff check ."
+
+# Run external S1/S2 commands in isolated git worktrees with live proxy metering & clean S2 handoff
+s2gate run \
+  --goal "Fix off-by-one bug" \
+  --s1-cmd 'my-local-agent --goal-file {goal_file}' \
+  --s2-cmd 'my-cloud-agent --goal-file {goal_file}' \
+  --s1-upstream http://127.0.0.1:8011/v1 \
+  --max-tokens 4500 --max-seconds 180 \
+  --risk-mode score5 --split-large-diffs \
+  --verify "pytest -q" --apply
+
+# Sweep risk modes (auto picks best among p_fails / score5 / blend / hybrid), thresholds & caps
+s2gate calibrate evals/results/orchestrator-inkling-pro136.json --rescore evals/results/rescore-pro-d3.json --risk-mode auto
+```
+
+### 4. Decision-model optimizations (zero extra or targeted calls)
+
+Beyond static single-call `p_fails`, `s2gate` adds four empirically tested decision-model modes (benchmark summary in [evals/results/decision-opt-summary.json](https://github.com/EmanueleMeazzo/s2gate/blob/main/evals/results/decision-opt-summary.json)):
+
+- **Alternate risk modes at `$0` extra decision calls (`risk_mode`):** Read `score5` (`1 - score/4`), `blend`, or `hybrid` (mixing `tokens_out`) from the frozen `score_attempt` response without changing its prompt. On `orchestrator-inkling-pro136` with `vllm-sr/d3` at `95%` recall (`127/130` solved), `score5` cuts cloud spend to `$39.89` (**34.4%** saved) vs `$46.76` (**23.1%** saved) for `p_fails`. Run `s2gate calibrate --risk-mode auto` to pick the best mode for your saved runs.
+- **Per-file untruncated overflow scoring (`split_large_diffs = true` / `score_attempt_by_file`):** Multi-file patches larger than `max_diff_chars` or `max_context_chars` can be scored file-by-file and aggregated (`max` or `mean`), improving AUROC on truncated Pro diffs (`Jev` `score5` `0.409 -> 0.600`; `d3` `score5` `0.538 -> 0.622`).
+- **3-zone local retry & swap-debiased pairwise comparison (`retry_threshold`, `retry_on_failure`, `compare_attempts`):** Route ambiguous mid-band attempts `[retry_threshold, escalate_threshold)` or failed local attempts to `run_system1_retry`, then compare both candidates across swapped `(A, B)` and `(B, A)` prompt orders to cancel position bias and catch `both_bad` failures (`pairwise_escalate`).
+- **Mid-run semantic progress guard (`score_progress`, `System1Guard.check_progress`):** Check partial trajectories at a checkpoint (e.g. step 10) and abort early (`decided_by = "semantic_abort"`). Recommended for hosted `Jev` (`0.734` AUROC vs `0.457` step-10 token count); keep off for `vllm-sr/d3`, where the step-10 progress signal was weak (`0.510–0.588` AUROC).
+
+### 5. Concurrent batches with cloud spend cap & checkpoint resume
+
+```python
+from s2gate import BatchTask
+
+batch = await gate.run_batch(
+    [BatchTask(task_id=t.id, goal=t.goal, run_system1=t.s1, run_system2=t.s2) for t in work],
+    concurrency=4,
+    max_cloud_usd=10.0,            # hard cap on S2 + decision spend
+    on_budget_exceeded="keep_local",  # or "stop"
+    checkpoint_path="runs/batch-ckpt.jsonl",
+)
+print(batch.completed, batch.kept_local, batch.aborted_early, batch.total_usd)
+```
+
+**Repository configs.** A repository can carry its own `.s2gate.toml`. It is read only when you have listed the repository under `trusted_workspaces` in your own config (`trusted_workspaces = ["/path/to/repository"]`, above the `[orchestrator]` table). In any other repository the file is ignored, so a repository you cloned cannot change where your key goes, what commands `verify_commands` runs, or when the cloud model is called; `s2gate doctor` says when a file was left out. The `s2gate` commands look for the file in the current folder; in Python it is looked for only when you call `load_config(workspace=...)`.
 
 ## Development
 
@@ -238,7 +315,7 @@ uv run pytest -q
 uv run --with matplotlib python evals/plot_benchmarks.py   # redraws the charts from evals/results
 ```
 
-- Package: [orchestrator.py](https://github.com/EmanueleMeazzo/s2gate/blob/main/src/s2gate/orchestrator.py) · [backends/decision.py](https://github.com/EmanueleMeazzo/s2gate/blob/main/src/s2gate/backends/decision.py) · [diff_context.py](https://github.com/EmanueleMeazzo/s2gate/blob/main/src/s2gate/diff_context.py) · [config.py](https://github.com/EmanueleMeazzo/s2gate/blob/main/src/s2gate/config.py) · [monitor.py](https://github.com/EmanueleMeazzo/s2gate/blob/main/src/s2gate/monitor.py) · [cli.py](https://github.com/EmanueleMeazzo/s2gate/blob/main/src/s2gate/cli.py)
+- Package: [orchestrator.py](https://github.com/EmanueleMeazzo/s2gate/blob/main/src/s2gate/orchestrator.py) · [verify.py](https://github.com/EmanueleMeazzo/s2gate/blob/main/src/s2gate/verify.py) · [guard.py](https://github.com/EmanueleMeazzo/s2gate/blob/main/src/s2gate/guard.py) · [proxy.py](https://github.com/EmanueleMeazzo/s2gate/blob/main/src/s2gate/proxy.py) · [batch.py](https://github.com/EmanueleMeazzo/s2gate/blob/main/src/s2gate/batch.py) · [runner.py](https://github.com/EmanueleMeazzo/s2gate/blob/main/src/s2gate/runner.py) · [calibrate.py](https://github.com/EmanueleMeazzo/s2gate/blob/main/src/s2gate/calibrate.py) · [backends/decision.py](https://github.com/EmanueleMeazzo/s2gate/blob/main/src/s2gate/backends/decision.py) · [diff_context.py](https://github.com/EmanueleMeazzo/s2gate/blob/main/src/s2gate/diff_context.py) · [config.py](https://github.com/EmanueleMeazzo/s2gate/blob/main/src/s2gate/config.py) · [monitor.py](https://github.com/EmanueleMeazzo/s2gate/blob/main/src/s2gate/monitor.py) · [cli.py](https://github.com/EmanueleMeazzo/s2gate/blob/main/src/s2gate/cli.py)
 - Changes: [CHANGELOG.md](https://github.com/EmanueleMeazzo/s2gate/blob/main/CHANGELOG.md) · contributing: [CONTRIBUTING.md](https://github.com/EmanueleMeazzo/s2gate/blob/main/CONTRIBUTING.md)
 - Benchmarks: [evals/README.md](https://github.com/EmanueleMeazzo/s2gate/blob/main/evals/README.md) · [evals/orchestrator.md](https://github.com/EmanueleMeazzo/s2gate/blob/main/evals/orchestrator.md) · [evals/benchmark_orchestrator.py](https://github.com/EmanueleMeazzo/s2gate/blob/main/evals/benchmark_orchestrator.py)
 
