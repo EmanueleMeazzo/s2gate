@@ -408,6 +408,8 @@ class SystemOrchestrator:
                 model=settings.decision_model,
                 api_key=api_key,
                 timeout_seconds=settings.timeout_seconds,
+                max_diff_chars=settings.max_diff_chars,
+                max_context_chars=settings.max_context_chars,
             )
         return cls(
             client,

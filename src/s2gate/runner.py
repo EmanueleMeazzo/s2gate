@@ -12,7 +12,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Literal
 
-from s2gate.diff_context import build_context_from_git
+from s2gate.diff_context import ContextMode, build_context_from_git
 from s2gate.guard import System1AbortError, System1Guard
 from s2gate.orchestrator import (
     AgentAttempt,
@@ -97,6 +97,8 @@ async def run_worktree_task(
     verify_commands: Sequence[str] = (),
     verify_timeout_seconds: float = 120.0,
     on_checks_pass: Literal["continue", "accept"] | None = None,
+    context_mode: ContextMode = "pre_patch",
+    max_context_chars: int = 40_000,
     output_patch: Path | None = None,
     apply_patch: bool = False,
     session_id: str = "",
@@ -147,6 +149,13 @@ async def run_worktree_task(
         max_repeated_actions=orchestrator.max_repeated_actions,
         verifier=task_verifier,
         on_checks_pass=on_checks_pass or orchestrator.on_checks_pass,
+        risk_mode=orchestrator.risk_mode,
+        hybrid_telemetry_weight=orchestrator.hybrid_telemetry_weight,
+        hybrid_token_scale=orchestrator.hybrid_token_scale,
+        split_large_diffs=orchestrator.split_large_diffs,
+        retry_threshold=orchestrator.retry_threshold,
+        retry_on_failure=orchestrator.retry_on_failure,
+        pairwise_escalate_threshold=orchestrator.pairwise_escalate_threshold,
         on_decision_error=orchestrator.on_decision_error,
         decision_usd_per_mtok_input=orchestrator.decision_usd_per_mtok_input,
         on_event=orchestrator.on_event,
@@ -244,7 +253,17 @@ async def run_worktree_task(
             rc = int(s1_proc.returncode or 0)
             elapsed = round(time.perf_counter() - started, 3)
             diff = capture_worktree_diff(s1_wt, base_rev)
-            context = build_context_from_git(diff, repo_root, rev=base_rev) if diff.strip() else ""
+            context = (
+                build_context_from_git(
+                    diff,
+                    repo_root,
+                    rev=base_rev,
+                    max_context_chars=max_context_chars,
+                    mode=context_mode,
+                )
+                if diff.strip() and max_context_chars > 0
+                else ""
+            )
             tokens_out = proxy.stats.tokens_out if proxy is not None else guard.tokens_out
             steps = (
                 max(1, proxy.stats.metered_requests)

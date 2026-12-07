@@ -229,7 +229,7 @@ asyncio.run(main())
 
 ## Execution-backed checks & live abort
 
-Because decision models judging static diffs average `0.56–0.72` AUROC on finished patches, `s2gate` puts `$0` deterministic execution and mid-run budget enforcement in front of the decision call:
+Because single-pass decision models judging static patches score `~0.50–0.70` AUROC across Verified and Pro (`0.703` Ver / `0.643` Pro on `GPT-6 Luna` with `post_patch` context), `s2gate` puts `$0` deterministic execution and mid-run budget enforcement in front of the decision call:
 
 ### 1. Local verification gate (`CommandVerifier`)
 
@@ -272,7 +272,7 @@ s2gate run \
   --s2-cmd 'my-cloud-agent --goal-file {goal_file}' \
   --s1-upstream http://127.0.0.1:8011/v1 \
   --max-tokens 4500 --max-seconds 180 \
-  --risk-mode score5 --split-large-diffs \
+  --risk-mode score5 --context-mode post_patch --max-context-chars 45000 --split-large-diffs \
   --verify "pytest -q" --apply
 
 # Sweep risk modes (auto picks best among p_fails / score5 / blend / hybrid), thresholds & caps
@@ -287,6 +287,7 @@ Beyond static single-call `p_fails`, `s2gate` adds four empirically tested decis
 - **Per-file untruncated overflow scoring (`split_large_diffs = true` / `score_attempt_by_file`):** Multi-file patches larger than `max_diff_chars` or `max_context_chars` can be scored file-by-file and aggregated (`max` or `mean`), improving AUROC on truncated Pro diffs (`Jev` `score5` `0.409 -> 0.600`; `d3` `score5` `0.538 -> 0.622`).
 - **3-zone local retry & swap-debiased pairwise comparison (`retry_threshold`, `retry_on_failure`, `compare_attempts`):** Route ambiguous mid-band attempts `[retry_threshold, escalate_threshold)` or failed local attempts to `run_system1_retry`, then compare both candidates across swapped `(A, B)` and `(B, A)` prompt orders to cancel position bias and catch `both_bad` failures (`pairwise_escalate`).
 - **Mid-run semantic progress guard (`score_progress`, `System1Guard.check_progress`):** Check partial trajectories at a checkpoint (e.g. step 10) and abort early (`decided_by = "semantic_abort"`). Recommended for hosted `Jev` (`0.734` AUROC vs `0.457` step-10 token count); keep off for `vllm-sr/d3`, where the step-10 progress signal was weak (`0.510–0.588` AUROC).
+- **Configurable context windows & code modes (`context_mode`, `max_diff_chars`, `max_context_chars`):** Across `7,358` live calls on `Jev`, `Decision-1`, and `GPT-6 Luna` ([evals/results/context-scaling-summary.json](https://github.com/EmanueleMeazzo/s2gate/blob/main/evals/results/context-scaling-summary.json)), blanket context dumps (matched repo tests, transcripts, or `155k`-char kitchen sink) **hurt** `p_fails` (`Pro` dropped to `0.472–0.539`), while keeping context clean via `context_mode = "post_patch"` (`build_post_patch_context_from_sources`) or `"full_file"` (`build_full_file_context_from_sources`) with higher `max_context_chars` (`40,000–68,000`) modestly lifted Pro savings (`Jev` `37.3% -> 44.6%`, `Decision-1` `32.7% -> 40.6%`, `Luna` `26.7% -> 43.5%` on Inkling).
 
 ### 5. Concurrent batches with cloud spend cap & checkpoint resume
 

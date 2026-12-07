@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.1 - 2026-12-07
+
+### Added
+
+- **Configurable context budgets & clean code context modes (`s2gate.diff_context`, `s2gate.config`, `s2gate.cli`):**
+  - Added `ContextMode` (`"pre_patch" | "post_patch" | "full_file"`), `build_post_patch_context_from_sources()` (reconstructs edited files post-patch around modified hunks), and `build_full_file_context_from_sources()`, wired into `build_context_from_git(..., mode=...)` and exported from `s2gate`.
+  - Added `context_mode` (default `"pre_patch"`), `max_diff_chars` (default `16_000`, up to `200_000`), and `max_context_chars` (default `12_000`, `0..200_000`) to `OrchestratorConfig`, forwarded cleanly in `SystemOrchestrator.from_config()`, `s2gate doctor`, `s2gate judge`, and `s2gate run` (`--context-mode`, `--max-context-chars`).
+- **Context-scaling benchmark summary (`evals/results/context-scaling-summary.json`):** Measured `7,358` live API calls (`0` errors, `$3.90` est.) across `Jev`, `Decision-1`, and `GPT-6 Luna` (up to `155k` chars) over all `320` submitted Verified/Pro attempts: confirmed modest cross-provider gains from `post_patch` and `full_file` source context, while documenting that dumping repo tests, full transcripts, or `155k` kitchen-sink payloads hurts `p_fails`.
+
+### Fixed
+
+- `run_worktree_task()` (`s2gate.runner`) now forwards `risk_mode`, `hybrid_telemetry_weight`, `hybrid_token_scale`, `split_large_diffs`, `retry_threshold`, `retry_on_failure`, `pairwise_escalate_threshold`, `context_mode`, and `max_context_chars` from the caller's `SystemOrchestrator` / config instead of silently resetting them inside the per-task gate.
+
 ## 0.6.0 - 2026-12-07
 
 ### Benchmark

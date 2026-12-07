@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -16,7 +18,10 @@ from s2gate.calibrate import calibrate_records, load_calibration_records, render
 from s2gate.cli import app
 from s2gate.config import OrchestratorConfig
 from s2gate.diff_context import (
+    build_context_from_git,
     build_context_from_sources,
+    build_full_file_context_from_sources,
+    build_post_patch_context_from_sources,
     extract_context_by_file,
     merge_dual_context,
     split_diff_by_file,
@@ -24,6 +29,7 @@ from s2gate.diff_context import (
 from s2gate.guard import System1AbortError, System1Guard
 from s2gate.monitor import MonitorState, render_monitor
 from s2gate.orchestrator import AgentAttempt, SystemOrchestrator, compute_risk
+from s2gate.runner import run_worktree_task
 
 ROOT = Path(__file__).resolve().parents[1]
 runner = CliRunner()
@@ -521,3 +527,211 @@ def test_calibrate_risk_modes_and_cli_flags(tmp_path: Path, decision_server) -> 
     verdict_json = json.loads(judge_res.stdout)
     assert verdict_json["risk"] == pytest.approx(0.05)
     assert verdict_json["should_escalate"] is False
+
+
+def test_post_patch_full_file_context_builders_and_git_modes(tmp_path: Path) -> None:
+    orig = "\n".join(["def f(x):", "    return x + 1", "", "def g():", "    return 0"]) + "\n"
+    diff = (
+        "diff --git a/app.py b/app.py\n"
+        "--- a/app.py\n"
+        "+++ b/app.py\n"
+        "@@ -1,2 +1,3 @@\n"
+        " def f(x):\n"
+        "-    return x + 1\n"
+        "+    y = x + 2\n"
+        "+    return y\n"
+        "diff --git a/new_mod.py b/new_mod.py\n"
+        "new file mode 100644\n"
+        "--- /dev/null\n"
+        "+++ b/new_mod.py\n"
+        "@@ -0,0 +1,2 @@\n"
+        "+def added():\n"
+        "+    return 42\n"
+    )
+    post = build_post_patch_context_from_sources(
+        diff,
+        lambda p: orig if p == "app.py" else None,
+        context_lines=1,
+        max_context_chars=20_000,
+    )
+    assert "### app.py (post-patch lines" in post
+    assert "y = x + 2" in post
+    assert "return x + 1" not in post
+    assert "### new_mod.py (post-patch lines 1-2)" in post
+    assert "def added():" in post
+
+    clipped = build_post_patch_context_from_sources(
+        diff,
+        lambda p: (
+            ("\n".join(f"def line_{i}(): return {i}" for i in range(1, 25)) + "\n")
+            if p == "app.py"
+            else None
+        ),
+        context_lines=10,
+        max_context_chars=160,
+    )
+    assert "[context truncated]" in clipped
+
+    full = build_full_file_context_from_sources(
+        diff,
+        lambda p: {"app.py": orig, "bin.dat": "\x00\x01"}.get(p),
+        max_file_chars=10_000,
+        max_context_chars=20_000,
+    )
+    assert "### app.py (full file, 5 lines)" in full
+    assert "bin.dat" not in full
+    assert build_full_file_context_from_sources(diff, lambda _p: orig, max_context_chars=0) == ""
+
+    # Git checkout integration for pre_patch, post_patch, full_file, and max_context_chars=0
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(["git", "init"], cwd=repo, check=True, capture_output=True)
+    subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=repo, check=True)
+    subprocess.run(["git", "config", "user.name", "Tester"], cwd=repo, check=True)
+    (repo / "app.py").write_text(orig, encoding="utf-8")
+    subprocess.run(["git", "add", "app.py"], cwd=repo, check=True)
+    subprocess.run(["git", "commit", "-m", "init"], cwd=repo, check=True, capture_output=True)
+
+    single_diff = (
+        "diff --git a/app.py b/app.py\n"
+        "--- a/app.py\n"
+        "+++ b/app.py\n"
+        "@@ -1,2 +1,2 @@\n"
+        " def f(x):\n"
+        "-    return x + 1\n"
+        "+    return x + 99\n"
+    )
+    assert build_context_from_git(single_diff, repo, max_context_chars=0) == ""
+    pre_git = build_context_from_git(single_diff, repo, mode="pre_patch")
+    assert "return x + 1" in pre_git
+    post_git = build_context_from_git(single_diff, repo, mode="post_patch")
+    assert "return x + 99" in post_git
+    assert "return x + 1" not in post_git
+    full_git = build_context_from_git(single_diff, repo, mode="full_file")
+    assert "### app.py (full file, 5 lines)" in full_git
+
+
+def test_config_budgets_runner_forwarding_and_judge_context_flags(
+    tmp_path: Path, decision_server
+) -> None:
+    cfg = OrchestratorConfig(
+        decision_provider="vllm_systemone",
+        context_mode="post_patch",
+        max_diff_chars=32_000,
+        max_context_chars=45_000,
+    )
+    gate = SystemOrchestrator.from_config(cfg)
+    assert isinstance(gate.decision_client, DecisionClient)
+    assert gate.decision_client.max_diff_chars == 32_000
+    assert gate.decision_client.max_context_chars == 45_000
+
+    # Git repo for judge CLI & run_worktree_task tests
+    repo = tmp_path / "work"
+    repo.mkdir()
+    subprocess.run(["git", "init"], cwd=repo, check=True, capture_output=True)
+    subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=repo, check=True)
+    subprocess.run(["git", "config", "user.name", "Tester"], cwd=repo, check=True)
+    (repo / "mod.py").write_text("VALUE = 1\n", encoding="utf-8")
+    subprocess.run(["git", "add", "mod.py"], cwd=repo, check=True)
+    subprocess.run(["git", "commit", "-m", "init"], cwd=repo, check=True, capture_output=True)
+
+    # Judge with --context-mode post_patch sends post-patch source, and --max-context-chars 0 sends diff-only
+    patch = repo / "p.diff"
+    patch.write_text(
+        "diff --git a/mod.py b/mod.py\n"
+        "--- a/mod.py\n"
+        "+++ b/mod.py\n"
+        "@@ -1 +1 @@\n"
+        "-VALUE = 1\n"
+        "+VALUE = 7\n",
+        encoding="utf-8",
+    )
+    decision_server.reply(
+        decision_payload(p_fails=0.1, score=3.9),
+        decision_payload(p_fails=0.1, score=3.9),
+    )
+    res_post = runner.invoke(
+        app,
+        [
+            "judge",
+            "--goal",
+            "update value",
+            "--repo",
+            str(repo),
+            "--diff",
+            str(patch),
+            "--provider",
+            "vllm_systemone",
+            "--context-mode",
+            "post_patch",
+            "--max-context-chars",
+            "45000",
+        ],
+    )
+    assert res_post.exit_code == 0, res_post.output
+    sent_post_state = decision_server.bodies[0]["state"]
+    assert "### mod.py (post-patch lines" in sent_post_state
+    assert "VALUE = 7" in sent_post_state
+
+    res_diff_only = runner.invoke(
+        app,
+        [
+            "judge",
+            "--goal",
+            "update value",
+            "--repo",
+            str(repo),
+            "--diff",
+            str(patch),
+            "--provider",
+            "vllm_systemone",
+            "--max-context-chars",
+            "0",
+        ],
+    )
+    assert res_diff_only.exit_code == 0, res_diff_only.output
+    sent_diff_only_state = decision_server.bodies[1]["state"]
+    assert "## Source Context" not in sent_diff_only_state
+
+    # Verify run_worktree_task forwards risk_mode="score5" and context_mode="post_patch"
+    py = sys.executable
+    s1_script = repo / "_s1.py"
+    s1_script.write_text(
+        "from pathlib import Path\nPath('mod.py').write_text('VALUE = 99\\n', encoding='utf-8')\n",
+        encoding="utf-8",
+    )
+    s2_script = repo / "_s2.py"
+    s2_script.write_text(
+        "from pathlib import Path\nPath('mod.py').write_text('VALUE = 100\\n', encoding='utf-8')\n",
+        encoding="utf-8",
+    )
+    subprocess.run(["git", "add", "_s1.py", "_s2.py"], cwd=repo, check=True)
+    subprocess.run(["git", "commit", "-m", "scripts"], cwd=repo, check=True, capture_output=True)
+
+    # p_fails=0.90 (above threshold) vs score=3.8 (score5_risk=0.05, below 0.50): score5 keeps S1
+    decision_server.reply(decision_payload(p_fails=0.90, score=3.8))
+    client = DecisionClient(
+        provider="vllm_systemone",
+        base_url="http://localhost:8012/v1",
+        max_context_chars=45_000,
+    )
+    orch = SystemOrchestrator(
+        client,
+        escalate_threshold=0.50,
+        risk_mode="score5",
+    )
+    out = asyncio.run(
+        run_worktree_task(
+            orchestrator=orch,
+            goal="update value to 99",
+            repo_dir=repo,
+            s1_cmd=f'"{py}" "{s1_script}"',
+            s2_cmd=f'"{py}" "{s2_script}"',
+            context_mode="post_patch",
+            max_context_chars=45_000,
+        )
+    )
+    assert out.selected_system == "system1"
+    assert out.post_eval.risk == pytest.approx(0.05)
+    assert "### mod.py (post-patch lines" in decision_server.bodies[2]["state"]
+    assert "VALUE = 99" in decision_server.bodies[2]["state"]

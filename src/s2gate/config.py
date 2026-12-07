@@ -9,7 +9,13 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
-from s2gate.backends.decision import PROVIDERS, DecisionProvider
+from s2gate.backends.decision import (
+    MAX_CONTEXT_CHARS,
+    MAX_DIFF_CHARS,
+    PROVIDERS,
+    DecisionProvider,
+)
+from s2gate.diff_context import ContextMode
 
 DEFAULT_HOME = Path.home() / ".s2gate"
 DEFAULT_CONFIG_PATH = DEFAULT_HOME / "config.toml"
@@ -47,6 +53,9 @@ class OrchestratorConfig(BaseModel):
     hybrid_telemetry_weight: float = Field(default=0.25, ge=0.0, le=1.0)
     hybrid_token_scale: int = Field(default=8000, ge=500, le=200000)
     split_large_diffs: bool = False
+    context_mode: ContextMode = "pre_patch"
+    max_diff_chars: int = Field(default=MAX_DIFF_CHARS, ge=1000, le=200_000)
+    max_context_chars: int = Field(default=MAX_CONTEXT_CHARS, ge=0, le=200_000)
     retry_threshold: float | None = Field(default=None, ge=0.0, le=1.0)
     retry_on_failure: bool = False
     pairwise_escalate_threshold: float = Field(default=0.35, ge=0.0, le=1.0)
@@ -264,6 +273,9 @@ max_system1_output_tokens = 0         # 0 = no output-token cap
 # hybrid_telemetry_weight = 0.25      # weight on output tokens in "hybrid" mode
 # hybrid_token_scale = 8000
 # split_large_diffs = false           # score multi-file patches per file when over char budget
+# context_mode = "pre_patch"          # or "post_patch", "full_file"
+# max_diff_chars = 16000
+# max_context_chars = 12000           # set higher (e.g. 40000-68000) or 0 for diff-only
 # retry_threshold = 0.25              # 3-zone lower bound: retry [retry_threshold, escalate_threshold)
 # retry_on_failure = false            # also retry escalated attempts before System 2
 # pairwise_escalate_threshold = 0.35  # p_both_bad cutoff in swap-debiased pairwise comparison

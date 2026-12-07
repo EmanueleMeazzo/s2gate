@@ -6,6 +6,9 @@ import re
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
+from typing import Literal
+
+ContextMode = Literal["pre_patch", "post_patch", "full_file"]
 
 _HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 _CTX_HEADER_RE = re.compile(r"^### (.+?)(?: \(lines \d+-\d+\))?$")
@@ -103,6 +106,125 @@ def build_context_from_sources(
     return "\n\n".join(sections)
 
 
+def _parse_file_hunk_replacements(file_diff: str) -> list[tuple[int, int, list[str]]]:
+    """Parse `(old_start_1, old_count, post_patch_lines)` hunks from one file diff."""
+    hunks: list[tuple[int, int, list[str]]] = []
+    cur_start: int | None = None
+    cur_old_count = 0
+    cur_new: list[str] = []
+    for raw in file_diff.splitlines():
+        match = _HUNK_RE.match(raw)
+        if match:
+            if cur_start is not None:
+                hunks.append((cur_start, cur_old_count, cur_new))
+            cur_start = int(match.group(1))
+            cur_old_count = int(match.group(2)) if match.group(2) is not None else 1
+            cur_new = []
+        elif cur_start is not None:
+            if raw.startswith("+") or raw.startswith(" "):
+                cur_new.append(raw[1:])
+            elif raw.startswith("\\ No newline") or raw.startswith("-"):
+                continue
+    if cur_start is not None:
+        hunks.append((cur_start, cur_old_count, cur_new))
+    return hunks
+
+
+def build_post_patch_context_from_sources(
+    diff_text: str,
+    read_original: Callable[[str], str | None],
+    *,
+    context_lines: int = 60,
+    max_context_chars: int = 40_000,
+) -> str:
+    """Apply `diff_text` hunks onto pre-patch files and slice `+-context_lines` around edits."""
+    if max_context_chars <= 0:
+        return ""
+    sections: list[str] = []
+    total_chars = 0
+    for path, file_diff in split_diff_by_file(diff_text):
+        hunks = _parse_file_hunk_replacements(file_diff)
+        if not hunks:
+            continue
+        source = read_original(path)
+        if source is not None and "\x00" in source:
+            continue
+        if source is not None:
+            orig_lines = source.splitlines()
+            new_lines: list[str] = []
+            edit_spans: list[tuple[int, int]] = []
+            cursor_0 = 0
+            for old_s1, old_c, repl in sorted(hunks, key=lambda h: h[0]):
+                old_idx0 = max(0, (old_s1 - 1) if old_s1 > 0 else 0)
+                if old_idx0 > cursor_0:
+                    new_lines.extend(orig_lines[cursor_0:old_idx0])
+                new_s1 = len(new_lines) + 1
+                new_lines.extend(repl)
+                new_e1 = max(new_s1, len(new_lines))
+                edit_spans.append((new_s1, new_e1))
+                cursor_0 = max(cursor_0, old_idx0 + old_c)
+            if cursor_0 < len(orig_lines):
+                new_lines.extend(orig_lines[cursor_0:])
+        else:
+            new_lines = [line for _, _, repl in hunks for line in repl]
+            edit_spans = [(1, len(new_lines))] if new_lines else []
+
+        if not new_lines or not edit_spans:
+            continue
+        expanded = sorted(
+            (max(1, s - context_lines), min(len(new_lines), e + context_lines))
+            for s, e in edit_spans
+        )
+        merged: list[list[int]] = []
+        for s, e in expanded:
+            if merged and s <= merged[-1][1] + 1:
+                merged[-1][1] = max(merged[-1][1], e)
+            else:
+                merged.append([s, e])
+        for s, e in merged:
+            body = "\n".join(f"{idx}: {new_lines[idx - 1]}" for idx in range(s, e + 1))
+            block = f"### {path} (post-patch lines {s}-{e})\n{body}"
+            if total_chars + len(block) > max_context_chars:
+                remaining = max_context_chars - total_chars
+                if remaining > 120:
+                    sections.append(block[:remaining] + "\n[context truncated]")
+                return "\n\n".join(sections)
+            sections.append(block)
+            total_chars += len(block) + 2
+    return "\n\n".join(sections)
+
+
+def build_full_file_context_from_sources(
+    diff_text: str,
+    read_original: Callable[[str], str | None],
+    *,
+    max_file_chars: int = 120_000,
+    max_context_chars: int = 68_000,
+) -> str:
+    """Build complete pre-patch file listings for every text file touched by `diff_text`."""
+    if max_context_chars <= 0:
+        return ""
+    sections: list[str] = []
+    total_chars = 0
+    for path in extract_changed_files(diff_text):
+        source = read_original(path)
+        if not source or "\x00" in source or len(source) > max_file_chars:
+            continue
+        lines = source.splitlines()
+        if not lines:
+            continue
+        body = "\n".join(f"{idx}: {line}" for idx, line in enumerate(lines, 1))
+        block = f"### {path} (full file, {len(lines)} lines)\n{body}"
+        if total_chars + len(block) > max_context_chars:
+            remaining = max_context_chars - total_chars
+            if remaining > 120:
+                sections.append(block[:remaining] + "\n[file truncated]")
+            return "\n\n".join(sections)
+        sections.append(block)
+        total_chars += len(block) + 2
+    return "\n\n".join(sections)
+
+
 def build_context_from_git(
     diff_text: str,
     repo_dir: str | Path,
@@ -110,14 +232,16 @@ def build_context_from_git(
     rev: str = "HEAD",
     context_lines: int = 60,
     max_context_chars: int = 40_000,
+    mode: ContextMode = "pre_patch",
 ) -> str:
     """Build the source context for a patch from a git checkout.
 
-    Reads each changed file as it is at `rev` (the commit the agent started from, so the
-    agent's uncommitted edits are left out) and returns the lines around every hunk. This is
-    the context the benchmark gave the decision model; pass the result as
-    `AgentAttempt(context=...)`. Files that do not exist at `rev` are skipped.
+    Reads each changed file as it is at `rev` (the commit the agent started from) and returns
+    `pre_patch` windows (default), reconstructed `post_patch` windows, or `full_file` listings.
+    Files that do not exist at `rev` are skipped in pre-patch modes.
     """
+    if max_context_chars <= 0:
+        return ""
     root = Path(repo_dir)
 
     def read_original(rel_path: str) -> str | None:
@@ -136,6 +260,14 @@ def build_context_from_git(
             return None
         return res.stdout if res.returncode == 0 else None
 
+    if mode == "post_patch":
+        return build_post_patch_context_from_sources(
+            diff_text, read_original, context_lines=context_lines, max_context_chars=max_context_chars
+        )
+    if mode == "full_file":
+        return build_full_file_context_from_sources(
+            diff_text, read_original, max_context_chars=max_context_chars
+        )
     return build_context_from_sources(
         diff_text, read_original, context_lines=context_lines, max_context_chars=max_context_chars
     )

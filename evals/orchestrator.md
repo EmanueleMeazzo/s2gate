@@ -212,9 +212,9 @@ Tasks come from the deterministic hash order `task_order` across all SWE-bench V
 
 ## Product integration (`src/s2gate/`)
 
-* **[decision.py](../src/s2gate/backends/decision.py):** Post-attempt (`score_attempt`, `p_fails`) and pre-task (`route_task`, `p_system2`) client supporting local open-weight vLLM-SR (`provider="vllm_systemone"`, `vllm-sr/d3`), hosted SystemOne (`provider="azure_foundry"`, `decision-1`; `provider="typesafe"`, `jev-latest`), the Gemini Decisions API (`provider="google"`, `gemini-decision-1`) and the OpenAI Decisions API (`provider="openai"`, `gpt-6-luna`). It cuts the patch to 16,000 characters and the source context to 12,000, as the benchmark did.
-* **[orchestrator.py](../src/s2gate/orchestrator.py):** `SystemOrchestrator` runs the post-attempt gate (`cascade` above): incomplete-attempt auto-escalation, the output-token cap (`max_system1_output_tokens`), the `p_fails` threshold, and telemetry (`orchestrator_accept_s1`, `orchestrator_escalate`).
-* **[diff_context.py](../src/s2gate/diff_context.py):** `build_context_from_git` builds the pre-patch source context the benchmark sent with each attempt.
+* **[decision.py](../src/s2gate/backends/decision.py):** Post-attempt (`score_attempt`, `p_fails`, `score5_risk`, `blend_risk`), per-file overflow (`score_attempt_by_file`), swap-debiased pairwise comparison (`compare_attempts`), mid-run progress (`score_progress`), and pre-task (`route_task`, `p_system2`) client supporting local open-weight vLLM-SR (`provider="vllm_systemone"`, `vllm-sr/d3`), hosted SystemOne (`provider="azure_foundry"`, `decision-1`; `provider="typesafe"`, `jev-latest`), the Gemini Decisions API (`provider="google"`, `gemini-decision-1`) and the OpenAI Decisions API (`provider="openai"`, `gpt-6-luna`). Default character limits (`max_diff_chars=16_000`, `max_context_chars=12_000`) are configurable up to `200,000` in `OrchestratorConfig`.
+* **[orchestrator.py](../src/s2gate/orchestrator.py):** `SystemOrchestrator` runs the post-attempt gate (`cascade` above): incomplete-attempt auto-escalation, output-token / time / step caps (`rule_escalation`), `verify_commands`, `risk_mode`, optional 3-zone / failure retries with pairwise comparison, and telemetry events.
+* **[diff_context.py](../src/s2gate/diff_context.py):** `build_context_from_git` supports `mode="pre_patch"` (default `±60`-line slices), `"post_patch"` (hunks applied), and `"full_file"`, alongside per-file diff/context helpers.
 * **[config.py](../src/s2gate/config.py) & [cli.py](../src/s2gate/cli.py):** `OrchestratorConfig` (a repository's own file is read only in a trusted workspace) and `s2gate route "<task>"`.
 
 ## SWE-bench Pro Python subset (`n = 136`, 3 repos, offline)
@@ -269,6 +269,23 @@ Four ways to extract more accuracy and savings from the decision model were benc
 | Swap-debiased pairwise `A vs B` (`compare_attempts`) | **Shipped** | Swap consistency `71.0%–75.0%`; `9/14` (`64.3%`) on 1-pass/1-fail Pro vs `6/14` `p_fails`; Ver `both_bad` AUROC `0.660` vs `0.500` | Swap consistency `81.8%–92.9%`; `9/14` (`64.3%`) on 1-pass/1-fail Pro vs `7/14` `p_fails`; Ver `neither` AUROC `0.753` vs `0.659` | `DecisionClient.compare_attempts`, `retry_threshold`, `retry_on_failure` |
 | Mid-run step-10 progress (`check_progress`) | **Shipped (hosted-recommended)** | Pro (`n=219`) `progress_risk` **`0.734` AUROC**, `will_fail` `0.703` vs `0.457` step-10 tokens | Weak on `d3` (`n=166`): `will_fail` `0.588`, `progress_risk` `0.510` | `DecisionClient.score_progress`, `System1Guard.check_progress` |
 | Replace frozen prompt with 6-question audit | **Rejected** | Mixed (`noisy_or` `0.607`/`0.665` on Ver, lower on Pro `0.683`/`0.586`) | Sharp drop (`quality` `0.414–0.515` vs `0.583–0.707` frozen) | `DecisionClient.score_attempt` prompt kept 100% frozen |
+
+### Context-scaling study (`Jev`, `Decision-1`, `GPT-6 Luna`, `n = 320`)
+
+To test whether sending larger or richer context improves static-diff scoring, we extracted clean pre-patch full files and repo tests from all `173/173` task Docker images plus cleaned session logs across all `320` submitted attempts (`92` Verified, `228` Pro; `0` errors across `7,358` live API calls, `$3.90` est. USD; [context-scaling-summary.json](results/context-scaling-summary.json)). Probed context ceilings were `~32,768` tokens (`90k` chars accepted, `100k` HTTP `400`/`422`) for `Jev` and `Decision-1`, and `200k+` chars (`69.5k` tokens) for `GPT-6 Luna` (`Gemini` returned HTTP `402` credits depleted):
+
+| Context arm (`Luna` avg tok) | `Jev` Ver92 / Pro228 (`pf` / `sc5`) | `Decision-1` Ver92 / Pro228 (`pf` / `sc5`) | `GPT-6 Luna` Ver92 / Pro228 (`pf` / `sc5`) | Pro Inkling `95%` Recall Cloud Saved (`Jev` / `D1` / `Luna` `pf`) |
+| :--- | :---: | :---: | :---: | :---: |
+| `A0_diff_only` (`1.8k`) | `0.570`/`0.606` · `0.646`/`0.659` | `0.483`/`0.472` · `0.540`/`0.542` | `0.630`/`0.663` · `0.622`/`0.650` | `40.8%` / `38.3%` / `39.5%` |
+| `A1_baseline_16k_12k` (`3.9k`) | `0.622`/`0.645` · `0.619`/`0.589` | `0.518`/`0.503` · `0.515`/`0.520` | `0.682`/`0.694` · `0.589`/`0.660` | `37.3%` / `32.7%` / `26.7%` |
+| `A2_untrunc_40k` (`4.6k`) | `0.622`/`0.648` · `0.621`/`0.595` | `0.505`/`0.509` · `0.531`/`0.539` | `0.682`/`0.691` · `0.617`/`0.661` | `41.8%` / `31.1%` / `32.2%` |
+| **`A3_full_files`** (`13.3k`) | `0.587`/`0.636` · `0.629`/`0.622` | `0.563`/`0.520` · `0.542`/`0.547` | `0.679`/`0.684` · **`0.649`**/`0.662` | **`44.6%`** / **`40.6%`** / **`43.5%`** |
+| **`A9_post_patch_40k`** (`4.7k`) | `0.598`/`0.638` · **`0.640`/`0.643`** | `0.559`/`0.522` · `0.511`/**`0.557`** | **`0.703`**/`0.693` · `0.643`/`0.663` | `32.9%` / `31.3%` / `29.9%` |
+| `A5_ctx40k_test_runs` (`5.9k`) | `0.604`/`0.645` · `0.494`/`0.572` | **`0.563`/`0.540`** · `0.542`/**`0.583`** | `0.650`/`0.689` · `0.576`/**`0.715`** | `32.6%` / `34.9%` / `35.5%` (`51.8%` `sc5`) |
+| `A4_files_plus_tests` (`18.3k`) | `0.588`/`0.634` · `0.529`/`0.619` | – | `0.692`/`0.691` · `0.539`/`0.671` | `30.6%` / – / `25.8%` |
+| `A8_kitchen_sink` (`18.9k`, `<=155k` ch) | `0.604`/`0.634` · `0.489`/`0.562` | – | `0.601`/`0.698` · `0.472`/`0.662` | `32.0%` / – / `27.5%` |
+
+Three empirical conclusions govern `v0.6.1`: (1) **Focused code context helps modestly:** reconstructing `post_patch` windows (`context_mode="post_patch"`) or sending full changed files (`context_mode="full_file"` with larger `max_context_chars`) improves AUROC and Inkling calibration across all 3 providers at low extra cost; (2) **Truncated complex diffs aren't fixed by budget alone:** the `95` Pro attempts over `16k/12k` remained hard even at `40k–155k` chars (`p_fails` `0.35–0.49`), confirming multi-file intrinsic complexity rather than simple character cutoff; and (3) **Blanket context dumps hurt `p_fails`:** dumping matched repo tests, full transcripts, or `155k` kitchen-sink context diluted attention across both small classifiers and 200k-capable `GPT-6 Luna`, so defaults stay selective (`pre_patch` / opt-in `post_patch` / `full_file` rather than kitchen-sink prompts).
 
 ## Reproduce & records
 

@@ -83,6 +83,9 @@ def _apply_cli_overrides(
     on_checks_pass: str | None = None,
     risk_mode: str | None = None,
     split_large_diffs: bool | None = None,
+    context_mode: str | None = None,
+    max_diff_chars: int | None = None,
+    max_context_chars: int | None = None,
 ) -> OrchestratorConfig:
     data = orch.model_dump()
     if provider is not None:
@@ -107,6 +110,12 @@ def _apply_cli_overrides(
         data["risk_mode"] = risk_mode.strip().lower()
     if split_large_diffs is not None:
         data["split_large_diffs"] = split_large_diffs
+    if context_mode is not None:
+        data["context_mode"] = context_mode.strip().lower()
+    if max_diff_chars is not None:
+        data["max_diff_chars"] = max_diff_chars
+    if max_context_chars is not None:
+        data["max_context_chars"] = max_context_chars
     return OrchestratorConfig.model_validate(data)
 
 
@@ -231,6 +240,12 @@ def doctor(
         )
     if orch.split_large_diffs:
         extras.append("split_large_diffs=True")
+    if orch.context_mode != "pre_patch":
+        extras.append(f"context_mode={orch.context_mode}")
+    if orch.max_context_chars != 12_000:
+        extras.append(f"max_context_chars={orch.max_context_chars}")
+    if orch.max_diff_chars != 16_000:
+        extras.append(f"max_diff_chars={orch.max_diff_chars}")
     if orch.retry_threshold is not None:
         extras.append(f"retry_threshold={orch.retry_threshold:.2f}")
     if orch.retry_on_failure:
@@ -384,6 +399,12 @@ def judge_cmd(
         "--split-large-diffs",
         help="Score multi-file patches per file when larger than char budget",
     ),
+    context_mode: str | None = typer.Option(
+        None, "--context-mode", help="Source context builder mode: pre_patch, post_patch, or full_file"
+    ),
+    max_context_chars: int | None = typer.Option(
+        None, "--max-context-chars", help="Decision source context character budget (0 for diff-only)"
+    ),
     max_tokens: int | None = typer.Option(None, "--max-tokens", help="Output-token cap override"),
     max_seconds: float | None = typer.Option(None, "--max-seconds", help="Wall-clock cap override"),
     provider: str | None = typer.Option(None, "--provider", help="Decision provider override"),
@@ -408,6 +429,8 @@ def judge_cmd(
             on_checks_pass=on_checks_pass,
             risk_mode=risk_mode,
             split_large_diffs=True if split_large_diffs else None,
+            context_mode=context_mode,
+            max_context_chars=max_context_chars,
         )
     except (ValueError, OSError) as exc:
         console.print(f"[red]{exc}[/]")
@@ -451,8 +474,14 @@ def judge_cmd(
     )
 
     context = ""
-    if diff_text.strip() and is_git_repo:
-        context = build_context_from_git(diff_text, repo_root, rev=rev)
+    if diff_text.strip() and is_git_repo and orch.max_context_chars > 0:
+        context = build_context_from_git(
+            diff_text,
+            repo_root,
+            rev=rev,
+            max_context_chars=orch.max_context_chars,
+            mode=orch.context_mode,
+        )
 
     attempt = AgentAttempt(
         diff=diff_text,
@@ -515,6 +544,12 @@ def run_cmd(
         "--split-large-diffs",
         help="Score multi-file patches per file when larger than char budget",
     ),
+    context_mode: str | None = typer.Option(
+        None, "--context-mode", help="Source context builder mode: pre_patch, post_patch, or full_file"
+    ),
+    max_context_chars: int | None = typer.Option(
+        None, "--max-context-chars", help="Decision source context character budget (0 for diff-only)"
+    ),
     max_tokens: int | None = typer.Option(None, "--max-tokens", help="Live/post S1 output token cap"),
     max_seconds: float | None = typer.Option(None, "--max-seconds", help="Live S1 wall-clock limit"),
     max_steps: int | None = typer.Option(None, "--max-steps", help="Live/post S1 step limit"),
@@ -541,6 +576,8 @@ def run_cmd(
             on_checks_pass=on_checks_pass,
             risk_mode=risk_mode,
             split_large_diffs=True if split_large_diffs else None,
+            context_mode=context_mode,
+            max_context_chars=max_context_chars,
         )
         sink = JsonlEventSink(events) if events is not None else None
         gate = SystemOrchestrator.from_config(orch, workspace=repo_root, on_event=sink)
@@ -559,6 +596,8 @@ def run_cmd(
                 verify_commands=list(verify or []),
                 verify_timeout_seconds=orch.verify_timeout_seconds,
                 on_checks_pass=pass_policy,
+                context_mode=orch.context_mode,
+                max_context_chars=orch.max_context_chars,
                 output_patch=output,
                 apply_patch=apply_patch,
             )

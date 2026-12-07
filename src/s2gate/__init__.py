@@ -14,8 +14,11 @@ from s2gate.backends.decision import (
 from s2gate.batch import BatchItemResult, BatchResult, BatchTask
 from s2gate.config import OrchestratorConfig, S2GateConfig, load_config
 from s2gate.diff_context import (
+    ContextMode,
     build_context_from_git,
     build_context_from_sources,
+    build_full_file_context_from_sources,
+    build_post_patch_context_from_sources,
     extract_context_by_file,
     merge_dual_context,
     split_diff_by_file,
@@ -50,6 +53,7 @@ __all__ = [
     "CheckResult",
     "CloudBudgetExceededError",
     "CommandVerifier",
+    "ContextMode",
     "DecisionClient",
     "DecisionRouteResult",
     "EmptyCloudAttemptError",
@@ -67,6 +71,8 @@ __all__ = [
     "VerificationResult",
     "build_context_from_git",
     "build_context_from_sources",
+    "build_full_file_context_from_sources",
+    "build_post_patch_context_from_sources",
     "compute_risk",
     "extract_context_by_file",
     "load_config",
