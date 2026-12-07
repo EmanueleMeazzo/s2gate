@@ -318,3 +318,47 @@ def test_cli_monitor_live_once_replay_once_and_errors(tmp_path: Path) -> None:
     assert res_replay.exit_code == 0, res_replay.output
     assert "REPLAY" in res_replay.output
     assert "sympy__sympy-1" in res_replay.output
+
+
+def test_monitor_counts_and_renders_live_abort_and_verify_failures() -> None:
+    state = MonitorState(source_label="live.jsonl", escalate_threshold=0.50)
+    state.apply_event({"event_type": "orchestrator_s1_start", "payload": {"goal": "Task 1"}})
+    state.apply_event(
+        {
+            "event_type": "orchestrator_s1_abort",
+            "payload": {
+                "goal": "Task 1",
+                "decided_by": "token_cap",
+                "tokens_out": 4600,
+                "reason": "live-abort: exceeded 4500 tokens",
+            },
+        }
+    )
+    assert state.phase == "s2_working" and state.aborted_early == 1
+    state.apply_event(
+        {
+            "event_type": "orchestrator_task_done",
+            "payload": {
+                "goal": "Task 1",
+                "selected_system": "system2",
+                "tokens_out": 4600,
+                "s2_usd": 0.40,
+                "reason": "live-abort: exceeded 4500 tokens",
+            },
+        }
+    )
+    state.apply_event({"event_type": "orchestrator_s1_start", "payload": {"goal": "Task 2"}})
+    state.apply_event(
+        {
+            "event_type": "orchestrator_verify_done",
+            "payload": {"passed": False, "summary": "check failed: pytest (exit 1)"},
+        }
+    )
+    assert state.check_failures == 1
+    assert "pytest" in state.last_reason
+
+    console = Console(record=True, width=120)
+    console.print(render_monitor(state, utf8=True))
+    rendered = console.export_text()
+    assert "Aborted early: 1" in rendered
+    assert "Check fails: 1" in rendered

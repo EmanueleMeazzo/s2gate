@@ -108,6 +108,10 @@ class MonitorState:
     tasks_total: int = 0
     s1_kept: int = 0
     escalated: int = 0
+    aborted_early: int = 0
+    check_failures: int = 0
+    retries_run: int = 0
+    pairwise_runs: int = 0
     cloud_usd: float = 0.0
     decision_usd: float = 0.0
     baseline_s2_usd: float | None = None
@@ -239,6 +243,20 @@ class MonitorState:
             self.last_exit_status = ""
             return
 
+        if ev_type == "orchestrator_s1_abort":
+            self.phase = "s2_working"
+            self.aborted_early += 1
+            self.last_p_fails = 1.0
+            self.last_p_system2 = 1.0
+            self.last_reason = str(payload.get("reason") or event.get("summary") or "Aborted System 1 early")
+            if payload.get("tokens_out") is not None:
+                self.last_tokens_out = int(payload["tokens_out"])
+            if payload.get("exit_status"):
+                self.last_exit_status = str(payload["exit_status"])
+            if payload.get("goal"):
+                self.active_goal = str(payload["goal"])
+            return
+
         if ev_type == "orchestrator_gate_start":
             self.phase = "gate_scoring"
             if payload.get("goal"):
@@ -246,6 +264,33 @@ class MonitorState:
             self.last_tokens_out = int(payload.get("tokens_out") or 0)
             self.last_exit_status = str(payload.get("exit_status") or "")
             self.last_reason = "Decision model scoring attempt..."
+            return
+
+        if ev_type == "orchestrator_verify_done":
+            if payload.get("passed") is False:
+                self.check_failures += 1
+            if payload.get("summary"):
+                self.last_reason = str(payload["summary"])
+            elif event.get("summary"):
+                self.last_reason = str(event["summary"])
+            return
+
+        if ev_type == "orchestrator_s1_retry":
+            self.retries_run += 1
+            self.phase = "gate_scoring"
+            self.last_p_fails = _opt_float(payload.get("p_fails"))
+            if payload.get("tokens_out") is not None:
+                self.last_tokens_out = int(payload["tokens_out"])
+            if payload.get("goal"):
+                self.active_goal = str(payload["goal"])
+            if event.get("summary"):
+                self.last_reason = str(event["summary"])
+            return
+
+        if ev_type == "orchestrator_pairwise":
+            self.pairwise_runs += 1
+            if event.get("summary"):
+                self.last_reason = str(event["summary"])
             return
 
         if ev_type == "orchestrator_accept_s1":
@@ -704,6 +749,18 @@ def render_monitor(state: MonitorState, *, max_rows: int = 12, utf8: bool | None
         econ_txt.append(f"\nSaved: ${saved_usd:.2f} ({saved_pct:.1f}%)", style="bold green")
     if state.resolved_count is not None and state.tasks_total > 0:
         econ_txt.append(f"  |  Solved: {state.resolved_count}/{state.tasks_total}", style="white")
+    if state.aborted_early > 0 or state.check_failures > 0 or state.retries_run > 0:
+        parts = []
+        if state.aborted_early > 0:
+            parts.append(f"Aborted early: {state.aborted_early}")
+        if state.check_failures > 0:
+            parts.append(f"Check fails: {state.check_failures}")
+        if state.retries_run > 0:
+            retry_lbl = f"Retries: {state.retries_run}"
+            if state.pairwise_runs > 0:
+                retry_lbl += f" (pairwise: {state.pairwise_runs})"
+            parts.append(retry_lbl)
+        econ_txt.append("\n" + "  |  ".join(parts), style="yellow")
     econ_card = Panel(
         econ_txt,
         title="[magenta]Session Economics[/]",

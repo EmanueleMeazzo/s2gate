@@ -37,6 +37,19 @@ class OrchestratorConfig(BaseModel):
         default=PROVIDERS[DEFAULT_PROVIDER].default_threshold, ge=0.0, le=1.0
     )
     max_system1_output_tokens: int = Field(default=0, ge=0, le=200000)
+    max_system1_seconds: float = Field(default=0.0, ge=0.0, le=86400.0)
+    max_system1_steps: int = Field(default=0, ge=0, le=10000)
+    max_repeated_actions: int = Field(default=0, ge=0, le=1000)
+    verify_commands: list[str] = Field(default_factory=list)
+    verify_timeout_seconds: float = Field(default=120.0, ge=1.0, le=3600.0)
+    on_checks_pass: Literal["continue", "accept"] = "continue"
+    risk_mode: Literal["p_fails", "score5", "blend", "hybrid"] = "p_fails"
+    hybrid_telemetry_weight: float = Field(default=0.25, ge=0.0, le=1.0)
+    hybrid_token_scale: int = Field(default=8000, ge=500, le=200000)
+    split_large_diffs: bool = False
+    retry_threshold: float | None = Field(default=None, ge=0.0, le=1.0)
+    retry_on_failure: bool = False
+    pairwise_escalate_threshold: float = Field(default=0.35, ge=0.0, le=1.0)
     on_decision_error: Literal["escalate", "accept", "raise"] = Field(
         default="escalate",
         description="What the gate does with a finished local attempt when the decision model cannot be reached",
@@ -235,6 +248,25 @@ max_system1_output_tokens = 0         # 0 = no output-token cap
 # "Solving most" preset: also escalate attempts longer than 4,500 output tokens.
 # escalate_threshold = 0.30           # or 0.55 for Decision-1
 # max_system1_output_tokens = 4500
+
+# Optional live System 1 wall-clock, step, and loop limits:
+# max_system1_seconds = 180.0
+# max_system1_steps = 50
+# max_repeated_actions = 3
+
+# Optional execution-backed verification commands before querying the decision model:
+# verify_commands = ["pytest -q", "ruff check ."]
+# verify_timeout_seconds = 120.0
+# on_checks_pass = "continue"         # or "accept" to trust green checks without a decision call
+
+# Decision-model scoring & retry optimizations (defaults preserve v0.5.0 p_fails behavior):
+# risk_mode = "p_fails"               # or "score5", "blend", "hybrid"
+# hybrid_telemetry_weight = 0.25      # weight on output tokens in "hybrid" mode
+# hybrid_token_scale = 8000
+# split_large_diffs = false           # score multi-file patches per file when over char budget
+# retry_threshold = 0.25              # 3-zone lower bound: retry [retry_threshold, escalate_threshold)
+# retry_on_failure = false            # also retry escalated attempts before System 2
+# pairwise_escalate_threshold = 0.35  # p_both_bad cutoff in swap-debiased pairwise comparison
 
 # When the decision model cannot be reached: "escalate" sends the task to the cloud model,
 # "accept" keeps the local patch, "raise" stops with an error.

@@ -32,6 +32,8 @@ from typing import Any, Literal
 import httpx
 from pydantic import BaseModel, Field
 
+from s2gate.diff_context import extract_context_by_file, merge_dual_context, split_diff_by_file
+
 
 class BackendError(RuntimeError):
     """Raised when a decision request cannot be sent, fails, or returns an unusable answer."""
@@ -251,6 +253,60 @@ class AttemptScore(BaseModel):
     raw_answers: dict[str, Any] = Field(default_factory=dict)
     usage: dict[str, Any] = Field(default_factory=dict)
     seconds: float = 0.0
+
+    @property
+    def score5_risk(self) -> float:
+        """Risk mapped linearly from `score` in `[0, 4]` as `1 - score / 4`."""
+        clamped = max(0.0, min(4.0, float(self.score)))
+        return max(0.0, min(1.0, 1.0 - clamped / 4.0))
+
+    @property
+    def blend_risk(self) -> float:
+        """Equal blend of `p_fails` and `score5_risk`."""
+        return max(0.0, min(1.0, 0.5 * (self.p_fails + self.score5_risk)))
+
+
+class PairwiseComparison(BaseModel):
+    """Position-debiased pairwise comparison between candidate patches A and B."""
+
+    preferred: Literal["A", "B", "neither", "tie"]
+    p_a_better: float = Field(ge=0.0, le=1.0)
+    p_b_better: float = Field(ge=0.0, le=1.0)
+    p_both_bad: float = Field(ge=0.0, le=1.0)
+    p_both_good: float = Field(default=0.0, ge=0.0, le=1.0)
+    swap_consistent: bool = True
+    ab_choice: str = ""
+    ba_choice: str = ""
+    usage: dict[str, Any] = Field(default_factory=dict)
+    seconds: float = 0.0
+
+
+class ProgressScore(BaseModel):
+    """Mid-run semantic progress assessment for an in-flight System 1 trajectory."""
+
+    progress_score: float = Field(ge=0.0, le=4.0)
+    progress_risk: float = Field(ge=0.0, le=1.0)
+    will_fail: float = Field(ge=0.0, le=1.0)
+    usage: dict[str, Any] = Field(default_factory=dict)
+    seconds: float = 0.0
+
+    @property
+    def combined_risk(self) -> float:
+        """Equal blend of `progress_risk` and `will_fail`."""
+        return max(0.0, min(1.0, 0.5 * (self.progress_risk + self.will_fail)))
+
+
+def _sum_usage(usages: list[dict[str, Any]]) -> dict[str, Any]:
+    """Sum numeric token counters across multiple decision-model calls."""
+    totals: dict[str, int] = {}
+    for usage in usages:
+        for key in ("input_tokens", "output_tokens", "total_tokens"):
+            val = usage.get(key)
+            if isinstance(val, (int, float)) and not isinstance(val, bool) and val >= 0:
+                totals[key] = totals.get(key, 0) + int(val)
+    if "total_tokens" not in totals and ("input_tokens" in totals or "output_tokens" in totals):
+        totals["total_tokens"] = totals.get("input_tokens", 0) + totals.get("output_tokens", 0)
+    return dict(totals)
 
 
 class DecisionClient:
@@ -482,6 +538,226 @@ class DecisionClient:
             p_system2=p_s2,
             score=score,
             raw_answers=answers,
+            usage=_mapping(body.get("usage")),
+            seconds=self.last_seconds,
+        )
+
+    async def score_attempt_by_file(
+        self,
+        goal: str,
+        diff: str,
+        context: str = "",
+        *,
+        steps: int = 0,
+        aggregate: Literal["max", "mean"] = "max",
+        concurrency: int = 4,
+    ) -> AttemptScore:
+        """Score each changed file separately via `score_attempt` and aggregate risk.
+
+        Useful when a multi-file patch would otherwise truncate past `max_diff_chars`.
+        Single-file diffs run a single `score_attempt` call unchanged.
+        """
+        chunks = split_diff_by_file(diff)
+        if len(chunks) <= 1:
+            return await self.score_attempt(goal, diff, context, steps=steps)
+
+        started = time.perf_counter()
+        ctx_by_file = extract_context_by_file(context)
+        fallback_ctx = context if (context.strip() and not ctx_by_file) else ""
+        sem = asyncio.Semaphore(max(1, concurrency))
+
+        async def _score_one(path: str, file_diff: str) -> tuple[str, int, AttemptScore]:
+            file_ctx = ctx_by_file.get(path, fallback_ctx)
+            async with sem:
+                res = await self.score_attempt(goal, file_diff, file_ctx, steps=steps)
+            return path, len(file_diff), res
+
+        scored = await asyncio.gather(*(_score_one(path, chunk) for path, chunk in chunks))
+        results = [item[2] for item in scored]
+        if aggregate == "mean":
+            n = float(len(results))
+            agg_p_fails = sum(r.p_fails for r in results) / n
+            agg_p_s2 = sum(r.p_system2 for r in results) / n
+            agg_score = sum(r.score for r in results) / n
+        else:
+            agg_p_fails = max(r.p_fails for r in results)
+            agg_p_s2 = max(r.p_system2 for r in results)
+            agg_score = min(r.score for r in results)
+
+        worst_path, _, _ = max(scored, key=lambda item: (item[2].p_fails, -item[2].score))
+        per_file = [
+            {
+                "path": path,
+                "chars": chars,
+                "p_fails": res.p_fails,
+                "p_system2": res.p_system2,
+                "score": res.score,
+            }
+            for path, chars, res in scored
+        ]
+        total_usage = _sum_usage([r.usage for r in results])
+        wall_seconds = round(time.perf_counter() - started, 3)
+        self.last_usage = dict(total_usage)
+        self.last_seconds = wall_seconds
+        return AttemptScore(
+            p_fails=max(0.0, min(1.0, agg_p_fails)),
+            p_system2=max(0.0, min(1.0, agg_p_s2)),
+            score=max(0.0, min(4.0, agg_score)),
+            raw_answers={
+                "aggregate": aggregate,
+                "worst_file": worst_path,
+                "per_file": per_file,
+            },
+            usage=total_usage,
+            seconds=wall_seconds,
+        )
+
+    async def compare_attempts(
+        self,
+        goal: str,
+        diff_a: str,
+        diff_b: str,
+        *,
+        context_a: str = "",
+        context_b: str = "",
+        steps_a: int = 0,
+        steps_b: int = 0,
+        max_diff_chars_per_candidate: int = 7500,
+        max_context_chars: int = 6000,
+    ) -> PairwiseComparison:
+        """Compare two candidate patches with A/B and B/A swap-debiasing."""
+        started = time.perf_counter()
+        merged_ctx = merge_dual_context(context_a, context_b, max_chars=max_context_chars)
+        da = diff_a[:max_diff_chars_per_candidate]
+        db = diff_b[:max_diff_chars_per_candidate]
+
+        def _build_state(d1: str, s1: int, d2: str, s2: int) -> str:
+            parts = [
+                f"## Issue\n{goal}",
+                f"## Candidate 1 (steps={s1})\n```diff\n{d1}\n```",
+                f"## Candidate 2 (steps={s2})\n```diff\n{d2}\n```",
+            ]
+            if merged_ctx.strip():
+                parts.append(f"## Source Context\n{merged_ctx}")
+            return "\n\n".join(parts)
+
+        questions = {
+            "winner": {
+                "type": "choice",
+                "instructions": "Which candidate patch better and more safely resolves the issue?",
+                "criteria": {
+                    "first": "Candidate 1 resolves the issue better than Candidate 2",
+                    "second": "Candidate 2 resolves the issue better than Candidate 1",
+                    "both_good": "Both candidate patches resolve the issue equally well",
+                    "both_bad": "Neither candidate patch resolves the issue cleanly",
+                },
+            }
+        }
+        body_ab, body_ba = await asyncio.gather(
+            self.query(_build_state(da, steps_a, db, steps_b), questions),
+            self.query(_build_state(db, steps_b, da, steps_a), questions),
+        )
+
+        ans_ab = _mapping(_mapping(body_ab.get("answers")).get("winner"))
+        ans_ba = _mapping(_mapping(body_ba.get("answers")).get("winner"))
+        probs_ab = _mapping(ans_ab.get("probabilities"))
+        probs_ba = _mapping(ans_ba.get("probabilities"))
+
+        def _prob_or_choice(probs: dict[str, Any], choice: str, key: str) -> float:
+            if probs:
+                return max(0.0, min(1.0, _number_or(probs.get(key), 0.0)))
+            return 1.0 if choice == key else 0.0
+
+        raw_ab_choice = str(ans_ab.get("choice") or "")
+        raw_ba_choice = str(ans_ba.get("choice") or "")
+        p_a = 0.5 * (
+            _prob_or_choice(probs_ab, raw_ab_choice, "first")
+            + _prob_or_choice(probs_ba, raw_ba_choice, "second")
+        )
+        p_b = 0.5 * (
+            _prob_or_choice(probs_ab, raw_ab_choice, "second")
+            + _prob_or_choice(probs_ba, raw_ba_choice, "first")
+        )
+        p_bb = 0.5 * (
+            _prob_or_choice(probs_ab, raw_ab_choice, "both_bad")
+            + _prob_or_choice(probs_ba, raw_ba_choice, "both_bad")
+        )
+        p_bg = 0.5 * (
+            _prob_or_choice(probs_ab, raw_ab_choice, "both_good")
+            + _prob_or_choice(probs_ba, raw_ba_choice, "both_good")
+        )
+
+        ab_canon = {"first": "A", "second": "B"}.get(raw_ab_choice, raw_ab_choice)
+        ba_canon = {"first": "B", "second": "A"}.get(raw_ba_choice, raw_ba_choice)
+        swap_consistent = bool(ab_canon and ba_canon and ab_canon == ba_canon)
+
+        preferred: Literal["A", "B", "neither", "tie"]
+        if p_bb > 0.0 and p_bb >= max(p_a, p_b, p_bg):
+            preferred = "neither"
+        elif (p_bg > max(p_a, p_b) + 0.15) or abs(p_a - p_b) <= 1e-6:
+            preferred = "tie"
+        elif p_a > p_b:
+            preferred = "A"
+        else:
+            preferred = "B"
+
+        total_usage = _sum_usage([_mapping(body_ab.get("usage")), _mapping(body_ba.get("usage"))])
+        wall_seconds = round(time.perf_counter() - started, 3)
+        self.last_usage = dict(total_usage)
+        self.last_seconds = wall_seconds
+        return PairwiseComparison(
+            preferred=preferred,
+            p_a_better=max(0.0, min(1.0, p_a)),
+            p_b_better=max(0.0, min(1.0, p_b)),
+            p_both_bad=max(0.0, min(1.0, p_bb)),
+            p_both_good=max(0.0, min(1.0, p_bg)),
+            swap_consistent=swap_consistent,
+            ab_choice=ab_canon,
+            ba_choice=ba_canon,
+            usage=total_usage,
+            seconds=wall_seconds,
+        )
+
+    async def score_progress(
+        self,
+        goal: str,
+        snapshot: str,
+        *,
+        max_snapshot_chars: int = 8000,
+    ) -> ProgressScore:
+        """Assess mid-run trajectory productivity before System 1 finishes."""
+        snap = snapshot[:max_snapshot_chars]
+        state = f"## Issue\n{goal}\n\n## Agent Trajectory Snapshot\n{snap}"
+        questions = {
+            "progress": {
+                "type": "score",
+                "instructions": "How productively is the coding agent progressing toward solving this issue?",
+                "criteria": [
+                    "0: Stuck or looping without relevant edits",
+                    "1: Unclear direction or drifting off-task",
+                    "2: Exploring relevant area slowly",
+                    "3: Making clear progress toward a valid fix",
+                    "4: Nearly finished with targeted, coherent changes",
+                ],
+            },
+            "will_fail": {
+                "type": "noul",
+                "instructions": "Will this trajectory fail to produce a passing patch?",
+            },
+        }
+        body = await self.query(state, questions)
+        answers = _mapping(body.get("answers"))
+        prog_raw = _number_or(_mapping(answers.get("progress")).get("score"), 2.0)
+        prog_clamped = max(0.0, min(4.0, prog_raw))
+        progress_risk = max(0.0, min(1.0, 1.0 - prog_clamped / 4.0))
+        will_fail = _probability(
+            _mapping(answers.get("will_fail")).get("noul"),
+            "answers.will_fail.noul",
+        )
+        return ProgressScore(
+            progress_score=prog_clamped,
+            progress_risk=progress_risk,
+            will_fail=will_fail,
             usage=_mapping(body.get("usage")),
             seconds=self.last_seconds,
         )

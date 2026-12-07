@@ -230,3 +230,33 @@ def test_provider_default_thresholds_and_explicit_override(
         encoding="utf-8",
     )
     assert load_config(config_path=cfg_path).orchestrator.escalate_threshold == 0.77
+
+
+def test_new_guard_and_verification_config_defaults_and_loading(tmp_path: Path) -> None:
+    defaults = OrchestratorConfig()
+    assert defaults.max_system1_seconds == 0.0
+    assert defaults.max_system1_steps == 0
+    assert defaults.max_repeated_actions == 0
+    assert defaults.verify_commands == []
+    assert defaults.verify_timeout_seconds == 120.0
+    assert defaults.on_checks_pass == "continue"
+
+    cfg_path = tmp_path / "cfg.toml"
+    cfg_path.write_text(
+        '[orchestrator]\n'
+        'decision_provider = "none"\n'
+        "max_system1_seconds = 180.0\n"
+        "max_system1_steps = 40\n"
+        "max_repeated_actions = 3\n"
+        'verify_commands = ["pytest -q", "ruff check ."]\n'
+        "verify_timeout_seconds = 60.0\n"
+        'on_checks_pass = "accept"\n',
+        encoding="utf-8",
+    )
+    orch = load_config(config_path=cfg_path).orchestrator
+    assert orch.max_system1_seconds == 180.0
+    assert orch.max_system1_steps == 40
+    assert orch.max_repeated_actions == 3
+    assert orch.verify_commands == ["pytest -q", "ruff check ."]
+    assert orch.verify_timeout_seconds == 60.0
+    assert orch.on_checks_pass == "accept"
